@@ -38,6 +38,11 @@
     .tt-dragging .tt-list{min-height:26px;outline:1px dashed #c5d3e0;outline-offset:-1px;}
     .tt-add-root{padding:8px 10px;}
     #menu_action_form,#tree_form{display:none;}
+    .glightbox-container.glightbox-fancybox2 .gslide-inner-content{padding:2.5vh 1rem;}
+    .glightbox-container.glightbox-fancybox2 .ginner-container{max-height:70vh;}
+    .glightbox-container.glightbox-fancybox2 .gslide-external{max-height:calc(70vh - 1.875rem);}
+    .glightbox-container.glightbox-fancybox2 .gprev,
+    .glightbox-container.glightbox-fancybox2 .gnext{display:none!important;}
 </style>
 
 <div class="tt-wrap">
@@ -65,7 +70,7 @@
 
     <div class="tt-tree" id="tt_tree">
         <div class="tt-add-root">
-            <a href="dropdown.php?op=add_tad_themes_menu&of_level=0" class="edit_dropdown" data-type="external" style="font-size:1.1rem;text-decoration:none;">
+            <a href="dropdown.php?op=add_tad_themes_menu&of_level=0" class="edit_dropdown" data-type="external" data-gallery="add_root" style="font-size:1.1rem;text-decoration:none;">
                 <i class="fa fa-plus-circle text-success" aria-hidden="true" style="font-size:1.5rem;margin:0 8px;vertical-align:middle;"></i><{$add_item|default:''}>
             </a>
         </div>
