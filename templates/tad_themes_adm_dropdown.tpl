@@ -65,7 +65,7 @@
 
     <div class="tt-tree" id="tt_tree">
         <div class="tt-add-root">
-            <a href="dropdown.php?op=add_tad_themes_menu&of_level=0" class="edit_dropdown" data-fancybox-type="iframe" style="font-size:1.1rem;text-decoration:none;">
+            <a href="dropdown.php?op=add_tad_themes_menu&of_level=0" class="edit_dropdown" data-type="external" style="font-size:1.1rem;text-decoration:none;">
                 <i class="fa fa-plus-circle text-success" aria-hidden="true" style="font-size:1.5rem;margin:0 8px;vertical-align:middle;"></i><{$add_item|default:''}>
             </a>
         </div>

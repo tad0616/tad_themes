@@ -1,7 +1,7 @@
 <?php
 
 use Xmf\Request;
-use XoopsModules\Tadtools\FancyBox;
+use XoopsModules\Tadtools\GLightbox;
 use XoopsModules\Tadtools\SweetAlert2;
 use XoopsModules\Tadtools\Utility;
 use XoopsModules\Tad_themes\Tools;
@@ -398,7 +398,11 @@ function tad_themes_menu_form($of_level = '0', $menuid = '', $mode = 'return')
                             processData: false,
                             contentType: false,
                             success: function(data) {
-                                parent.$.fancybox.close();
+                                if (parent.TadGLightbox) {
+                                    parent.TadGLightbox.close();
+                                } else {
+                                    parent.location.reload();
+                                }
                             }
                         });
                     });
@@ -479,8 +483,8 @@ function list_tad_themes_menu()
 
     $xoTheme->addScript(XOOPS_URL . '/modules/tad_themes/js/Sortable.min.js');
 
-    $FancyBox = new FancyBox('.edit_dropdown', '800', '500');
-    $FancyBox->render();
+    $GLightbox = new GLightbox('.edit_dropdown', '800', '500');
+    $GLightbox->render();
 }
 
 //取得分類項目
@@ -524,7 +528,7 @@ function get_tad_level_menu($of_level = 0, $level = 0)
             $target_icon = "<span class='tt-badge tt-badge-success'>popup</span>";
         }
 
-        $add_btn = ($level >= 5) ? '' : "<a href='dropdown.php?op=add_tad_themes_menu&of_level={$menuid}' class='btn $btn_xs btn-info edit_dropdown' data-fancybox-type='iframe' title='" . h(sprintf(_MA_TADTHEMES_ADDITEM, $itemname)) . "'><i class='fa fa-plus' aria-hidden='true'></i></a>";
+        $add_btn = ($level >= 5) ? '' : "<a href='dropdown.php?op=add_tad_themes_menu&of_level={$menuid}' class='btn $btn_xs btn-info edit_dropdown' data-type='external' title='" . h(sprintf(_MA_TADTHEMES_ADDITEM, $itemname)) . "'><i class='fa fa-plus' aria-hidden='true'></i></a>";
 
         $status_btn = $enabled
         ? "<button type='button' class='btn $btn_xs btn-warning menu-action' data-op='tad_themes_menu_status' data-menuid='{$menuid}' data-status='0'><i class='fa fa-eye-slash' aria-hidden='true'></i> " . _TAD_UNABLE . '</button>'
@@ -560,7 +564,7 @@ function get_tad_level_menu($of_level = 0, $level = 0)
         </div>
         <div class='tt-col-action'>
             <div class='tt-actions'>
-                <a href='dropdown.php?op=modify_tad_themes_menu&menuid={$menuid}' class='btn $btn_xs btn-success edit_dropdown' data-fancybox-type='iframe'><i class='fa fa-pencil' aria-hidden='true'></i> " . _TAD_EDIT . "</a>
+                <a href='dropdown.php?op=modify_tad_themes_menu&menuid={$menuid}' class='btn $btn_xs btn-success edit_dropdown' data-type='external'><i class='fa fa-pencil' aria-hidden='true'></i> " . _TAD_EDIT . "</a>
                 {$add_btn}
                 {$status_btn}
                 <button type='button' class='btn $btn_xs btn-danger menu-action' data-op='delete_tad_themes_menu' data-menuid='{$menuid}' data-confirm='1' data-name='{$name_h}' title='" . _TAD_DEL . "'><i class='fa fa-trash' aria-hidden='true'></i></button>
