@@ -4,7 +4,6 @@ xoops_loadLanguage('admin_common', 'tadtools');
 //需加入模組語系
 define('_MA_TADTHEMES_AUTO_SUBMENU', '自動產生子選單');
 define('_MA_TADTHEMES_THEME_BASE', '基本版面');
-define('_MA_TADTHEMES_THEME_KIND', '佈景類型');
 define('_MA_TADTHEMES_THEME_KIND_BOOTSTRAP4', '（bootstrap 4 響應式佈景，適用在網站及行動裝置上並自動調整版面，全版按比例分為12欄。）');
 define('_MA_TADTHEMES_THEME_KIND_BOOTSTRAP3', '（bootstrap 3 響應式佈景，適用在網站及行動裝置上並自動調整版面，全版按比例分為12欄。）');
 define('_MA_TADTHEMES_THEME_KIND_BOOTSTRAP5', '（bootstrap 5 響應式佈景，適用在網站及行動裝置上並自動調整版面，全版按比例分為12欄。）');
@@ -57,7 +56,6 @@ define('_MA_TADTHEMES_SLIDE_DESC', "<ol><li style='list-style-type:decimal;line-
 define('_MA_TAD_THEMES_FORM', '佈景設定');
 
 define('_MA_TAD_THEMES_NOT_TAD_THEME', '目前使用之佈景「%s」非 Tad Themes 相容佈景，無法使用此工具。<div>該佈景找不到「%s」檔案。</div>');
-define('_MA_NOT_TAD_THEME', '該佈景非 Tad Themes 相容佈景');
 define('_MA_TAD_THEMES_TYPE1', '二欄式（左右區域皆在左邊）');
 define('_MA_TAD_THEMES_TYPE2', '二欄式（左右區域皆在右邊）');
 define('_MA_TAD_THEMES_TYPE3', '二欄式（左區域在左邊，右區域在下方）');
@@ -77,19 +75,6 @@ define('_MA_TAD_THEMES_UPLOAD', '上傳');
 define('_MA_TADTHEMES_NOTICE', "<ul style='line-height:2em;'>
   <li style='line-height:180%;list-style-position:outside;'>主內容區建議至少維持 550px 以上寬度！</li>
   <li style='line-height:180%;list-style-position:outside;'>切換「版面類型」時，部份欄位值會自動調整，或設為唯讀。</li>
-  </ul>");
-define('_MA_TADTHEMES_NOTICE2', "<ul style='line-height:2em;'>
-  <li style='line-height:180%;list-style-position:outside;'>所有圖片亦可直接FTP上傳，系統會自動將之加入資料庫，並產生縮圖。
-    <ul style='list-style-type:circle;margin-left:20px;'>
-      <li style='line-height:180%;list-style-position:outside;'>頁面背景傳至：/themes/{$xoopsConfig['theme_set']}/images/bg</li>
-      <li style='line-height:180%;list-style-position:outside;'>滑動圖片傳至：/themes/{$xoopsConfig['theme_set']}/images/slide</li>
-      <li style='line-height:180%;list-style-position:outside;'>logo圖傳至：/themes/{$xoopsConfig['theme_set']}/images/logo</li>
-      <li style='line-height:180%;list-style-position:outside;'>區塊背景傳至：/themes/{$xoopsConfig['theme_set']}/images/bt_bg</li>
-      <li style='line-height:180%;list-style-position:outside;'>導覽列背景傳至：/themes/{$xoopsConfig['theme_set']}/images/nav_bg</li>
-      <li style='line-height:180%;list-style-position:outside;'>導覽列logo圖傳至：/themes/{$xoopsConfig['theme_set']}/images/navlogo</li>
-    </ul>
-  </li>
-  <li style='line-height:180%;list-style-position:outside;'>刪除圖片時，一律從後台刪除，勿直接刪除FTP圖片！</li>
   </ul>");
 define('_MA_TADTHEMES_LOGO_PLACE', 'logo圖位置調整');
 define('_MA_TADTHEMES_FONT_SIZE', '文字大小');
@@ -133,7 +118,6 @@ define('_MA_TADTHEMES_NAVBAR_POSITION_1', '上方鎖定');
 define('_MA_TADTHEMES_NAVBAR_POSITION_2', '下方鎖定');
 define('_MA_TADTHEMES_NAVBAR_POSITION_3', '滑動圖文上方');
 define('_MA_TADTHEMES_NAVBAR_POSITION_6', '滑動圖文下方');
-define('_MA_TADTHEMES_NAVBAR_POSITION_4', '佈景預設呈現方式');
 define('_MA_TADTHEMES_NAVBAR_POSITION_7', '中間區域下方');
 define('_MA_TADTHEMES_NAVBAR_POSITION_5', '不使用導覽列');
 define('_MA_TADTHEMES_NAVBAR_BG_COLOR', '導覽列底色上方色');
@@ -144,12 +128,10 @@ define('_MA_TADTHEMES_NAVBAR_ICON_COLOR', '圖示顏色');
 define('_MA_TADTHEMES_NAVBAR_ICON_WHITE', '白色圖示');
 define('_MA_TADTHEMES_NAVBAR_ICON_BLACK', '黑色圖示');
 define('_MA_TADTHEMES_CHANGE_KIND_DESC', '此佈景支援線上切換佈景類型，您可以在HTML固定寬度佈景或隨螢幕大小自動調整的自適應BootStrap佈景間切換');
-define('_MA_TADTHEMES_CHANGE_KIND', '切換佈景類型');
 define('_MA_TADTHEMES_ITEMICON', '上傳項目圖示');
 define('_MA_TADTHEMES_ITEMBANNER', '上傳項目專屬橫幅');
 define('_MA_TADTHEMES_CONFIG2', '額外設定');
 define('_MA_TADTHEMES_DEFAULT', '預設值');
-define('_MA_TADTHEMES_BLOCK_POSITION', '欲設定的區域');
 define('_MA_TADTHEMES_BLOCK_ALL_POSITION', '套用到所有區域');
 define('_MA_TADTHEMES_BLOCK_LEFT', '左區域');
 define('_MA_TADTHEMES_BLOCK_RIGHT', '右區域');
@@ -164,7 +146,6 @@ define('_MA_TADTHEMES_BLOCK_FOOTER_LEFT', '頁尾左區域');
 define('_MA_TADTHEMES_BLOCK_FOOTER_RIGHT', '頁尾右區域');
 define('_MA_TADTHEMES_BLOCK_TITLE_SIZE', '文字大小');
 define('_MA_TADTHEMES_TO_DEFAULT', '恢復成預設值');
-define('_MA_TADTHEMES_DEL_CONFIRM', '這會清除此佈景所有設定，並恢復成預設值！確定要執行？');
 define('_MA_TADTHEMES_BASE_COLOR', '內容區顏色');
 define('_MA_TADTHEMES_NAVBAR_IMG', '導覽列背景圖');
 define('_MA_TADTHEMES_BLOCK_STYLE', '區塊整體樣式手動設定');
@@ -189,6 +170,7 @@ define('_MA_TADTHEMES_MANAGER', '管理佈景設定檔');
 define('_MA_TADTHEMES_IMPORT_OK', '已成功匯入 %s，接著可套用之試試');
 define('_MA_TADTHEMES_IMPORT_FAIL', '匯入失敗，該設定檔僅支援 %s 佈景');
 define('_MA_TADTHEMES_IMPORT_STYLE', '匯入遠端佈景風格檔');
+define('_MA_TADTHEMES_INVALID_NAME', '佈景或設定檔名稱不合法（不可包含 / \ : * ? " < > | 等符號，不可以「.」開頭或包含「..」）');
 
 define('_MA_TADTHEMES_NAVBAR_PY', '選項上下間距');
 define('_MA_TADTHEMES_NAVBAR_PX', '選項左右間距');
@@ -236,7 +218,6 @@ define('_MA_TADTHEMES_EDIT_MENU_KW_DEVICE', '設備借用');
 define('_MA_TADTHEMES_DOWNLOAD', '下載');
 define('_MA_TADTHEMES_DL_FAIL', '「%s」下載失敗！');
 define('_MA_TADTHEMES_COPY_THEME', '複製左側佈景設定至此佈景');
-define('_MA_TADTHEMES_COPY', '複製');
 
 define('_MA_TADTHEMES_CONFIG_PATH_ERROR', '存至 %s 失敗！');
 

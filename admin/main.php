@@ -48,8 +48,9 @@ switch ($op) {
             redirect_header($_SERVER['PHP_SELF'], 3, _TAD_PERMISSION_DENIED);
             exit;
         }
+        // 佈景名稱需為安全的目錄名稱且佈景確實存在
+        $theme_name = Tools::safe_theme_name($theme_name);
         if ($theme_name) {
-            $theme_name = Utility::check_string($theme_name);
             xoops_setConfigOption('theme_set', $theme_name);
             $_SESSION['xoopsUserTheme'] = $theme_name;
 
@@ -85,7 +86,10 @@ switch ($op) {
             redirect_header($_SERVER['PHP_SELF'], 3, _TAD_PERMISSION_DENIED);
             exit;
         }
-        if ($xoops_theme_select) {
+        // 只允許切換到存在且在「可選用佈景」清單中的佈景
+        $xoops_theme_select = Tools::safe_theme_name($xoops_theme_select);
+        $theme_set_allowed  = isset($xoopsConfig['theme_set_allowed']) ? (array) $xoopsConfig['theme_set_allowed'] : [];
+        if ($xoops_theme_select && in_array($xoops_theme_select, $theme_set_allowed, true)) {
             xoops_setConfigOption('theme_set', $xoops_theme_select);
             $_SESSION['xoopsUserTheme'] = $xoops_theme_select;
         }
@@ -911,54 +915,54 @@ function change_css_bootstrap($theme_width = '12', $theme_left_width = '', $them
             $('#left_block').css('float','left').css('margin','2px 2px 2px 4px').css('width',lb_width).css('height','86px').html('<div style=\'line-height:12px;margin-top:30px;\'>" . _MA_TAD_THEMES_LEFT . " '+ lbw +'" . _MA_TADTHEMES_COL . "</div>');
             $('#center_block').css('float','right').css('margin','2px 4px 4px 2px').css('width',center_width).css('height','178px').css('line-height','178px').html('" . _MA_TAD_THEMES_CENTER . " '+center_width_org+'" . _MA_TADTHEMES_COL . "');
             $('#right_block').css('float','left').css('margin','2px 2px 4px 4px').css('width',rb_width).css('height','86px').css('clear','none').html('<div style=\'line-height:12px;margin-top:30px;\'>" . _MA_TAD_THEMES_RIGHT . " '+rbw+'" . _MA_TADTHEMES_COL . "</div>');
-            $('#cb_width').html(center_width_org+'" . _MA_TADTHEMES_COL . "');
+            $('#cb_width').val(center_width_org);
 
         }else if(theme_type=='theme_type_2'){
             $('#left_block').css('float','right').css('margin','2px 4px 2px 2px').css('width',lb_width).css('height','86px').html('<div style=\'line-height:12px;margin-top:30px;\'>" . _MA_TAD_THEMES_LEFT . " '+ lbw +'" . _MA_TADTHEMES_COL . "</div>');
             $('#center_block').css('float','left').css('margin','2px 2px 4px 4px').css('width',center_width).css('height','178px').css('line-height','178px').html('" . _MA_TAD_THEMES_CENTER . " '+center_width_org+'" . _MA_TADTHEMES_COL . "');
             $('#right_block').css('float','right').css('margin','2px 4px 4px 0px').css('width',rb_width).css('height','86px').css('clear','none').html('<div style=\'line-height:12px;margin-top:30px;\'>" . _MA_TAD_THEMES_RIGHT . " '+rbw+'" . _MA_TADTHEMES_COL . "</div>');
-            $('#cb_width').html(center_width_org+'" . _MA_TADTHEMES_COL . "');
+            $('#cb_width').val(center_width_org);
 
 
         }else if(theme_type=='theme_type_3'){
             $('#left_block').css('float','left').css('margin','2px 2px 2px 4px').css('width',lb_width).css('height','132px').html('<div style=\'line-height:12px;margin-top:60px;\'>" . _MA_TAD_THEMES_LEFT . " '+ lbw +'" . _MA_TADTHEMES_COL . "</div>');
             $('#center_block').css('float','right').css('margin','2px 4px 4px 2px').css('width',center_width).css('height','132px').css('line-height','132px').html('" . _MA_TAD_THEMES_CENTER . " '+center_width_org+'" . _MA_TADTHEMES_COL . "');
             $('#right_block').css('float','none').css('margin','2px 2px 4px 4px').css('width',theme_width).css('height','40px').css('line-height','40px').css('clear','both').html('" . _MA_TAD_THEMES_RIGHT . " '+theme_width_org+'" . _MA_TADTHEMES_COL . "');
-            $('#cb_width').html(center_width_org+'" . _MA_TADTHEMES_COL . "');
+            $('#cb_width').val(center_width_org);
 
 
         }else if(theme_type=='theme_type_4'){
             $('#left_block').css('float','right').css('margin','2px 4px 2px 2px').css('width',lb_width).css('height','132px').html('<div style=\'line-height:12px;margin-top:60px;\'>" . _MA_TAD_THEMES_LEFT . " '+ lbw +'" . _MA_TADTHEMES_COL . "</div>');
             $('#center_block').css('float','left').css('margin','2px 2px 4px 4px').css('width',center_width).css('height','132px').css('line-height','132px').html('" . _MA_TAD_THEMES_CENTER . " '+center_width_org+'" . _MA_TADTHEMES_COL . "');
             $('#right_block').css('float','none').css('margin','2px 2px 4px 4px').css('width',theme_width).css('height','40px').css('line-height','40px').css('clear','both').html('" . _MA_TAD_THEMES_RIGHT . " '+theme_width_org+'" . _MA_TADTHEMES_COL . "');
-            $('#cb_width').html(center_width_org+'" . _MA_TADTHEMES_COL . "');
+            $('#cb_width').val(center_width_org);
 
 
         }else if(theme_type=='theme_type_5'){
             $('#left_block').css('float','left').css('margin','2px 2px 4px 4px').css('width',lb_width).css('height','178px').html('<div style=\'line-height:12px;margin-top:30px;\'>" . _MA_TAD_THEMES_LEFT . " '+ lbw +'" . _MA_TADTHEMES_COL . "</div>');
             $('#center_block').css('float','left').css('margin','2px 0px 4px 0px').css('width',center_width).css('height','178px').html('<div style=\'line-height:12px;margin-top:30px;\'>" . _MA_TAD_THEMES_CENTER . "<br>'+center_width_org+'" . _MA_TADTHEMES_COL . "</div>');
             $('#right_block').css('float','right').css('margin','2px 4px 4px 0px').css('width',rb_width).css('height','178px').css('clear','none').html('<div style=\'line-height:12px;margin-top:30px;\'>" . _MA_TAD_THEMES_RIGHT . " '+rbw+'" . _MA_TADTHEMES_COL . "</div>');
-            $('#cb_width').html(center_width_org+'" . _MA_TADTHEMES_COL . "');
+            $('#cb_width').val(center_width_org);
 
 
         }else if(theme_type=='theme_type_6'){
             $('#left_block').css('float','left').css('margin','2px 0px 4px 4px').css('width',lb_width).css('height','178px').html('<div style=\'line-height:12px;margin-top:30px;\'>" . _MA_TAD_THEMES_LEFT . " '+ lbw +'" . _MA_TADTHEMES_COL . "</div>');
             $('#center_block').css('float','right').css('margin','2px 4px 4px 0px').css('width',center_width).css('height','178px').html('<div style=\'line-height:12px;margin-top:30px;\'>" . _MA_TAD_THEMES_CENTER . "<br>'+center_width_org+'" . _MA_TADTHEMES_COL . "</div>');
             $('#right_block').css('float','left').css('margin','2px 2px 4px 2px').css('width',rb_width).css('height','178px').css('clear','none').html('<div style=\'line-height:12px;margin-top:30px;\'>" . _MA_TAD_THEMES_RIGHT . " '+rbw+'" . _MA_TADTHEMES_COL . "</div>');
-        $('#cb_width').html(center_width_org+'" . _MA_TADTHEMES_COL . "');
+            $('#cb_width').val(center_width_org);
 
 
         }else if(theme_type=='theme_type_7'){
             $('#left_block').css('float','right').css('margin','2px 4px 4px 0px').css('width',lb_width).css('height','178px').html('<div style=\'line-height:12px;margin-top:30px;\'>" . _MA_TAD_THEMES_LEFT . " '+ lbw +'" . _MA_TADTHEMES_COL . "</div>');
             $('#center_block').css('float','left').css('margin','2px 0px 4px 4px').css('width',center_width).css('height','178px').html('<div style=\'line-height:12px;margin-top:30px;\'>" . _MA_TAD_THEMES_CENTER . "<br>'+center_width_org+'" . _MA_TADTHEMES_COL . "</div>');
             $('#right_block').css('float','right').css('margin','2px 2px 4px 0px').css('width',rb_width).css('height','178px').css('clear','none').html('<div style=\'line-height:12px;margin-top:30px;\'>" . _MA_TAD_THEMES_RIGHT . " '+rbw+'" . _MA_TADTHEMES_COL . "</div>');
-        $('#cb_width').html(center_width_org+'" . _MA_TADTHEMES_COL . "');
+            $('#cb_width').val(center_width_org);
 
         }else if(theme_type=='theme_type_8'){
             $('#left_block').css('float','none').css('margin','2px 4px 2px 4px').css('width',theme_width).css('height','40px').css('line-height','40px').html('" . _MA_TAD_THEMES_LEFT . " '+ theme_width_org +'" . _MA_TADTHEMES_COL . "');
             $('#center_block').css('float','none').css('margin','2px 4px 2px 4px').css('width',theme_width).css('height','90px').css('line-height','100px').html('" . _MA_TAD_THEMES_CENTER . " '+theme_width_org+'" . _MA_TADTHEMES_COL . "');
             $('#right_block').css('float','none').css('margin','2px 4px 2px 4px').css('width',theme_width).css('height','40px').css('line-height','40px').css('clear','both').html('" . _MA_TAD_THEMES_RIGHT . " '+theme_width_org+'" . _MA_TADTHEMES_COL . "');
-            $('#cb_width').html(theme_width_org+'" . _MA_TADTHEMES_COL . "');
+            $('#cb_width').val(theme_width_org);
 
         }
     }";
@@ -2125,6 +2129,8 @@ function export_config2($theme_id = '', $config2_file = 'config2', $main_theme =
                     }
                 }
 
+                // 保留轉換前的原始值，供核取方塊安全輸出使用
+                $raw_value = $value;
                 if (is_array($value)) {
                     $values = [];
                     foreach ($value as $k => $v) {
@@ -2144,13 +2150,13 @@ function export_config2($theme_id = '', $config2_file = 'config2', $main_theme =
                 }
 
                 if ($label == 'name' || $label == 'type') {
-                    $all_content .= "\$theme_config[\$i]['$label'] = \"$value\";\n";
+                    $all_content .= "\$theme_config[\$i]['$label'] = " . var_export((string) $value, true) . ";\n";
                 } elseif ($label == 'text' || $label == 'desc') {
-                    if (substr($value, 0, 3) == 'TF_') {
-                        // $value = substr(str_replace("TF_", " . TF_", $value), 3);
+                    if (preg_match('/^TF_\w+$/', (string) $value)) {
+                        // 佈景語系常數直接輸出常數名稱
                         $all_content .= "\$theme_config[\$i]['$label'] = $value;\n";
                     } else {
-                        $all_content .= "\$theme_config[\$i]['$label'] = '$value';\n";
+                        $all_content .= "\$theme_config[\$i]['$label'] = " . var_export((string) $value, true) . ";\n";
                     }
                 } elseif ($label == 'options' || $label == 'images') {
                     if ($setup_items['type'] == 'bg_file') {
@@ -2158,22 +2164,12 @@ function export_config2($theme_id = '', $config2_file = 'config2', $main_theme =
                     } else {
                         $all_content .= "\$theme_config[\$i]['$label'] = $value;\n";
                     }
-                } elseif ($label == 'default') {
-                    if ($setup_items['type'] == 'checkbox') {
-                        if (empty($value)) {
-                            $all_content .= "\$theme_config[\$i]['$label'] = [];\n";
-                        } else {
-                            $all_content .= "\$theme_config[\$i]['$label'] = $value;\n";
-                        }
-                    } else {
-                        $value = str_replace('"', '\"', (string) $value);
-                        $all_content .= "\$theme_config[\$i]['$label'] = \"$value\";\n";
-                    }
-                } elseif ($label == 'block') {
-                    $all_content .= "\$theme_config[\$i]['$label'] = '$value';\n";
+                } elseif ($label == 'default' && $setup_items['type'] == 'checkbox') {
+                    // 核取方塊的值只輸出成純資料陣列，避免資料庫內容被當成 PHP 程式碼寫入設定檔
+                    $all_content .= "\$theme_config[\$i]['$label'] = " . config2_export_checkbox($raw_value) . ";\n";
                 } else {
-                    $value = str_replace('"', '\"', (string) $value);
-                    $all_content .= "\$theme_config[\$i]['$label'] = \"$value\";\n";
+                    // 其餘值（含原本轉成字串的陣列）一律用 var_export() 輸出成安全的 PHP 字串常值（$、\、引號都不會被解譯）
+                    $all_content .= "\$theme_config[\$i]['$label'] = " . var_export((string) $value, true) . ";\n";
                 }
             }
         }
@@ -2197,6 +2193,30 @@ function export_config2($theme_id = '', $config2_file = 'config2', $main_theme =
     }
 }
 
+// 將核取方塊的值轉成安全的 PHP 陣列常值（只含字串或數字，不會帶入任何程式碼）
+function config2_export_checkbox($value)
+{
+    if (is_string($value)) {
+        $value = trim($value);
+        if ('' === $value) {
+            return '[]';
+        }
+        $decoded = json_decode($value, true);
+        $value   = is_array($decoded) ? $decoded : [];
+    } elseif (!is_array($value)) {
+        return '[]';
+    }
+
+    $items = [];
+    foreach ($value as $k => $v) {
+        if (is_scalar($v) || null === $v) {
+            $items[] = (is_int($k) ? '' : var_export((string) $k, true) . ' => ') . var_export((string) $v, true);
+        }
+    }
+
+    return '[' . implode(', ', $items) . ']';
+}
+
 // 儲存設定
 function save_config($theme_id = '', $theme_config_name = '')
 {
@@ -2205,7 +2225,7 @@ function save_config($theme_id = '', $theme_config_name = '')
     if (empty($theme_config_name)) {
         $theme_config_name = date('YmdHis');
     }
-    $theme_name = $xoopsConfig['theme_set'];
+    list($theme_name, $theme_config_name) = chk_theme_config_names($xoopsConfig['theme_set'], $theme_config_name);
     Tools::del_theme_json($theme_name);
 
     Utility::mk_dir(XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}");
@@ -2237,6 +2257,12 @@ function save_config($theme_id = '', $theme_config_name = '')
 // 匯入或套用設定檔
 function apply_config($theme_id, $theme_name, $theme_config_name)
 {
+    // 先驗證名稱再刪除現有設定，避免名稱不合法時資料已被清除
+    list($theme_name, $theme_config_name) = chk_theme_config_names($theme_name, $theme_config_name);
+    if (!is_dir(XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/setup/{$theme_config_name}")) {
+        redirect_header($_SERVER['PHP_SELF'] . '?mode=apply', 3, _MA_TADTHEMES_INVALID_NAME);
+        exit;
+    }
     delete_tad_themes($theme_id);
     $source = XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/setup/{$theme_config_name}";
     $target = XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}";
@@ -2248,11 +2274,23 @@ function apply_config($theme_id, $theme_name, $theme_config_name)
 // 匯入設定檔
 function import_config($theme_id = '', $theme_name = '')
 {
-    $zip_name                                 = filter_var(substr($_FILES['config_zip']['name'], 0, -4), FILTER_SANITIZE_SPECIAL_CHARS);
-    list($for_theme_name, $theme_config_name) = explode('-', $zip_name);
-    if ($for_theme_name != $theme_name) {
-        redirect_header($_SERVER['PHP_SELF'] . "?theme_name={$theme_name}&theme_id={$theme_id}", 3, sprintf(_MA_TADTHEMES_IMPORT_FAIL, $for_theme_name));
+    $theme_id   = (int) $theme_id;
+    $theme_name = Tools::safe_theme_name($theme_name);
+    $file       = $_FILES['config_zip'] ?? [];
+    $tmp_name   = (string) ($file['tmp_name'] ?? '');
+    // 檔名格式為「佈景名稱-設定檔名稱.zip」
+    $zip_name = basename((string) ($file['name'] ?? ''));
+    if ('' === $theme_name || '' === $tmp_name || !is_uploaded_file($tmp_name) || 'zip' !== strtolower(pathinfo($zip_name, PATHINFO_EXTENSION))) {
+        redirect_header($_SERVER['PHP_SELF'], 3, _MA_TADTHEMES_INVALID_NAME);
+        exit;
     }
+    $zip_name = substr($zip_name, 0, -4);
+    if (0 !== strpos($zip_name, $theme_name . '-')) {
+        list($for_theme_name) = explode('-', $zip_name);
+        redirect_header($_SERVER['PHP_SELF'] . "?theme_name={$theme_name}&theme_id={$theme_id}", 3, sprintf(_MA_TADTHEMES_IMPORT_FAIL, htmlspecialchars($for_theme_name, ENT_QUOTES, 'UTF-8')));
+        exit;
+    }
+    list($theme_name, $theme_config_name) = chk_theme_config_names($theme_name, substr($zip_name, strlen($theme_name) + 1));
     $target = XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/setup/$theme_config_name/";
     Utility::mk_dir(XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/setup/");
     Utility::mk_dir($target);
@@ -2269,11 +2307,18 @@ function import_config($theme_id = '', $theme_name = '')
 // 匯入遠端設定檔
 function import_style($theme_id = '', $theme_name = '', $style_param = '')
 {
-    list($module_name, $file_link, $update_sn, $module_sn) = explode(';', $style_param);
-    // die("$module_name, $file_link, $update_sn, $module_sn");
+    $theme_id = (int) $theme_id;
+    $params   = explode(';', (string) $style_param);
+    if (count($params) < 4) {
+        redirect_header($_SERVER['PHP_SELF'], 3, _MA_TADTHEMES_INVALID_NAME);
+        exit;
+    }
+    list($module_name, $file_link, $update_sn, $module_sn) = $params;
+    // $module_name 會成為 setup/ 下的目錄名稱，需一併驗證
+    list($theme_name, $module_name) = chk_theme_config_names($theme_name, $module_name);
     get_remote_file($theme_name, $module_name, $file_link, $update_sn, $module_sn);
 
-    redirect_header($_SERVER['PHP_SELF'] . "?theme_name={$theme_name}&theme_id={$theme_id}", 3, sprintf(_MA_TADTHEMES_IMPORT_OK, $theme_config_name));
+    redirect_header($_SERVER['PHP_SELF'] . "?theme_name={$theme_name}&theme_id={$theme_id}", 3, sprintf(_MA_TADTHEMES_IMPORT_OK, htmlspecialchars($module_name, ENT_QUOTES, 'UTF-8')));
 }
 
 //下載檔案
@@ -2555,10 +2600,26 @@ function copyemz($file1, $file2, $update_sn = '', &$error = '')
     return true;
 }
 
+// 驗證佈景與設定檔名稱，不合法就導回並中止（避免路徑穿越到其他目錄）
+function chk_theme_config_names($theme_name = '', $theme_config_name = '')
+{
+    $theme_name        = Tools::safe_theme_name($theme_name);
+    $theme_config_name = Tools::safe_path_name($theme_config_name);
+    if ('' === $theme_name || '' === $theme_config_name) {
+        redirect_header($_SERVER['PHP_SELF'], 3, _MA_TADTHEMES_INVALID_NAME);
+        exit;
+    }
+
+    return [$theme_name, $theme_config_name];
+}
+
 // 刪除指定設定檔
 function delete_theme_config($theme_name, $theme_config_name, $theme_id)
 {
-    $dir = XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/setup/{$theme_config_name}";
+    list($theme_name, $theme_config_name) = chk_theme_config_names($theme_name, $theme_config_name);
+    $theme_id                             = (int) $theme_id;
+
+    $dir =XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/setup/{$theme_config_name}";
     Utility::delete_directory($dir);
     redirect_header($_SERVER['PHP_SELF'] . "?theme_name={$theme_name}&theme_id={$theme_id}", 3, sprintf(_MA_TADTHEMES_DEL_OK, $theme_config_name));
 }
@@ -2567,12 +2628,12 @@ function delete_theme_config($theme_name, $theme_config_name, $theme_id)
 function download_zip($theme_name, $theme_config_name, $theme_id)
 {
 
-    $theme_name        = Utility::check_string($theme_name);
-    $theme_config_name = Utility::check_string($theme_config_name);
+    list($theme_name, $theme_config_name) = chk_theme_config_names($theme_name, $theme_config_name);
 
-    $FromDir = XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/setup/{$theme_config_name}";
+    $FromDir =XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/setup/{$theme_config_name}";
     $zipname = XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/setup/{$theme_name}-{$theme_config_name}.zip";
-    $zipurl  = XOOPS_URL . "/uploads/tad_themes/{$theme_name}/setup/{$theme_name}-{$theme_config_name}.zip";
+    // 名稱可能含空白或中文，網址需編碼
+    $zipurl = XOOPS_URL . '/uploads/tad_themes/' . rawurlencode($theme_name) . '/setup/' . rawurlencode("{$theme_name}-{$theme_config_name}.zip");
 
     if (file_exists($zipname)) {
         unlink($zipname);
@@ -2591,39 +2652,67 @@ function copy_data($from_theme, $from_theme_id, $to_theme, $to_theme_id, $col_na
 {
     global $xoopsDB;
 
+    $from_theme_id = (int) $from_theme_id;
+    $to_theme_id   = (int) $to_theme_id;
+
     if (!empty($col_name)) {
         $col_dir = $col_name == 'navbar_img' ? 'nav_bg' : $col_name;
-        $sql     = "DELETE FROM `" . $xoopsDB->prefix('tad_themes_files_center') . "` WHERE `col_name` = '{$col_name}' AND `col_sn` = '{$to_theme_id}'";
-        $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+        $sql     = "DELETE FROM `" . $xoopsDB->prefix('tad_themes_files_center') . "` WHERE `col_name` = ? AND `col_sn` = ?";
+        Utility::query($sql, 'si', [$col_name, $to_theme_id]) or Utility::web_error($sql, __FILE__, __LINE__);
         Utility::delete_directory(XOOPS_ROOT_PATH . "/uploads/tad_themes/{$to_theme}/{$col_dir}");
         Utility::mk_dir(XOOPS_ROOT_PATH . "/uploads/tad_themes/{$to_theme}/{$col_dir}/thumbs");
 
-        $sql    = "SELECT * FROM `" . $xoopsDB->prefix('tad_themes_files_center') . "` WHERE `col_name` = '{$col_name}' AND `col_sn` = '{$from_theme_id}' ORDER BY `sort` ASC";
-        $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+        $sql    = "SELECT * FROM `" . $xoopsDB->prefix('tad_themes_files_center') . "` WHERE `col_name` = ? AND `col_sn` = ? ORDER BY `sort` ASC";
+        $result = Utility::query($sql, 'si', [$col_name, $from_theme_id]) or Utility::web_error($sql, __FILE__, __LINE__);
         while ($data = $xoopsDB->fetchArray($result)) {
             // Tools::import_file(XOOPS_ROOT_PATH . "/uploads/tad_themes/{$from_theme}/{$data['sub_dir']}/{$data['file_name']}", $col_name, $to_theme_id, null, null, $data['description'], true, false);
             $col_sn  = $to_theme_id;
             $sub_dir = "/{$to_theme}/{$col_dir}";
-            $sql     = "INSERT INTO `" . $xoopsDB->prefix('tad_themes_files_center') . "` ( `col_name`, `col_sn`, `sort`, `kind`, `file_name`, `file_type`, `file_size`, `description`, `counter`, `original_filename`, `hash_filename`, `sub_dir`, `upload_date`, `uid`, `tag`) VALUES ( '{$data['col_name']}', '{$col_sn}', '{$data['sort']}', '{$data['kind']}', '{$data['file_name']}', '{$data['file_type']}', '{$data['file_size']}', '{$data['description']}', '{$data['counter']}', '{$data['original_filename']}', '{$data['hash_filename']}', '{$sub_dir}', '{$data['upload_date']}', '{$data['uid']}', '{$data['tag']}')";
-            $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+            // 資料來自資料庫，仍可能含引號，一律以參數綁定寫入
+            $sql = "INSERT INTO `" . $xoopsDB->prefix('tad_themes_files_center') . "` ( `col_name`, `col_sn`, `sort`, `kind`, `file_name`, `file_type`, `file_size`, `description`, `counter`, `original_filename`, `hash_filename`, `sub_dir`, `upload_date`, `uid`, `tag`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            Utility::query($sql, 'sssssssssssssss', [
+                (string) $data['col_name'], (string) $col_sn, (string) $data['sort'], (string) $data['kind'], (string) $data['file_name'],
+                (string) $data['file_type'], (string) $data['file_size'], (string) $data['description'], (string) $data['counter'], (string) $data['original_filename'],
+                (string) $data['hash_filename'], (string) $sub_dir, (string) $data['upload_date'], (string) $data['uid'], (string) $data['tag'],
+            ]) or Utility::web_error($sql, __FILE__, __LINE__);
             copy(XOOPS_ROOT_PATH . "/uploads/tad_themes{$data['sub_dir']}/{$data['file_name']}", XOOPS_ROOT_PATH . "/uploads/tad_themes{$sub_dir}/{$data['file_name']}");
             copy(XOOPS_ROOT_PATH . "/uploads/tad_themes{$data['sub_dir']}/thumbs/{$data['file_name']}", XOOPS_ROOT_PATH . "/uploads/tad_themes{$sub_dir}/thumbs/{$data['file_name']}");
         }
     } else {
-        $sql    = "SELECT * FROM `" . $xoopsDB->prefix('tad_themes') . "` WHERE `theme_id` = '{$from_theme_id}'";
-        $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+        $sql    = "SELECT * FROM `" . $xoopsDB->prefix('tad_themes') . "` WHERE `theme_id` = ?";
+        $result = Utility::query($sql, 'i', [$from_theme_id]) or Utility::web_error($sql, __FILE__, __LINE__);
         $data   = $xoopsDB->fetchArray($result);
-        $sql    = "UPDATE `" . $xoopsDB->prefix('tad_themes') . "` SET `theme_type` = '{$data['theme_type']}', `theme_width` = '{$data['theme_width']}', `lb_width` = '{$data['lb_width']}', `cb_width` = '{$data['cb_width']}', `rb_width` = '{$data['rb_width']}', `clb_width` = '{$data['clb_width']}', `crb_width` = '{$data['crb_width']}', `base_color` = '{$data['base_color']}', `lb_color` = '{$data['lb_color']}', `cb_color` = '{$data['cb_color']}', `rb_color` = '{$data['rb_color']}', `margin_top` = '{$data['margin_top']}', `margin_bottom` = '{$data['margin_bottom']}', `bg_img` = '{$data['bg_img']}', `logo_img` = '{$data['logo_img']}', `logo_position` = '{$data['logo_position']}', `navlogo_img` = '{$data['navlogo_img']}', `bg_attachment` = '{$data['bg_attachment']}', `bg_color` = '{$data['bg_color']}', `bg_position` = '{$data['bg_position']}', `bg_repeat` = '{$data['bg_repeat']}', `logo_top` = '{$data['logo_top']}', `logo_right` = '{$data['logo_right']}', `logo_bottom` = '{$data['logo_bottom']}', `logo_left` = '{$data['logo_left']}', `bg_size` = '{$data['bg_size']}', `logo_center` = '{$data['logo_center']}', `theme_enable` = '{$data['theme_enable']}', `slide_width` = '{$data['slide_width']}', `slide_height` = '{$data['slide_height']}', `font_size` = '{$data['font_size']}', `font_color` = '{$data['font_color']}', `link_color` = '{$data['link_color']}', `hover_color` = '{$data['hover_color']}', `theme_kind` = '{$data['theme_kind']}', `navbar_pos` = '{$data['navbar_pos']}', `navbar_bg_top` = '{$data['navbar_bg_top']}', `navbar_bg_bottom` = '{$data['navbar_bg_bottom']}', `navbar_hover` = '{$data['navbar_hover']}', `navbar_color` = '{$data['navbar_color']}', `navbar_color_hover` = '{$data['navbar_color_hover']}', `navbar_icon` = '{$data['navbar_icon']}', `navbar_img` = '{$data['navbar_img']}' WHERE `theme_id` = '{$to_theme_id}'";
-        $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+        // 保留來源佈景資料，後面判斷 logo 時使用（$data 之後會被區塊迴圈覆蓋）
+        $from_theme_data = is_array($data) ? $data : [];
 
-        $sql    = "SELECT * FROM `" . $xoopsDB->prefix('tad_themes_blocks') . "` WHERE `theme_id` = '{$from_theme_id}'";
-        $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+        // 要複製的欄位（固定清單，欄名不來自使用者輸入）；值一律以參數綁定寫入
+        $theme_cols = ['theme_type', 'theme_width', 'lb_width', 'cb_width', 'rb_width', 'clb_width', 'crb_width', 'base_color', 'lb_color', 'cb_color', 'rb_color', 'margin_top', 'margin_bottom', 'bg_img', 'logo_img', 'logo_position', 'navlogo_img', 'bg_attachment', 'bg_color', 'bg_position', 'bg_repeat', 'logo_top', 'logo_right', 'logo_bottom', 'logo_left', 'bg_size', 'logo_center', 'theme_enable', 'slide_width', 'slide_height', 'font_size', 'font_color', 'link_color', 'hover_color', 'theme_kind', 'navbar_pos', 'navbar_bg_top', 'navbar_bg_bottom', 'navbar_hover', 'navbar_color', 'navbar_color_hover', 'navbar_icon', 'navbar_img'];
+        if (is_array($data)) {
+            $sets   = [];
+            $params = [];
+            foreach ($theme_cols as $col) {
+                $sets[]   = "`{$col}` = ?";
+                $params[] = (string) ($data[$col] ?? '');
+            }
+            $params[] = $to_theme_id;
+            $sql      = "UPDATE `" . $xoopsDB->prefix('tad_themes') . "` SET " . implode(', ', $sets) . " WHERE `theme_id` = ?";
+            Utility::query($sql, str_repeat('s', count($theme_cols)) . 'i', $params) or Utility::web_error($sql, __FILE__, __LINE__);
+        }
+
+        $block_cols = ['block_config', 'bt_text', 'bt_text_padding', 'bt_text_size', 'bt_bg_color', 'bt_bg_img', 'bt_bg_repeat', 'bt_radius', 'block_style', 'block_title_style', 'block_content_style'];
+        $sql        = "SELECT * FROM `" . $xoopsDB->prefix('tad_themes_blocks') . "` WHERE `theme_id` = ?";
+        $result     = Utility::query($sql, 'i', [$from_theme_id]) or Utility::web_error($sql, __FILE__, __LINE__);
         while ($data = $xoopsDB->fetchArray($result)) {
-            $block_style         = $xoopsDB->escape($data['block_style']);
-            $block_title_style   = $xoopsDB->escape($data['block_title_style']);
-            $block_content_style = $xoopsDB->escape($data['block_content_style']);
-            $sql                 = "UPDATE `" . $xoopsDB->prefix('tad_themes_blocks') . "` SET `block_config` = '{$data['block_config']}', `bt_text` = '{$data['bt_text']}', `bt_text_padding` = '{$data['bt_text_padding']}', `bt_text_size` = '{$data['bt_text_size']}', `bt_bg_color` = '{$data['bt_bg_color']}', `bt_bg_img` = '{$data['bt_bg_img']}', `bt_bg_repeat` = '{$data['bt_bg_repeat']}', `bt_radius` = '{$data['bt_radius']}', `block_style` = '{$block_style}', `block_title_style` = '{$block_title_style}', `block_content_style` = '{$block_content_style}' WHERE `theme_id` = '{$to_theme_id}' and `block_position` = '{$data['block_position']}'";
-            $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+            $sets   = [];
+            $params = [];
+            foreach ($block_cols as $col) {
+                $sets[]   = "`{$col}` = ?";
+                $params[] = (string) ($data[$col] ?? '');
+            }
+            $params[] = $to_theme_id;
+            $params[] = (string) $data['block_position'];
+            $sql      = "UPDATE `" . $xoopsDB->prefix('tad_themes_blocks') . "` SET " . implode(', ', $sets) . " WHERE `theme_id` = ? AND `block_position` = ?";
+            Utility::query($sql, str_repeat('s', count($block_cols)) . 'is', $params) or Utility::web_error($sql, __FILE__, __LINE__);
         }
 
         $from_config2 = [];
@@ -2660,11 +2749,11 @@ function copy_data($from_theme, $from_theme_id, $to_theme, $to_theme_id, $col_na
             Tools::update_theme_config2('page_shadow', '["t","b","l","r"]', $to_theme_id);
             Tools::update_theme_config2('slide_border_radius', '0px', $to_theme_id);
             Tools::update_theme_config2('slide_kind', '', $to_theme_id);
-            Tools::update_theme_config2('footer_content_bgcolor', $from_config2['footer_bgcolor'], $to_theme_id);
-            Tools::update_theme_config2('footer_side_bgcolor', $from_config2['footer_bgcolor'], $to_theme_id);
+            Tools::update_theme_config2('footer_content_bgcolor', $from_config2['footer_bgcolor'] ?? '', $to_theme_id);
+            Tools::update_theme_config2('footer_side_bgcolor', $from_config2['footer_bgcolor'] ?? '', $to_theme_id);
             Tools::update_theme_config2('page_style', '', $to_theme_id);
 
-            if (empty($data['logo_img'])) {
+            if (empty($from_theme_data['logo_img'])) {
                 Tools::update_theme_config2('logo_enable', '0', $to_theme_id);
             }
             if (empty($from_config2['footer_padding'])) {
@@ -2676,7 +2765,7 @@ function copy_data($from_theme, $from_theme_id, $to_theme, $to_theme_id, $col_na
             if (empty($from_config2['font_family'])) {
                 Tools::update_theme_config2('font_family', '"Noto Sans TC", "Noto Serif TC", Iansui', $to_theme_id);
             }
-            if ($from_config2['nav_shadow'] == '1') {
+            if (($from_config2['nav_shadow'] ?? '') == '1') {
                 Tools::update_theme_config2('nav_shadow', '["b"]', $to_theme_id);
             }
 

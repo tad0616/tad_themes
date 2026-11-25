@@ -32,6 +32,8 @@ function vertical_bootstrap_menu($options)
         $menu[$i]['itemurl'] = $itemurl;
         $menu[$i]['target'] = $target;
         $menu[$i]['bootstrap_icon'] = $bootstrap_icon;
+        // 是否為 Font Awesome 圖示（原本在樣板用 |substr 判斷，Smarty 5 不支援）
+        $menu[$i]['is_fa'] = 0 === strpos((string) $bootstrap_icon, 'fa-');
         $menu[$i]['position'] = $position;
         $menu[$i]['color'] = Tools::genColorCodeFromText($menuid);
         $icon = '';

@@ -3,9 +3,9 @@
         <{foreach from=$block.menu  key=i item=menu}>
             <{if $menu.itemname|default:false}>
                 <li>
-                    <a href="<{$menu.itemurl}>" target="<{$menu.target}>">
-                        <i class="<{if $menu.bootstrap_icon|substr:0:3=='fa-'}>fa <{/if}><{$menu.bootstrap_icon}>"></i>
-                        <{$menu.itemname}>
+                    <a href="<{$menu.itemurl|escape:'html'}>" target="<{$menu.target|default:''|escape:'html'}>">
+                        <i class="<{if $menu.is_fa|default:false}>fa <{/if}><{$menu.bootstrap_icon|default:''|escape:'html'}>"></i>
+                        <{$menu.itemname|escape:'html'}>
                     </a>
                 </li>
             <{/if}>

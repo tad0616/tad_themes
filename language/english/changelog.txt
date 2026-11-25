@@ -1,3 +1,12 @@
+Tad Themes 8.7 (Released 2026-11-25)
+====================================
+1. Fixed an issue where the cb_width input was not updated when switching the layout type in the admin area
+2. Enhanced the security of theme profile management to prevent access to other directories through names
+3. Fixed an issue where exporting extra theme settings containing quotes or special characters produced a broken settings file
+4. Fixed an issue where copying theme settings failed when descriptions contained quotes
+5. Fixed the "Save as theme logo" function of the text-to-image tool, and enhanced the security of that page
+6. Menu blocks are now compatible with Smarty 5, with safer output
+
 Tad Themes 8.6 (Released 2026-10-29)
 ====================================
 1. Quickly upgrade the theme while modifying user theme settings, TadTools theme settings, and basic theme settings

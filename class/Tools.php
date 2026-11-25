@@ -49,12 +49,42 @@ class Tools
     ];
     public static $block_position_title = ['leftBlock' => _MA_TADTHEMES_BLOCK_LEFT, 'rightBlock' => _MA_TADTHEMES_BLOCK_RIGHT, 'centerBlock' => _MA_TADTHEMES_BLOCK_TOP_CENTER, 'centerLeftBlock' => _MA_TADTHEMES_BLOCK_TOP_LEFT, 'centerRightBlock' => _MA_TADTHEMES_BLOCK_TOP_RIGHT, 'centerBottomBlock' => _MA_TADTHEMES_BLOCK_BOTTOM_CENTER, 'centerBottomLeftBlock' => _MA_TADTHEMES_BLOCK_BOTTOM_LEFT, 'centerBottomRightBlock' => _MA_TADTHEMES_BLOCK_BOTTOM_RIGHT, 'footerCenterBlock' => _MA_TADTHEMES_BLOCK_FOOTER_CENTER, 'footerLeftBlock' => _MA_TADTHEMES_BLOCK_FOOTER_LEFT, 'footerRightBlock' => _MA_TADTHEMES_BLOCK_FOOTER_RIGHT];
 
+    // 檢查名稱可安全當作單層目錄名稱使用（不可含路徑分隔、不可為 . 開頭或含 ..），不合法時回傳空字串
+    public static function safe_path_name($name = '')
+    {
+        $name = trim((string) $name);
+        if ('' === $name || '.' === $name[0] || false !== strpos($name, '..')) {
+            return '';
+        }
+        // 採黑名單：排除路徑分隔與檔名保留字元、控制字元，其餘（含全形標點）都允許，避免既有設定檔名稱無法操作
+        if (!mb_check_encoding($name, 'UTF-8') || mb_strlen($name) > 100 || preg_match('/[\/\\\\:*?"<>|\x00-\x1F\x7F]/u', $name)) {
+            return '';
+        }
+
+        return $name;
+    }
+
+    // 檢查佈景名稱：除了要是安全的目錄名稱外，佈景目錄也必須存在，不合法時回傳空字串
+    public static function safe_theme_name($theme_name = '')
+    {
+        $theme_name = self::safe_path_name($theme_name);
+        if ('' === $theme_name || !is_dir(XOOPS_ROOT_PATH . "/themes/{$theme_name}")) {
+            return '';
+        }
+
+        return $theme_name;
+    }
+
     //data_center 加入 sort
     public static function del_theme_json($theme_name = '')
     {
         global $xoopsConfig;
         if (empty($theme_name)) {
             $theme_name = $xoopsConfig['theme_set'];
+        }
+        // 名稱不合法時不處理，避免刪到 data 目錄以外的檔案
+        if ('' === self::safe_path_name($theme_name)) {
+            return;
         }
 
         // $theme_json_file = XOOPS_VAR_PATH . "/data/theme_{$theme_name}.json";
@@ -586,7 +616,8 @@ class Tools
                     continue;
                 }
 
-                $config_value = $mode == "post" ? $_POST[$name] : $config['default'];
+                // 核取方塊全部未勾選時不會送出該欄位，需給預設值避免 Undefined array key 警告
+                $config_value = $mode == "post" ? ($_POST[$name] ?? '') : ($config['default'] ?? '');
                 $value        = is_array($config_value) ? json_encode($config_value, 256) : $config_value;
 
                 if ('file' === $config['type']) {

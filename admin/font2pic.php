@@ -2,9 +2,10 @@
 use Xmf\Request;
 use XoopsModules\Tadtools\FormValidator;
 use XoopsModules\Tadtools\MColorPicker;
-use XoopsModules\Tadtools\SweetAlert;
+use XoopsModules\Tadtools\SweetAlert2;
 use XoopsModules\Tadtools\TadUpFiles;
 use XoopsModules\Tadtools\Utility;
+use XoopsModules\Tad_themes\Tools;
 /*-----------引入檔案區--------------*/
 $xoopsOption['template_main'] = 'tad_themes_adm_font2pic.tpl';
 require_once __DIR__ . '/header.php';
@@ -37,6 +38,20 @@ $margin_bottom = Request::getInt('margin_bottom');
 $logo_width    = Request::getInt('logo_width');
 $logo_height   = Request::getInt('logo_height');
 
+// 暫存圖檔名稱固定為 date('ymdHis') 產生的數字，其他格式一律視為無效
+if (!preg_match('/^\d{12}$/', $name)) {
+    $name = '';
+}
+
+// 會異動檔案或資料的動作一律限 POST 並驗證 Token
+$token_ops = ['del_logo', 'save_pic', 'save_font', 'mkTitlePic'];
+if (in_array($op, $token_ops, true)) {
+    if ('POST' !== $_SERVER['REQUEST_METHOD'] || !$GLOBALS['xoopsSecurity']->check()) {
+        redirect_header('font2pic.php', 3, _TAD_PERMISSION_DENIED);
+        exit;
+    }
+}
+
 switch ($op) {
 
     case 'del_logo':
@@ -54,6 +69,10 @@ switch ($op) {
         exit;
 
     case 'save_pic':
+        if ('' === $name || !is_file(XOOPS_ROOT_PATH . "/uploads/tmp_logo/{$name}.png")) {
+            header("location: font2pic.php");
+            exit;
+        }
         Utility::mk_dir(XOOPS_ROOT_PATH . '/uploads/logo');
         if ($sav_to_logo == 1) {
             save_to_logo($name, $theme_id);
@@ -101,12 +120,16 @@ function tad_themes_logo_form()
         $fc = json_decode($_SESSION['font_config'], true);
     }
 
-    $pic = isset($_GET['name']) ? XOOPS_URL . "/uploads/tmp_logo/{$_GET['name']}.png" : '';
+    // 只接受 date('ymdHis') 格式的暫存檔名，避免反射型 XSS
+    $name = Request::getString('name', '', 'GET');
+    if (!preg_match('/^\d{12}$/', $name)) {
+        $name = '';
+    }
+    $pic = '' !== $name ? XOOPS_URL . "/uploads/tmp_logo/{$name}.png" : '';
 
     $xoopsTpl->assign('pic', $pic);
-
-    $name = isset($_GET['name']) ? $_GET['name'] : '';
     $xoopsTpl->assign('name', $name);
+    $xoopsTpl->assign('xoops_token', $GLOBALS['xoopsSecurity']->getTokenHTML());
 
     $title = isset($fc['title']) ? $fc['title'] : '';
     $xoopsTpl->assign('title', $title);
@@ -181,8 +204,17 @@ function tad_themes_logo_form()
     arsort($logos);
     $xoopsTpl->assign('logos', $logos);
 
-    $SweetAlert = new SweetAlert();
-    $SweetAlert->render('del_logo', 'font2pic.php?op=del_logo&logo=', 'logo');
+    // 只載入 SweetAlert2，刪除時由樣板以 POST 表單（含 Token）送出
+    $SweetAlert2 = new SweetAlert2();
+    $SweetAlert2->render();
+    $xoopsTpl->assign('delete_confirm_options', json_encode([
+        'icon'              => 'warning',
+        'title'             => _TAD_DEL_CONFIRM_TITLE,
+        'text'              => _TAD_DEL_CONFIRM_TEXT,
+        'showCancelButton'  => true,
+        'confirmButtonText' => _TAD_DEL_CONFIRM_BTN,
+        'cancelButtonText'  => _TAD_CANCEL,
+    ], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP));
 
     $FormValidator = new FormValidator('#myForm', true);
     $FormValidator->render();

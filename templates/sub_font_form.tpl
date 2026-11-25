@@ -8,5 +8,6 @@
     </div>
     <div class="alert alert-warning"><{$smarty.const._MA_TADTHEMES_FONT_NOTE}></div>
     <input type="hidden" name="op" value="save_font">
+    <{$xoops_token|default:''}>
     <button type="submit" class="btn btn-primary"><{$smarty.const._MA_TADTHEMES_FONT_SAVE}></button>
 </form>

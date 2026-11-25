@@ -50,7 +50,7 @@ ul#tad_themes_top_navigation li a span{
 <ul id="tad_themes_top_navigation">
   <li><a href="<{$xoops_url}>" style="background-image: url(<{$xoops_url}>/modules/tad_themes/images/home.png);"><span>Home</span></a></li>
   <{foreach from=$block.menu item=menu}>
-    <li><a href="<{$menu.itemurl}>" target="<{$menu.target}>" style="background-image: url(<{$menu.icon}>);"><span><{$menu.itemname}></span></a></li>
+    <li><a href="<{$menu.itemurl|escape:'html'}>" target="<{$menu.target|default:''|escape:'html'}>" style="background-image: url(<{$menu.icon|default:''|escape:'html'}>);"><span><{$menu.itemname|escape:'html'}></span></a></li>
   <{/foreach}>
 </ul>
 
