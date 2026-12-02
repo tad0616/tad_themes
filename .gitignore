@@ -217,6 +217,8 @@ manager_tn.php
 manager_xc.php
 *.md
 
+.claude/
+.agents/
 .codegraph/
 *-old.php
 *-old.tpl
