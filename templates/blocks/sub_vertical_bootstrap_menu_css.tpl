@@ -7,51 +7,57 @@
         padding:0;
         list-style: none;
         overflow:hidden;
-        border-radius: 5px;
-        box-shadow:  1px 1px 10px rgba(0, 0, 0, 0.1);
+        border:1px solid #e2e8f0;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
     }
 
-    /* 對比 #333 / #fff = 12.6:1，符合 AAA 7:1；不固定高度，文字放大或調整間距時不會被裁切 */
+    ul.vertical_bootstrap_menu li + li {
+        border-top:1px solid #f1f5f9;
+    }
+
+    /* 對比 #1e293b / #fff = 14.6:1，符合 AAA 7:1；不固定高度，文字放大或調整間距時不會被裁切 */
     .vertical_bootstrap_menu li a {
         box-sizing:border-box;
         width:100%;
         min-height:44px;
-        padding:0.5rem 0.75rem 0.5rem 20px;
+        min-block-size:44px;
+        padding:0.55rem 0.875rem 0.55rem 1rem;
         display:flex;
         align-items:center;
         position:relative;
         text-decoration:none;
         font-size: 1rem;
         line-height:1.5;
-        color:#333;
+        color:#1e293b;
         overflow-wrap:anywhere;
-        transition:background-color 0.2s linear;
+        transition:background-color 0.15s ease, color 0.15s ease;
     }
 
     .vertical_bootstrap_menu li a:hover,
     .vertical_bootstrap_menu li a:focus {
-        background:#efefef;
-        color:#1a1a1a;
+        background:#eef4fc;
+        color:#0a3d91;
         text-decoration:underline;
     }
 
     /* 明顯的鍵盤焦點框（內縮，避免被 ul 的 overflow 裁切） */
     .vertical_bootstrap_menu li a:focus-visible {
-        outline:3px solid #0b4f9c;
+        outline:3px solid #0a3d91;
         outline-offset:-3px;
     }
 
     .vertical_bootstrap_menu li:first-child a {
-        border-radius: 5px 5px 0 0;
+        border-radius: 7px 7px 0 0;
     }
 
     .vertical_bootstrap_menu li:last-child a {
-        border-radius: 0 0 5px 5px;
+        border-radius: 0 0 7px 7px;
     }
 
     .vertical_bootstrap_menu li a:hover i,
     .vertical_bootstrap_menu li a:focus i {
-        color:#a01c16;
+        color:#0a3d91;
     }
 
     .vertical_bootstrap_menu i {

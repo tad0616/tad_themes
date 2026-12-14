@@ -33,9 +33,12 @@ xoops_cp_header();
 $xoopsConfig['theme_set'] = $front_theme_set;
 
 // Define Stylesheet and JScript
+$dirname = $xoopsModule->getVar('dirname');
+$module_css_v = @filemtime(dirname(__DIR__) . '/css/module.css') ?: 1;
+$admin_css_v = @filemtime(dirname(__DIR__) . '/css/admin.css') ?: 1;
 $xoTheme->addStylesheet('modules/tadtools/css/iconize.css');
 $xoTheme->addStylesheet(XOOPS_URL . "/modules/tadtools/css/xoops_adm{$_SESSION['bootstrap']}.css");
-$xoTheme->addStylesheet('modules/' . $xoopsModule->getVar('dirname') . '/css/module.css');
-$xoTheme->addStylesheet('modules/' . $xoopsModule->getVar('dirname') . '/css/admin.css');
+$xoTheme->addStylesheet("modules/{$dirname}/css/module.css?v={$module_css_v}");
+$xoTheme->addStylesheet("modules/{$dirname}/css/admin.css?v={$admin_css_v}");
 //$xoTheme->addScript("browse.php?Frameworks/jquery/jquery.js");
 //$xoTheme->addScript("browse.php?modules/" . $xoopsModule->getVar("dirname") . "/js/admin.js");

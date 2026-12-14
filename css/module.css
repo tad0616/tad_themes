@@ -1,3 +1,439 @@
+@charset "UTF-8";
+
+/* ==========================================================================
+   Tad Themes 模組共用樣式（modern-clean + 青黛深藍 WCAG AAA 高對比）
+   所有後台自訂樣式限定於 .mod-tad-themes 命名空間內，不污染全站佈景
+   ========================================================================== */
+
+.mod-tad-themes {
+    --mod-primary: #0a3d91;
+    --mod-primary-hover: #08306f;
+    --mod-primary-soft: #eef4fc;
+    --mod-panel-bg: #f8f9fa;
+    --mod-panel-border: #dde3ea;
+    --mod-surface-bg: #ffffff;
+    --mod-text: #1e293b;
+    --mod-muted: #4d4d4d;
+    --mod-success: #0f5132;
+    --mod-success-hover: #0b3d25;
+    --mod-warning: #ffc107;
+    --mod-warning-hover: #e0a800;
+    --mod-warning-text: #1a1a1a;
+    --mod-danger: #8b0000;
+    --mod-danger-hover: #6b0000;
+    --mod-info: #0f5257;
+    --mod-info-hover: #0a3b3f;
+    --mod-secondary: #495057;
+    --mod-secondary-hover: #343a40;
+    --mod-notice-text: #7a2e0e;
+    --mod-radius: 0.5rem;
+    --mod-radius-sm: 0.375rem;
+    color: var(--mod-text);
+    line-height: 1.6;
+}
+
+/* 頁首與區段標題 */
+.mod-tad-themes .tt-page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    margin-bottom: 1rem;
+}
+
+.mod-tad-themes .tt-page-title {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--mod-text);
+    line-height: 1.3;
+}
+
+.mod-tad-themes .tt-section-title {
+    margin: 0 0 0.875rem;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--mod-primary);
+    line-height: 1.4;
+}
+
+.mod-tad-themes .tt-subtitle {
+    margin: 0.25rem 0 0;
+    font-size: 0.925rem;
+    color: var(--mod-muted);
+}
+
+/* 柔和無外框面板與低框線內容區 */
+.mod-tad-themes .tt-panel {
+    background: var(--mod-panel-bg);
+    border-radius: var(--mod-radius);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.25rem;
+}
+
+.mod-tad-themes .tt-surface {
+    background: var(--mod-surface-bg);
+    border: 1px solid var(--mod-panel-border);
+    border-radius: var(--mod-radius);
+    padding: 1.25rem;
+    margin-bottom: 1.25rem;
+}
+
+.mod-tad-themes .tt-notice {
+    background: var(--mod-primary-soft);
+    border-left: 4px solid var(--mod-primary);
+    border-radius: var(--mod-radius-sm);
+    padding: 0.875rem 1rem;
+    margin-bottom: 1.25rem;
+    color: var(--mod-text);
+    font-size: 0.95rem;
+}
+
+.mod-tad-themes .tt-notice-warn {
+    background: #fff8e6;
+    border-left: 4px solid #b45309;
+    color: var(--mod-notice-text);
+}
+
+/* 按鈕統一規範：44x44 無障礙觸控目標、文字垂直水平置中、AAA 高對比 */
+.mod-tad-themes .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-height: 44px;
+    min-width: 44px;
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    line-height: 1.25;
+    font-weight: 500;
+    border-radius: var(--mod-radius-sm);
+    text-decoration: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.mod-tad-themes .btn-primary,
+.mod-tad-themes a.btn.btn-primary {
+    background-color: var(--mod-primary) !important;
+    border-color: var(--mod-primary) !important;
+    color: #ffffff !important;
+}
+
+.mod-tad-themes .btn-primary:hover,
+.mod-tad-themes .btn-primary:focus,
+.mod-tad-themes a.btn.btn-primary:hover,
+.mod-tad-themes a.btn.btn-primary:focus {
+    background-color: var(--mod-primary-hover) !important;
+    border-color: var(--mod-primary-hover) !important;
+    color: #ffffff !important;
+}
+
+.mod-tad-themes .btn-success,
+.mod-tad-themes a.btn.btn-success {
+    background-color: var(--mod-success) !important;
+    border-color: var(--mod-success) !important;
+    color: #ffffff !important;
+}
+
+.mod-tad-themes .btn-success:hover,
+.mod-tad-themes .btn-success:focus,
+.mod-tad-themes a.btn.btn-success:hover,
+.mod-tad-themes a.btn.btn-success:focus {
+    background-color: var(--mod-success-hover) !important;
+    border-color: var(--mod-success-hover) !important;
+    color: #ffffff !important;
+}
+
+.mod-tad-themes .btn-danger,
+.mod-tad-themes a.btn.btn-danger {
+    background-color: var(--mod-danger) !important;
+    border-color: var(--mod-danger) !important;
+    color: #ffffff !important;
+}
+
+.mod-tad-themes .btn-danger:hover,
+.mod-tad-themes .btn-danger:focus,
+.mod-tad-themes a.btn.btn-danger:hover,
+.mod-tad-themes a.btn.btn-danger:focus {
+    background-color: var(--mod-danger-hover) !important;
+    border-color: var(--mod-danger-hover) !important;
+    color: #ffffff !important;
+}
+
+.mod-tad-themes .btn-info,
+.mod-tad-themes a.btn.btn-info {
+    background-color: var(--mod-info) !important;
+    border-color: var(--mod-info) !important;
+    color: #ffffff !important;
+}
+
+.mod-tad-themes .btn-info:hover,
+.mod-tad-themes .btn-info:focus,
+.mod-tad-themes a.btn.btn-info:hover,
+.mod-tad-themes a.btn.btn-info:focus {
+    background-color: var(--mod-info-hover) !important;
+    border-color: var(--mod-info-hover) !important;
+    color: #ffffff !important;
+}
+
+.mod-tad-themes .btn-warning,
+.mod-tad-themes a.btn.btn-warning {
+    background-color: var(--mod-warning) !important;
+    border-color: var(--mod-warning) !important;
+    color: var(--mod-warning-text) !important;
+}
+
+.mod-tad-themes .btn-warning:hover,
+.mod-tad-themes .btn-warning:focus,
+.mod-tad-themes a.btn.btn-warning:hover,
+.mod-tad-themes a.btn.btn-warning:focus {
+    background-color: var(--mod-warning-hover) !important;
+    border-color: var(--mod-warning-hover) !important;
+    color: var(--mod-warning-text) !important;
+}
+
+.mod-tad-themes .btn-secondary,
+.mod-tad-themes a.btn.btn-secondary {
+    background-color: var(--mod-secondary) !important;
+    border-color: var(--mod-secondary) !important;
+    color: #ffffff !important;
+}
+
+.mod-tad-themes .btn-secondary:hover,
+.mod-tad-themes .btn-secondary:focus,
+.mod-tad-themes a.btn.btn-secondary:hover,
+.mod-tad-themes a.btn.btn-secondary:focus {
+    background-color: var(--mod-secondary-hover) !important;
+    border-color: var(--mod-secondary-hover) !important;
+    color: #ffffff !important;
+}
+
+.mod-tad-themes .btn-light,
+.mod-tad-themes a.btn.btn-light,
+.mod-tad-themes .btn-outline-dark,
+.mod-tad-themes a.btn.btn-outline-dark {
+    background-color: #ffffff !important;
+    border: 1px solid #94a3b8 !important;
+    color: #1e293b !important;
+}
+
+.mod-tad-themes .btn-light:hover,
+.mod-tad-themes a.btn.btn-light:hover,
+.mod-tad-themes .btn-outline-dark:hover,
+.mod-tad-themes a.btn.btn-outline-dark:hover {
+    background-color: #e2e8f0 !important;
+    border-color: #475569 !important;
+    color: #0f172a !important;
+}
+
+/* 鍵盤焦點指標（使用 :focus-visible + outline-offset） */
+.mod-tad-themes :where(a, button, input, select, textarea):focus-visible {
+    outline: 3px solid var(--mod-primary);
+    outline-offset: 2px;
+}
+
+/* 清爽低框線表格（無外框、無直向格線，僅保留柔和橫線） */
+.mod-tad-themes .tt-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 0;
+}
+
+.mod-tad-themes .tt-table th,
+.mod-tad-themes .tt-table td {
+    border: 0;
+    border-bottom: 1px solid var(--mod-panel-border);
+    padding: 0.65rem 0.5rem;
+    vertical-align: middle;
+}
+
+.mod-tad-themes .tt-table tr:last-child td {
+    border-bottom: 0;
+}
+
+.mod-tad-themes .tt-config-item-name {
+    font-weight: 600;
+    color: var(--mod-text);
+}
+
+.mod-tad-themes .tt-config-item-date {
+    font-size: 0.8rem;
+    color: var(--mod-muted);
+    white-space: nowrap;
+}
+
+.mod-tad-themes .tt-config-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    justify-content: flex-end;
+}
+
+.mod-tad-themes .tt-config-actions form {
+    margin: 0;
+}
+
+/* 佈景快速切換工具列 */
+.mod-tad-themes .tt-theme-switcher {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+}
+
+.mod-tad-themes .tt-theme-switcher .input-group {
+    width: auto;
+    min-width: 280px;
+}
+
+.mod-tad-themes .tt-theme-switcher .input-group-text {
+    background-color: #ffffff;
+    border-color: #cbd5e1;
+    color: var(--mod-text);
+    font-weight: 600;
+}
+
+.mod-tad-themes .tt-theme-switcher .form-select {
+    min-height: 44px;
+    border-color: #cbd5e1;
+}
+
+.mod-tad-themes .tt-switch-notice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.925rem;
+    color: var(--mod-text);
+}
+
+/* 佈景類型選項卡片 */
+.mod-tad-themes .tt-kind-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    margin-bottom: 1.25rem;
+    padding: 0.75rem 1rem;
+    background: var(--mod-panel-bg);
+    border-radius: var(--mod-radius-sm);
+}
+
+.mod-tad-themes .tt-kind-group .form-check {
+    margin-bottom: 0;
+}
+
+/* 右側預覽與懸浮儲存按鈕 */
+.mod-tad-themes .tt-preview-box {
+    background: var(--mod-panel-bg);
+    border-radius: var(--mod-radius);
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.mod-tad-themes #save_theme_config {
+    margin: 1rem 0 1.25rem;
+}
+
+.mod-tad-themes #save_theme_config .btn-save-main {
+    box-shadow: 0 4px 12px rgba(10, 61, 145, 0.25);
+    font-size: 1.05rem;
+    font-weight: 600;
+}
+
+/* EasyResponsiveTabs 頁籤清爽樣式微調 */
+.mod-tad-themes #themeTab ul.resp-tabs-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    border-bottom: 2px solid var(--mod-panel-border);
+    padding-bottom: 0;
+    margin-bottom: 0;
+}
+
+.mod-tad-themes #themeTab ul.resp-tabs-list li {
+    border-radius: var(--mod-radius-sm) var(--mod-radius-sm) 0 0;
+    font-weight: 600;
+    color: var(--mod-text);
+    background-color: var(--mod-panel-bg);
+    border: 1px solid transparent;
+    padding: 0.65rem 1rem !important;
+    margin: 0 !important;
+}
+
+.mod-tad-themes #themeTab ul.resp-tabs-list li.resp-tab-active {
+    background-color: var(--mod-primary) !important;
+    color: #ffffff !important;
+    border-color: var(--mod-primary) !important;
+    border-top: 1px solid var(--mod-primary) !important;
+}
+
+.mod-tad-themes #themeTab .resp-tabs-container {
+    border: 1px solid var(--mod-panel-border);
+    border-top: 0;
+    border-radius: 0 0 var(--mod-radius) var(--mod-radius);
+    background: #ffffff;
+}
+
+.mod-tad-themes #themeTab .resp-tab-content {
+    border: 0 !important;
+    padding: 1.25rem !important;
+}
+
+.mod-tad-themes .tt-export-bar {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--mod-panel-border);
+}
+
+/* 文字轉圖片頁面（font2pic） */
+.mod-tad-themes .tt-logo-preview-stage {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    border-radius: var(--mod-radius-sm);
+    border: 1px solid var(--mod-panel-border);
+    background: url('../images/t.gif');
+    max-width: 100%;
+    overflow: auto;
+}
+
+.mod-tad-themes .tt-logo-gallery {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding: 1rem;
+    border-radius: var(--mod-radius-sm);
+    border: 1px solid var(--mod-panel-border);
+}
+
+.mod-tad-themes .tt-logo-item {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    padding: 0.5rem;
+    border-radius: var(--mod-radius-sm);
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.mod-tad-themes .tt-logo-item .del-logo {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+
+/* 保留既有元件樣式 */
 .color-picker {
     width: 80%;
     display: inline-block;
@@ -5,24 +441,29 @@
 
 .tooltip-inner {
     font-size: 0.875rem;
-    background-color: #830d48;
-    box-shadow: 2px 2px 5px 0px rgba(0, 0, 0, 0.5);
+    background-color: #0a3d91;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
 }
 
-.tooltip.bs-tooltip-right .arrow:before {
-    border-right-color: #830d48 !important;
+.tooltip.bs-tooltip-right .arrow:before,
+.tooltip.bs-tooltip-end .tooltip-arrow::before {
+    border-right-color: #0a3d91 !important;
 }
 
-.tooltip.bs-tooltip-left .arrow:before {
-    border-left-color: #830d48 !important;
+.tooltip.bs-tooltip-left .arrow:before,
+.tooltip.bs-tooltip-start .tooltip-arrow::before {
+    border-left-color: #0a3d91 !important;
 }
 
-.tooltip.bs-tooltip-bottom .arrow:before {
-    border-bottom-color: #830d48 !important;
+.tooltip.bs-tooltip-bottom .arrow:before,
+.tooltip.bs-tooltip-bottom .tooltip-arrow::before {
+    border-bottom-color: #0a3d91 !important;
 }
 
-.tooltip.bs-tooltip-top .arrow:before {
-    border-top-color: #830d48 !important;
+.tooltip.bs-tooltip-top .arrow:before,
+.tooltip.bs-tooltip-top .tooltip-arrow::before {
+    border-top-color: #0a3d91 !important;
 }
 
 .thumb_div {
@@ -39,13 +480,26 @@
     background-color: #000000;
     background-repeat: no-repeat;
     background-position: left center;
-    border: 1px solid gray;
+    border: 1px solid #94a3b8;
     background-size: cover;
 }
 
 .thumb_none {
     width: 60px;
     height: 60px;
-    border: 1px dotted gray;
+    border: 1px dotted #64748b;
     background-color: #ffffff;
+    border-radius: 5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mod-tad-themes .btn {
+        transition: none;
+    }
+}
+
+@media (forced-colors: active) {
+    .mod-tad-themes :where(a, button, input, select, textarea):focus-visible {
+        outline: 3px solid CanvasText;
+    }
 }

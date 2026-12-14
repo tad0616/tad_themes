@@ -1,106 +1,91 @@
-<h2><{$smarty.const._MA_TADTHEMES_MANAGER}></h2>
-<table class="table" style="width: auto;">
-    <tr>
-        <td colspan=2>
-            <input name="theme_config_name" form="save_theme_config_form" class="form-control" placeholder="<{$smarty.const._MA_TADTHEMES_CONFIG_NAME}>" list="theme_config_list">
+<h2 class="tt-section-title"><i class="fa fa-sliders" aria-hidden="true"></i> <{$smarty.const._MA_TADTHEMES_MANAGER}></h2>
 
-            <datalist id="theme_config_list">
-                <{foreach from=$theme_config_list item=title}>
-                    <option value="<{$title|default:''|escape:'html'}>">
-                <{/foreach}>
-            </datalist>
-        </td>
-        <td>
-            <form method="post" action="main.php" id="save_theme_config_form">
-                <{$xoops_token}>
-                <input type="hidden" name="op" value="save_config">
-                <input type="hidden" name="theme_id" value="<{$theme_id|default:''}>">
-                <input type="hidden" name="theme_name" value="<{$theme_name|default:''|escape:'html'}>">
-                <button type="submit" class="btn btn-primary"><{$smarty.const._MA_TADTHEMES_SAVE}></button>
-            </form>
-        </td>
-    </tr>
-    <tr>
-        <td colspan=2>
-            <select name="style_param" form="import_style_form" class="form-control form-select">
+<div class="d-grid gap-2 mb-3">
+    <form method="post" action="main.php" id="save_theme_config_form">
+        <{$xoops_token}>
+        <input type="hidden" name="op" value="save_config">
+        <input type="hidden" name="theme_id" value="<{$theme_id|default:''}>">
+        <input type="hidden" name="theme_name" value="<{$theme_name|default:''|escape:'html'}>">
+        <div class="input-group">
+            <input name="theme_config_name" class="form-control" placeholder="<{$smarty.const._MA_TADTHEMES_CONFIG_NAME}>" aria-label="<{$smarty.const._MA_TADTHEMES_CONFIG_NAME}>" list="theme_config_list">
+            <button type="submit" class="btn btn-primary"><{$smarty.const._MA_TADTHEMES_SAVE}></button>
+        </div>
+        <datalist id="theme_config_list">
+            <{foreach from=$theme_config_list item=title}>
+                <option value="<{$title|default:''|escape:'html'}>">
+            <{/foreach}>
+        </datalist>
+    </form>
+
+    <form method="post" action="main.php" id="import_style_form">
+        <{$xoops_token}>
+        <input type="hidden" name="op" value="import_style">
+        <input type="hidden" name="theme_id" value="<{$theme_id|default:''}>">
+        <input type="hidden" name="theme_name" value="<{$theme_name|default:''|escape:'html'}>">
+        <div class="input-group">
+            <select name="style_param" class="form-select" aria-label="<{$smarty.const._MA_TADTHEMES_IMPORT_STYLE}>">
                 <{foreach from=$style_arr key=module_name item=style}>
                     <option value="<{$module_name|default:''|escape:'html'}>;<{$style.file_link|default:''|escape:'html'}>;<{$style.update_sn|default:''|escape:'html'}>;<{$style.module_sn|default:''|escape:'html'}>"><{$module_name|default:''|escape:'html'}><{$style.new_last_update|date_format:"%Y-%m-%d"}></option>
                 <{/foreach}>
             </select>
-        </td>
-        <td>
-            <form method="post" action="main.php" id="import_style_form">
-                <{$xoops_token}>
-                <input type="hidden" name="op" value="import_style">
-                <input type="hidden" name="theme_id" value="<{$theme_id|default:''}>">
-                <input type="hidden" name="theme_name" value="<{$theme_name|default:''|escape:'html'}>">
-                <button type="submit" class="btn btn-info"><{$smarty.const._MA_TADTHEMES_IMPORT_STYLE}></button>
-            </form>
-        </td>
-    </tr>
-    <{*
-    <{if $themes}>
-    <tr>
-        <td colspan=2>
-            <select name="from_theme_id" class="form-control form-select">
-                <{foreach from=$themes key=from_theme_id item=from_theme_name}>
-                    <option value="<{$from_theme_id|default:''}>"><{$from_theme_name|default:''}></option>
-                <{/foreach}>
-            </select>
-        </td>
-        <td>
-            <button type="submit" name="op" value="copy_theme" class="btn btn-warning"><{$smarty.const._MA_TADTHEMES_COPY_THEME}></button>
-        </td>
-    </tr>
-    <{/if}>
-    *}>
-    <tr>
-        <td colspan=2>
-            <input type="file" class="form-control" name="config_zip" form="import_config_form">
-        </td>
-        <td>
-            <form method="post" action="main.php" id="import_config_form" enctype="multipart/form-data">
-                <{$xoops_token}>
-                <input type="hidden" name="op" value="import_config">
-                <input type="hidden" name="theme_id" value="<{$theme_id|default:''}>">
-                <input type="hidden" name="theme_name" value="<{$theme_name|default:''|escape:'html'}>">
-                <button type="submit" class="btn btn-success"><{$smarty.const._MA_TADTHEMES_IMPORT}></button>
-            </form>
-        </td>
-    </tr>
-    <{foreach from=$theme_config_list key=date item=title}>
-        <tr>
-            <td><{$title|default:''|escape:'html'}></td>
-            <td style="font-size: 0.678em;"><{$date|default:''}></td>
-            <td>
-                <form method="post" action="main.php" style="display:inline-block; margin-right:6px;">
-                    <{$xoops_token}>
-                    <input type="hidden" name="op" value="delete_theme_config">
-                    <input type="hidden" name="theme_config_name" value="<{$title|default:''|escape:'html'}>" />
-                    <input type="hidden" name="theme_id" value="<{$theme_id|default:''}>" />
-                    <input type="hidden" name="theme_name" value="<{$theme_name|default:''|escape:'html'}>" />
-                    <button type="submit" class="btn btn-sm btn-xs btn-danger delete-theme-config"><i class="fa fa-trash" aria-hidden="true"></i> <{$smarty.const._TAD_DEL}></button>
-                </form>
-                <form method="post" action="main.php" style="display:inline-block; margin-right:6px;">
-                    <{$xoops_token}>
-                    <input type="hidden" name="op" value="download_zip">
-                    <input type="hidden" name="theme_config_name" value="<{$title|default:''|escape:'html'}>" />
-                    <input type="hidden" name="theme_id" value="<{$theme_id|default:''}>" />
-                    <input type="hidden" name="theme_name" value="<{$theme_name|default:''|escape:'html'}>" />
-                    <button type="submit" class="btn btn-sm btn-xs btn-success"><{$smarty.const._MA_TADTHEMES_DOWNLOAD}></button>
-                </form>
-                <form method="post" action="main.php" style="display:inline-block;">
-                    <{$xoops_token}>
-                    <input type="hidden" name="op" value="apply_config">
-                    <input type="hidden" name="theme_config_name" value="<{$title|default:''|escape:'html'}>" />
-                    <input type="hidden" name="theme_id" value="<{$theme_id|default:''}>" />
-                    <input type="hidden" name="theme_name" value="<{$theme_name|default:''|escape:'html'}>" />
-                    <button type="submit" class="btn btn-sm btn-xs btn-info"><{$smarty.const._MA_TADTHEMES_APPLY}></button>
-                </form>
-            </td>
-        </tr>
-    <{/foreach}>
-</table>
+            <button type="submit" class="btn btn-info"><{$smarty.const._MA_TADTHEMES_IMPORT_STYLE}></button>
+        </div>
+    </form>
+
+    <form method="post" action="main.php" id="import_config_form" enctype="multipart/form-data">
+        <{$xoops_token}>
+        <input type="hidden" name="op" value="import_config">
+        <input type="hidden" name="theme_id" value="<{$theme_id|default:''}>">
+        <input type="hidden" name="theme_name" value="<{$theme_name|default:''|escape:'html'}>">
+        <div class="input-group">
+            <input type="file" class="form-control" name="config_zip" aria-label="<{$smarty.const._MA_TADTHEMES_IMPORT}>">
+            <button type="submit" class="btn btn-success"><{$smarty.const._MA_TADTHEMES_IMPORT}></button>
+        </div>
+    </form>
+</div>
+
+<{if $theme_config_list|default:false}>
+    <table class="tt-table">
+        <tbody>
+            <{foreach from=$theme_config_list key=date item=title}>
+                <tr>
+                    <td>
+                        <div class="tt-config-item-name"><{$title|default:''|escape:'html'}></div>
+                        <div class="tt-config-item-date"><{$date|default:''}></div>
+                    </td>
+                    <td>
+                        <div class="tt-config-actions">
+                            <form method="post" action="main.php">
+                                <{$xoops_token}>
+                                <input type="hidden" name="op" value="apply_config">
+                                <input type="hidden" name="theme_config_name" value="<{$title|default:''|escape:'html'}>">
+                                <input type="hidden" name="theme_id" value="<{$theme_id|default:''}>">
+                                <input type="hidden" name="theme_name" value="<{$theme_name|default:''|escape:'html'}>">
+                                <button type="submit" class="btn btn-sm btn-info"><{$smarty.const._MA_TADTHEMES_APPLY}></button>
+                            </form>
+                            <form method="post" action="main.php">
+                                <{$xoops_token}>
+                                <input type="hidden" name="op" value="download_zip">
+                                <input type="hidden" name="theme_config_name" value="<{$title|default:''|escape:'html'}>">
+                                <input type="hidden" name="theme_id" value="<{$theme_id|default:''}>">
+                                <input type="hidden" name="theme_name" value="<{$theme_name|default:''|escape:'html'}>">
+                                <button type="submit" class="btn btn-sm btn-success"><{$smarty.const._MA_TADTHEMES_DOWNLOAD}></button>
+                            </form>
+                            <form method="post" action="main.php">
+                                <{$xoops_token}>
+                                <input type="hidden" name="op" value="delete_theme_config">
+                                <input type="hidden" name="theme_config_name" value="<{$title|default:''|escape:'html'}>">
+                                <input type="hidden" name="theme_id" value="<{$theme_id|default:''}>">
+                                <input type="hidden" name="theme_name" value="<{$theme_name|default:''|escape:'html'}>">
+                                <button type="submit" class="btn btn-sm btn-danger delete-theme-config"><i class="fa fa-trash" aria-hidden="true"></i> <{$smarty.const._TAD_DEL}></button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            <{/foreach}>
+        </tbody>
+    </table>
+<{/if}>
 
 <script>
 document.addEventListener('click', function (event) {
