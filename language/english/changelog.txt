@@ -1,3 +1,9 @@
+Tad Themes 8.8 (Released 2026-12-14)
+====================================
+1. Fixed an issue where vertical menu blocks could throw a missing Tools class error
+2. Redesigned admin pages (theme settings, dropdown menu management, text-to-image tool) and frontend menu blocks with a modern clean layout and WCAG AAA high-contrast colors
+3. Enhanced security and compatibility: added zip import whitelist filtering, explicit Request field whitelisting, fixed admin redirects, direct-access guards for class files, and jQuery 4 / Bootstrap 5 compatibility
+
 Tad Themes 8.7 (Released 2026-11-25)
 ====================================
 1. Fixed an issue where the cb_width input was not updated when switching the layout type in the admin area
