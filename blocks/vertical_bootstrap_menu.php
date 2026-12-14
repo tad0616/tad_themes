@@ -4,6 +4,9 @@ use XoopsModules\Tad_themes\Tools;
 if (!class_exists('XoopsModules\Tadtools\Utility')) {
     require XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php';
 }
+if (!class_exists('XoopsModules\Tad_themes\Tools')) {
+    require dirname(__DIR__) . '/preloads/autoloader.php';
+}
 
 //區塊主函式 (垂直BootStrap選單)
 function vertical_bootstrap_menu($options)
