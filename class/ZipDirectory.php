@@ -1,6 +1,8 @@
 <?php
 namespace XoopsModules\Tad_themes;
 
+defined('XOOPS_ROOT_PATH') || exit('Restricted access');
+
 class ZipDirectory
 {
     private $zip;

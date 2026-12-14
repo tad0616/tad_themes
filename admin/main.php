@@ -94,7 +94,7 @@ switch ($op) {
             $_SESSION['xoopsUserTheme'] = $xoops_theme_select;
         }
 
-        header("location: " . \Xmf\Request::getString('HTTP_REFERER', '', 'SERVER'));
+        header('Location: main.php');
         exit;
 
     //新增資料
@@ -104,7 +104,7 @@ switch ($op) {
             exit;
         }
         $theme_id = insert_tad_themes();
-        header("location: " . \Xmf\Request::getString('HTTP_REFERER', '', 'SERVER'));
+        header('Location: main.php');
         exit;
 
     //更新資料
@@ -814,14 +814,14 @@ function change_css_bootstrap($theme_width = '12', $theme_left_width = '', $them
             $('#right_block').css('background-color',$('#rb_color').val()).css('color',$('#font_color').val());
         }
         $('#center_block').css('background-color',$('#cb_color').val()).css('color',$('#font_color').val());
-        $('#theme_head').css('color',$('#link_color').val()).hover( function () {
+        $('#theme_head').css('color',$('#link_color').val()).off('mouseenter mouseleave').on('mouseenter', function () {
             $(this).css('color',$('#hover_color').val());
-        },function () {
+        }).on('mouseleave', function () {
             $(this).css('color',$('#link_color').val());
         });
-        $('#theme_foot').css('color',$('#link_color').val()).hover( function () {
+        $('#theme_foot').css('color',$('#link_color').val()).off('mouseenter mouseleave').on('mouseenter', function () {
             $(this).css('color',$('#hover_color').val());
-        },function () {
+        }).on('mouseleave', function () {
             $(this).css('color',$('#link_color').val());
         });
 
@@ -1027,14 +1027,14 @@ function change_css($theme_width, $theme_left_width)
         }
 
         $('#center_block').css('background-color',$('#cb_color').val()).css('color',$('#font_color').val());
-        $('#theme_head').css('color',$('#link_color').val()).hover( function () {
+        $('#theme_head').css('color',$('#link_color').val()).off('mouseenter mouseleave').on('mouseenter', function () {
             $(this).css('color',$('#hover_color').val());
-        },function () {
+        }).on('mouseleave', function () {
             $(this).css('color',$('#link_color').val());
         });
-        $('#theme_foot').css('color',$('#link_color').val()).hover( function () {
+        $('#theme_foot').css('color',$('#link_color').val()).off('mouseenter mouseleave').on('mouseenter', function () {
             $(this).css('color',$('#hover_color').val());
-        },function () {
+        }).on('mouseleave', function () {
             $(this).css('color',$('#link_color').val());
         });
 
@@ -1185,7 +1185,7 @@ function insert_tad_themes()
     Tools::save_blocks($theme_id);
 
     //儲存額外設定值
-    Tools::save_config2($theme_id, $_POST['config2'], 'post');
+    Tools::save_config2($theme_id, Request::getArray('config2', [], 'POST'), 'post');
 
     return $theme_id;
 }
@@ -1195,14 +1195,52 @@ function update_tad_themes($theme_id = '', $theme_name = '')
 {
     global $xoopsDB, $TadDataCenter;
 
-    $allowed_fields = ['theme_name', 'theme_type', 'theme_width', 'lb_width', 'cb_width', 'rb_width', 'clb_width', 'crb_width', 'base_color', 'lb_color', 'cb_color', 'rb_color', 'margin_top', 'margin_bottom', 'bg_img', 'bg_color', 'bg_repeat', 'bg_size', 'bg_attachment', 'bg_position', 'logo_img', 'logo_position', 'navlogo_img', 'logo_top', 'logo_right', 'logo_bottom', 'logo_left', 'logo_center', 'slide_width', 'slide_height', 'font_size', 'font_color', 'link_color', 'hover_color', 'theme_kind', 'old_theme_kind', 'navbar_pos', 'navbar_bg_top', 'navbar_bg_bottom', 'navbar_hover', 'navbar_color', 'navbar_color_hover', 'navbar_icon', 'navbar_img'];
-    foreach ($allowed_fields as $field) {
-        if (isset($_POST[$field])) {
-            $$field = $_POST[$field];
-        } elseif (!isset($$field)) {
-            $$field = '';
-        }
-    }
+    $theme_name         = Request::getString('theme_name', (string) $theme_name, 'POST');
+    $theme_type         = Request::getString('theme_type', '', 'POST');
+    $theme_width        = Request::getString('theme_width', '', 'POST');
+    $lb_width           = Request::getString('lb_width', '', 'POST');
+    $cb_width           = Request::getString('cb_width', '', 'POST');
+    $rb_width           = Request::getString('rb_width', '', 'POST');
+    $clb_width          = Request::getString('clb_width', '', 'POST');
+    $crb_width          = Request::getString('crb_width', '', 'POST');
+    $base_color         = Request::getString('base_color', '', 'POST');
+    $lb_color           = Request::getString('lb_color', '', 'POST');
+    $cb_color           = Request::getString('cb_color', '', 'POST');
+    $rb_color           = Request::getString('rb_color', '', 'POST');
+    $margin_top         = Request::getString('margin_top', '', 'POST');
+    $margin_bottom      = Request::getString('margin_bottom', '', 'POST');
+    $bg_img             = Request::getString('bg_img', '', 'POST');
+    $bg_color           = Request::getString('bg_color', '', 'POST');
+    $bg_repeat          = Request::getString('bg_repeat', '', 'POST');
+    $bg_size            = Request::getString('bg_size', '', 'POST');
+    $bg_attachment      = Request::getString('bg_attachment', '', 'POST');
+    $bg_position        = Request::getString('bg_position', '', 'POST');
+    $logo_img           = Request::getString('logo_img', '', 'POST');
+    $logo_position      = Request::getString('logo_position', '', 'POST');
+    $navlogo_img        = Request::getString('navlogo_img', '', 'POST');
+    $logo_top           = Request::getInt('logo_top', 0, 'POST');
+    $logo_right         = Request::getInt('logo_right', 0, 'POST');
+    $logo_bottom        = Request::getInt('logo_bottom', 0, 'POST');
+    $logo_left          = Request::getInt('logo_left', 0, 'POST');
+    $logo_center        = Request::getString('logo_center', '', 'POST');
+    $slide_width        = Request::getString('slide_width', '', 'POST');
+    $slide_height       = Request::getString('slide_height', '', 'POST');
+    $font_size          = Request::getString('font_size', '', 'POST');
+    $font_color         = Request::getString('font_color', '', 'POST');
+    $link_color         = Request::getString('link_color', '', 'POST');
+    $hover_color        = Request::getString('hover_color', '', 'POST');
+    $theme_kind         = Request::getString('theme_kind', '', 'POST');
+    $old_theme_kind     = Request::getString('old_theme_kind', '', 'POST');
+    $navbar_pos         = Request::getString('navbar_pos', '', 'POST');
+    $navbar_bg_top      = Request::getString('navbar_bg_top', '', 'POST');
+    $navbar_bg_bottom   = Request::getString('navbar_bg_bottom', '', 'POST');
+    $navbar_hover       = Request::getString('navbar_hover', '', 'POST');
+    $navbar_color       = Request::getString('navbar_color', '', 'POST');
+    $navbar_color_hover = Request::getString('navbar_color_hover', '', 'POST');
+    $navbar_icon        = Request::getString('navbar_icon', '', 'POST');
+    $navbar_img         = Request::getString('navbar_img', '', 'POST');
+    $theme_config_name  = Request::getString('theme_config_name', '', 'POST');
+    $config2_post       = Request::getArray('config2', [], 'POST');
 
     //切換佈景類型
     if ('' !== $old_theme_kind and $old_theme_kind !== $theme_kind) {
@@ -1370,7 +1408,7 @@ function update_tad_themes($theme_id = '', $theme_name = '')
     Tools::save_blocks($theme_id);
 
     //儲存額外設定值
-    Tools::save_config2($theme_id, $_POST['config2'], 'post');
+    Tools::save_config2($theme_id, $config2_post, 'post');
 
     // 匯出主設定檔
     export_config($theme_id, $theme_config_name, true);
@@ -2322,6 +2360,123 @@ function apply_config($theme_id, $theme_name, $theme_config_name)
     redirect_header($_SERVER['PHP_SELF'] . '?mode=apply', 3, sprintf(_MA_TADTHEMES_APPLY_OK, $theme_config_name));
 }
 
+// 安全解壓縮佈景設定檔 zip（僅允許白名單內的設定檔與素材，防止任意 PHP 上傳與路徑穿越）
+function safe_unzip_theme_config($zip_path, $target_dir)
+{
+    $target_dir = rtrim(str_replace('\\', '/', $target_dir), '/') . '/';
+    if (!is_dir($target_dir)) {
+        mkdir($target_dir, 0777, true);
+    }
+    $real_target = realpath($target_dir);
+    if (false === $real_target) {
+        return false;
+    }
+    $real_target = rtrim(str_replace('\\', '/', $real_target), '/') . '/';
+
+    // 允許的設定檔 PHP 白名單（對應 Tools::$config2_files_arr 與 config.php）
+    $allowed_php = ['config.php', 'config2.php'];
+    foreach (array_keys(Tools::$config2_files_arr) as $cfg_key) {
+        $allowed_php[] = $cfg_key . '.php';
+    }
+    $allowed_php = array_unique($allowed_php);
+
+    // 允許的非 PHP 素材副檔名白名單
+    $allowed_ext = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'ico', 'bmp', 'json', 'css', 'txt', 'ttf', 'otf', 'ttc', 'woff', 'woff2', 'html', 'htm'];
+
+    $is_allowed_entry = static function ($entry_name) use ($allowed_php, $allowed_ext) {
+        $entry_name = ltrim(str_replace('\\', '/', (string) $entry_name), '/');
+        if ('' === $entry_name || false !== strpos($entry_name, '..') || preg_match('/[\x00-\x1F\x7F]/', $entry_name)) {
+            return '';
+        }
+        $parts = explode('/', rtrim($entry_name, '/'));
+        foreach ($parts as $part) {
+            if ('' === $part || '.' === $part[0]) {
+                return '';
+            }
+        }
+        // 目錄項目
+        if ('/' === substr($entry_name, -1)) {
+            return $entry_name;
+        }
+        $basename = strtolower(basename($entry_name));
+        $ext      = strtolower(pathinfo($basename, PATHINFO_EXTENSION));
+        if ('php' === $ext) {
+            // 只允許已知設定檔名稱（且僅限頂層或單層子目錄）
+            if (count($parts) <= 2 && in_array($basename, $allowed_php, true)) {
+                return $entry_name;
+            }
+            return '';
+        }
+        if (in_array($ext, $allowed_ext, true)) {
+            return $entry_name;
+        }
+        return '';
+    };
+
+    if (class_exists('\ZipArchive')) {
+        $zip = new \ZipArchive();
+        if (true !== $zip->open($zip_path)) {
+            return false;
+        }
+        for ($i = 0; $i < $zip->numFiles; $i++) {
+            $raw_name  = $zip->getNameIndex($i);
+            $safe_name = $is_allowed_entry($raw_name);
+            if ('' === $safe_name) {
+                continue;
+            }
+            $dest = $real_target . $safe_name;
+            if ('/' === substr($safe_name, -1)) {
+                if (!is_dir($dest)) {
+                    mkdir($dest, 0777, true);
+                }
+                continue;
+            }
+            $dest_dir = dirname($dest);
+            if (!is_dir($dest_dir)) {
+                mkdir($dest_dir, 0777, true);
+            }
+            $real_dest_dir = realpath($dest_dir);
+            if (false === $real_dest_dir) {
+                continue;
+            }
+            $real_dest_dir = rtrim(str_replace('\\', '/', $real_dest_dir), '/') . '/';
+            if (0 !== strpos($real_dest_dir, $real_target)) {
+                continue;
+            }
+            $stream = $zip->getStream($raw_name);
+            if (false !== $stream) {
+                $content = stream_get_contents($stream);
+                fclose($stream);
+                if (false !== $content) {
+                    file_put_contents($dest, $content);
+                }
+            }
+        }
+        $zip->close();
+        return true;
+    }
+
+    require_once '../class/dunzip2/dUnzip2.inc.php';
+    $zip  = new \dUnzip2($zip_path);
+    $list = $zip->getList();
+    if (is_array($list)) {
+        foreach (array_keys($list) as $raw_name) {
+            $safe_name = $is_allowed_entry($raw_name);
+            if ('' === $safe_name || '/' === substr($safe_name, -1)) {
+                continue;
+            }
+            $dest = $real_target . $safe_name;
+            $dest_dir = dirname($dest);
+            if (!is_dir($dest_dir)) {
+                mkdir($dest_dir, 0777, true);
+            }
+            $zip->unzip($raw_name, $dest);
+        }
+    }
+    $zip->close();
+    return true;
+}
+
 // 匯入設定檔
 function import_config($theme_id = '', $theme_name = '')
 {
@@ -2346,11 +2501,7 @@ function import_config($theme_id = '', $theme_name = '')
     Utility::mk_dir(XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/setup/");
     Utility::mk_dir($target);
 
-    require_once '../class/dunzip2/dUnzip2.inc.php';
-    require_once '../class/dunzip2/dZip.inc.php';
-    $zip = new dUnzip2($_FILES['config_zip']['tmp_name']);
-    $zip->getList();
-    $zip->unzipAll($target);
+    safe_unzip_theme_config($tmp_name, $target);
 
     redirect_header($_SERVER['PHP_SELF'] . "?theme_name={$theme_name}&theme_id={$theme_id}", 3, sprintf(_MA_TADTHEMES_IMPORT_OK, $theme_config_name));
 }
@@ -2391,10 +2542,10 @@ function get_remote_file($theme_name, $module_name, $file_link, $update_sn, $mod
         redirect_header($_SERVER['PHP_SELF'] . '?tad_adm_tpl=clean', 3, $message);
     }
 
-    $zip = new DunZip2($new_file);
-    $zip->getList();
-    $zip->unzipAll(XOOPS_ROOT_PATH . "/uploads/tad_themes/$theme_name/setup/{$module_name}/");
-    $zip->close($new_file);
+    safe_unzip_theme_config($new_file, XOOPS_ROOT_PATH . "/uploads/tad_themes/$theme_name/setup/{$module_name}/");
+    if (is_file($new_file)) {
+        @unlink($new_file);
+    }
 }
 
 function is_public_remote_host($host)

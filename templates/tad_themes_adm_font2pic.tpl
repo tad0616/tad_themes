@@ -4,6 +4,13 @@
 
 <script type="text/javascript">
     $(document).ready(function() {
-        $('[data-toggle="tooltip"]').tooltip();
+        var tooltipTargets = document.querySelectorAll('[data-bs-toggle="tooltip"], [data-toggle="tooltip"]');
+        if (window.bootstrap && typeof window.bootstrap.Tooltip === 'function') {
+            tooltipTargets.forEach(function(el) {
+                window.bootstrap.Tooltip.getOrCreateInstance(el);
+            });
+        } else if ($.fn && typeof $.fn.tooltip === 'function') {
+            $('[data-bs-toggle="tooltip"], [data-toggle="tooltip"]').tooltip();
+        }
     });
 </script>

@@ -2,6 +2,8 @@
 
 namespace XoopsModules\Tad_themes;
 
+defined('XOOPS_ROOT_PATH') || exit('Restricted access');
+
 class Update
 {
     // New public entry point for all updates

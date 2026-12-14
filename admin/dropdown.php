@@ -388,8 +388,9 @@ function tad_themes_menu_form($of_level = '0', $menuid = '', $mode = 'return')
                         showIconName: false
                     });
 
-                    $('#myForm').bind('submit', function()
+                    $('#myForm').on('submit', function(e)
                         {
+                        e.preventDefault();
                         $.ajax({
                             type: 'POST',
                             url: 'dropdown.php',
@@ -406,7 +407,7 @@ function tad_themes_menu_form($of_level = '0', $menuid = '', $mode = 'return')
                             }
                         });
                     });
-                    $('#submit').click(function(e)
+                    $('#submit').on('click', function(e)
                     {
                         $('#myForm').trigger('submit');
                         e.preventDefault();
