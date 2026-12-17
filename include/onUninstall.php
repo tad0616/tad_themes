@@ -2,11 +2,14 @@
 
 function xoops_module_uninstall_tad_themes(&$module)
 {
-    global $xoopsDB;
+    $source = XOOPS_ROOT_PATH . '/uploads/tad_themes';
+    if (!is_dir($source)) {
+        return true;
+    }
+    $target = XOOPS_ROOT_PATH . '/uploads/tad_themes_bak_' . date('YmdHis');
+    if (file_exists($target)) {
+        $target .= '_' . mt_rand(1000, 9999);
+    }
 
-    $date = date('Ymd');
-
-    rename(XOOPS_ROOT_PATH . '/uploads/tad_themes', XOOPS_ROOT_PATH . "/uploads/tad_themes_bak_{$date}");
-
-    return true;
+    return rename($source, $target);
 }

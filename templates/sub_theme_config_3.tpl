@@ -1,5 +1,5 @@
-<div class="form-group row mb-3">
-    <label class="col-sm-2 col-form-label text-sm-right text-sm-end control-label">
+<div class="row mb-3">
+    <label class="col-sm-2 col-form-label text-sm-end">
         <{$smarty.const._MA_TADTHEMES_SLIDE_ENABLE}>
     </label>
     <div class="col-sm-10">
@@ -22,9 +22,9 @@
     </div>
 </div>
 
-<div class="form-group row mb-3">
+<div class="row mb-3">
     <!-- 背景模式-->
-    <label class="col-sm-2 col-form-label text-sm-right text-sm-end control-label">
+    <label class="col-sm-2 col-form-label text-sm-end">
         <{$smarty.const._MA_TAD_THEMES_UPLOAD}>
         <{$smarty.const._MA_TAD_THEMES_HEAD}>
     </label>
@@ -36,13 +36,13 @@
 
 <{if $config2_slide|default:false}>
     <div class="alert alert-warning">
-        <h4>
+        <h2 class="h4">
             <{$smarty.const._MA_TAD_THEMES_HEAD}><{$smarty.const._MA_TADTHEMES_CONFIG2}>
-        </h4>
+        </h2>
         <input type="hidden" name="config2[]" value="config2_slide">
     </div>
     <{foreach from=$config2_slide item=config}>
         <{include file="$xoops_rootpath/modules/tad_themes/templates/sub_theme_config_other.tpl"}>
     <{/foreach}>
-    <a href="<{$xoops_url}>/modules/tad_themes/admin/main.php?op=export_config2&theme_id=<{$theme_id|default:''}>&config2_file=config2_slide" class="btn btn-light btn-sm btn-xs text-secondary pull-right float-end mx-2">config2_slide.php</a>
+    <a href="<{$xoops_url|escape:'html'}>/modules/tad_themes/admin/main.php?op=export_config2&theme_id=<{$theme_id|default:''|escape:'html'}>&config2_file=config2_slide" class="btn btn-dark btn-sm float-end mx-2">config2_slide.php</a>
 <{/if}>

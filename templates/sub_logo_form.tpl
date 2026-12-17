@@ -4,7 +4,7 @@
         <div class="row g-3 mb-3 align-items-center">
             <label for="title" class="col-sm-2 col-form-label text-sm-end"><{$smarty.const._MA_TADTHEMES_LOGO_INPUT_TEXT}></label>
             <div class="col-sm-4">
-                <input type="text" class="form-control validate[required]" name="title" id="title" placeholder="<{$smarty.const._MA_TADTHEMES_LOGO_INPUT_TEXT}>" value="<{$title|default:''|escape:'html'}>">
+                <input type="text" class="form-control validate[required]" name="title" id="title" placeholder="<{$smarty.const._MA_TADTHEMES_LOGO_INPUT_TEXT|escape:'html'}>" value="<{$title|default:''|escape:'html'}>">
             </div>
             <label for="font_file_sn" class="col-sm-2 col-form-label text-sm-end"><{$smarty.const._MA_TADTHEMES_LOGO_SELECT_FONT}></label>
             <div class="col-sm-4">
@@ -20,7 +20,7 @@
         <div class="row g-3 mb-3 align-items-center">
             <label for="size" class="col-sm-2 col-form-label text-sm-end"><{$smarty.const._MA_TADTHEMES_LOGO_TEXT_SIZE}></label>
             <div class="col-sm-4">
-                <input type="text" class="form-control validate[required]" name="size" id="size" placeholder="<{$smarty.const._MA_TADTHEMES_LOGO_TEXT_SIZE}>" value="<{$size|default:''|escape:'html'}>">
+                <input type="text" class="form-control validate[required]" name="size" id="size" placeholder="<{$smarty.const._MA_TADTHEMES_LOGO_TEXT_SIZE|escape:'html'}>" value="<{$size|default:''|escape:'html'}>">
             </div>
             <label for="font_color" class="col-sm-2 col-form-label text-sm-end"><{$smarty.const._MA_TADTHEMES_LOGO_TEXT_COLOR}></label>
             <div class="col-sm-4">
@@ -32,7 +32,7 @@
         <div class="row g-3 mb-3 align-items-center">
             <label for="border_size" class="col-sm-2 col-form-label text-sm-end"><{$smarty.const._MA_TADTHEMES_LOGO_BORDER_SIZE}></label>
             <div class="col-sm-4">
-                <input type="text" class="form-control validate[required]" name="border_size" id="border_size" placeholder="<{$smarty.const._MA_TADTHEMES_LOGO_BORDER_SIZE}>" value="<{$border_size|default:''|escape:'html'}>">
+                <input type="text" class="form-control validate[required]" name="border_size" id="border_size" placeholder="<{$smarty.const._MA_TADTHEMES_LOGO_BORDER_SIZE|escape:'html'}>" value="<{$border_size|default:''|escape:'html'}>">
             </div>
             <label for="border_color" class="col-sm-2 col-form-label text-sm-end"><{$smarty.const._MA_TADTHEMES_LOGO_BORDER_COLOR}></label>
             <div class="col-sm-4">
@@ -45,7 +45,7 @@
         <div class="row g-3 mb-3 align-items-center">
             <label for="shadow_size" class="col-sm-2 col-form-label text-sm-end"><{$smarty.const._MA_TADTHEMES_LOGO_SHADOW_SIZE}></label>
             <div class="col-sm-4">
-                <input type="text" class="form-control validate[required]" name="shadow_size" id="shadow_size" placeholder="<{$smarty.const._MA_TADTHEMES_LOGO_SHADOW_SIZE}>" value="<{$shadow_size|default:''|escape:'html'}>">
+                <input type="text" class="form-control validate[required]" name="shadow_size" id="shadow_size" placeholder="<{$smarty.const._MA_TADTHEMES_LOGO_SHADOW_SIZE|escape:'html'}>" value="<{$shadow_size|default:''|escape:'html'}>">
             </div>
             <label for="shadow_color" class="col-sm-2 col-form-label text-sm-end"><{$smarty.const._MA_TADTHEMES_LOGO_SHADOW_COLOR}></label>
             <div class="col-sm-4">
@@ -145,10 +145,10 @@
         <div id="demo" class="tt-logo-gallery" style="background-color: <{$bg_color|default:''|escape:'html'}>;">
             <{foreach from=$logos item=logo}>
                 <span class="tt-logo-item">
-                    <a href="#" class="del-logo" data-logo="<{$logo|default:''|escape:'html'}>" aria-label="<{$smarty.const._TAD_DEL}> <{$logo|default:''|escape:'html'}>">
-                        <img src="../images/delete.png" alt="<{$smarty.const._TAD_DEL}>">
+                    <a href="#" class="del-logo" data-logo="<{$logo|default:''|escape:'html'}>" aria-label="<{$smarty.const._TAD_DEL|escape:'html'}> <{$logo|default:''|escape:'html'}>">
+                        <img src="../images/delete.png" alt="<{$smarty.const._TAD_DEL|escape:'html'}>">
                     </a>
-                    <img src="<{$xoops_url}>/uploads/logo/<{$logo|default:''|escape:'url'}>" alt="<{$logo|default:''|escape:'html'}>" title="<{$xoops_url}>/uploads/logo/<{$logo|default:''|escape:'html'}>">
+                    <img src="<{$xoops_url|escape:'html'}>/uploads/logo/<{$logo|default:''|escape:'url'}>" alt="<{$logo|default:''|escape:'html'}>" title="<{$xoops_url|escape:'html'}>/uploads/logo/<{$logo|default:''|escape:'html'}>">
                 </span>
             <{/foreach}>
         </div>

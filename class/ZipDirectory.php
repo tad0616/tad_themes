@@ -55,7 +55,11 @@ class ZipDirectory
         $localPath = !empty($localPath) ? rtrim($localPath, '/') . '/' : '';
 
         foreach ($iterator as $file) {
-            $filePath     = str_replace('\\', '/', $file->getRealPath());
+            // 不打包 symlink，避免把目錄外檔案帶進公開 zip
+            if ($file->isLink()) {
+                continue;
+            }
+            $filePath     = str_replace('\\', '/', $file->getPathname());
             $relativePath = substr($filePath, strlen($sourcePath));
 
             if ($file->isDir()) {

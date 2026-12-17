@@ -114,9 +114,9 @@ define('_MA_TADTHEMES_BLOCK_TITLE_RADIUS_Y', '圓角');
 define('_MA_TADTHEMES_BLOCK_TITLE_RADIUS_N', '不設定（直角）');
 define('_MA_TADTHEMES_NAVBAR', '導覽列');
 define('_MA_TADTHEMES_NAVBAR_POSITION', '導覽列位置');
-define('_MA_TADTHEMES_NAVBAR_POSITION_1', '上方鎖定');
-define('_MA_TADTHEMES_NAVBAR_POSITION_2', '下方鎖定');
-define('_MA_TADTHEMES_NAVBAR_POSITION_3', '滑動圖文上方');
+define('_MA_TADTHEMES_NAVBAR_POSITION_1', '上方鎖定（fixed，捲動時固定於視窗上方）');
+define('_MA_TADTHEMES_NAVBAR_POSITION_2', '下方鎖定（fixed，固定於視窗下方）');
+define('_MA_TADTHEMES_NAVBAR_POSITION_3', '滑動圖文上方（sticky，捲至頂後吸附）');
 define('_MA_TADTHEMES_NAVBAR_POSITION_6', '滑動圖文下方');
 define('_MA_TADTHEMES_NAVBAR_POSITION_7', '中間區域下方');
 define('_MA_TADTHEMES_NAVBAR_POSITION_5', '不使用導覽列');
@@ -227,8 +227,8 @@ define('_MA_TADTHEMES_MIDDLE', '中間自訂區');
 define('_MA_TADTHEMES_BOTTOM', '底部自訂區');
 define('_MA_TADTHEMES_CONTENT', '內容區');
 define('_MA_TADTHEMES_PADDING', '內距');
-define('_MA_TADTHEMES_TOPSIDE', '上');
-define('_MA_TADTHEMES_BOTTOMSIDE', '下');
+define('_MA_TADTHEMES_TOPSIDE', '上邊距');
+define('_MA_TADTHEMES_BOTTOMSIDE', '下邊距');
 define('_MA_TADTHEMES_BLOCKS_CUSTOM', '自訂區塊');
 
 define('_MA_TADTHEMES_LOGO_WIDTH', 'Logo 圖寬度');
@@ -236,3 +236,33 @@ define('_MA_TADTHEMES_LOGO_HEIGHT', 'Logo 圖高度');
 
 define('_MA_TADTHEMES_CANT_DELETE', '無法刪除 %s');
 define('_MA_TADTHEMES_CANT_WRITE', '%s 無寫入權限');
+
+define('_MA_TADTHEMES_TOKEN_EXPIRED', '表單已逾時或權杖驗證失敗，填寫內容未儲存。請重新載入頁面後再儲存一次。');
+define('_MA_TADTHEMES_SWITCH', '切換');
+define('_MA_TADTHEMES_CUSTOM_HTML_PLACEHOLDER', '請輸入任何內容，支援HTML、CSS或JavaScript語法');
+define('_MA_TADTHEMES_THUMB_NONE_DESC', '「無」只是不使用該圖，不會刪除檔案；勾選「刪除」並儲存後，檔案才會被刪除。使用中的圖片不能刪除，請先改選其他圖片或「無」。');
+define('_MA_TADTHEMES_APPLY_TO_ALL_CONFIRM', '確定要把此位置的區塊外觀套用到全部位置（含頁尾）嗎？其他位置原有設定將被覆寫。');
+define('_MA_TADTHEMES_NAVBAR_POSITION_DESC', '實際固定效果由佈景渲染支援程度決定。');
+define('_MA_TADTHEMES_CONTRAST_RATIO', '對比度');
+define('_MA_TADTHEMES_COLOR_FORMAT_DESC', '顏色格式：#rrggbb、transparent 或色名');
+
+define('_MA_TADTHEMES_DRAFT_FOUND', '偵測到尚未儲存的草稿（可能是上次填寫後未送出或權杖逾時）。要還原草稿內容嗎？');
+define('_MA_TADTHEMES_DRAFT_RESTORE', '還原草稿');
+define('_MA_TADTHEMES_DRAFT_DISCARD', '清除草稿');
+define('_MA_TADTHEMES_IMPORT_TRUST_WARNING', '警告：風格檔內含設定程式檔，匯入或套用等於執行來源提供的 PHP 程式。請僅匯入／套用自己製作或完全可信來源的風格檔。');
+define('_MA_TADTHEMES_IMPORT_TRUST_CONFIRM', '確定要匯入此風格檔嗎？風格檔內含設定程式檔，匯入等於執行來源提供的 PHP 程式，請確認來源完全可信。');
+define('_MA_TADTHEMES_APPLY_TRUST_CONFIRM', '確定要套用此風格嗎？套用會載入該風格的設定程式檔，請確認來源完全可信。');
+define('_MA_TADTHEMES_CUSTOM_HTML_WARNING', '注意：此區 HTML／CSS／JavaScript 會原樣儲存並輸出至前台，請勿貼入不可信來源的程式碼。');
+define('_MA_TADTHEMES_CONTRAST_PASS_AAA', '通過 AAA');
+define('_MA_TADTHEMES_CONTRAST_FAIL_AAA', '未通過 AAA');
+
+// 佈景語系常數預設值：佈景已自行定義時不覆寫
+defined('TF_GOOGLE_TRANSLATE') || define('TF_GOOGLE_TRANSLATE', 'Google 翻譯');
+defined('TF_SEARCH') || define('TF_SEARCH', '搜尋');
+defined('TF_LOGIN') || define('TF_LOGIN', '登入');
+defined('TF_NAVBAR') || define('TF_NAVBAR', '導覽列');
+defined('TF_BLOCK') || define('TF_BLOCK', '區塊');
+defined('TF_HTML') || define('TF_HTML', 'HTML 自訂內容');
+defined('TF_FA_ICON') || define('TF_FA_ICON', '圖示連結');
+defined('TF_MENU') || define('TF_MENU', '選單');
+define('_MA_TADTHEMES_REFRESH_STYLES', '重新整理遠端風格清單');

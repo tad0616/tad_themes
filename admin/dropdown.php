@@ -10,6 +10,11 @@ use XoopsModules\Tad_themes\Tools;
 $xoopsOption['template_main'] = 'tad_themes_adm_dropdown.tpl';
 require_once __DIR__ . '/header.php';
 require_once dirname(__DIR__) . '/function.php';
+$sys_adm = isset($xoopsUser) && \is_object($xoopsUser) ? $xoopsUser->isAdmin() : false;
+if (!$sys_adm) {
+    redirect_header(XOOPS_URL . '/index.php', 3, _TAD_PERMISSION_DENIED);
+    exit;
+}
 
 /*-----------執行動作判斷區----------*/
 $op       = Request::getString('op');
@@ -22,7 +27,8 @@ $status   = Request::getInt('status', 1);
 $token_ops = ['update_tad_themes_menu', 'insert_tad_themes_menu', 'delete_tad_themes_menu', 'save_tree', 'import', 'import_edit', 'tad_themes_menu_status', 'del_pic'];
 if (in_array($op, $token_ops, true)) {
     if ('POST' !== $_SERVER['REQUEST_METHOD'] || !$GLOBALS['xoopsSecurity']->check()) {
-        redirect_header('dropdown.php', 3, _TAD_PERMISSION_DENIED);
+        redirect_header('dropdown.php', 3, _MA_TADTHEMES_TOKEN_EXPIRED);
+        exit;
     }
 }
 
@@ -100,13 +106,13 @@ function is_menu_descendant($menuid, $to_id)
 // 整理表單送出的共用欄位
 function get_menu_post_values()
 {
-    $read_group = array_values(array_unique(array_filter(array_map('intval', (array) ($_POST['read_group'] ?? [])))));
+    $read_group = array_values(array_unique(array_filter(array_map('intval', Request::getArray('read_group', [], 'POST')))));
 
     return [
-        'itemname'   => mb_substr(trim(strip_tags((string) ($_POST['itemname'] ?? ''))), 0, 255),
-        'itemurl'    => safe_menu_url($_POST['itemurl'] ?? ''),
-        'target'     => safe_menu_target($_POST['target'] ?? ''),
-        'icon'       => safe_menu_icon($_POST['icon'] ?? ''),
+        'itemname'   => mb_substr(trim(strip_tags(Request::getString('itemname', '', 'POST'))), 0, 255),
+        'itemurl'    => safe_menu_url(Request::getString('itemurl', '', 'POST')),
+        'target'     => safe_menu_target(Request::getString('target', '', 'POST')),
+        'icon'       => safe_menu_icon(Request::getString('icon', '', 'POST')),
         'read_group' => $read_group ? implode(',', $read_group) : '1',
     ];
 }
@@ -441,8 +447,8 @@ function insert_tad_themes_menu()
 {
     global $xoopsDB;
 
-    $of_level = (int) ($_POST['of_level'] ?? 0);
-    $position = (int) ($_POST['position'] ?? 0);
+    $of_level = Request::getInt('of_level', 0, 'POST');
+    $position = Request::getInt('position', 0, 'POST');
     $values   = get_menu_post_values();
 
     $sql = 'INSERT INTO `' . $xoopsDB->prefix('tad_themes_menu') . '` (`of_level`, `position`, `itemname`, `itemurl`, `status`, `target`, `icon`, `read_group`) VALUES (?, ?, ?, ?, 1, ?, ?, ?)';
@@ -608,10 +614,10 @@ function update_tad_themes_menu($menuid = '')
         return $menuid;
     }
 
-    $of_level           = (int) ($_POST['of_level'] ?? 0);
-    $position           = (int) ($_POST['position'] ?? 0);
-    $status             = (int) ($_POST['status'] ?? 1);
-    $apply_enable_group = (int) ($_POST['apply_enable_group'] ?? 0);
+    $of_level           = Request::getInt('of_level', 0, 'POST');
+    $position           = Request::getInt('position', 0, 'POST');
+    $status             = Request::getInt('status', 1, 'POST');
+    $apply_enable_group = Request::getInt('apply_enable_group', 0, 'POST');
     $values             = get_menu_post_values();
 
     // 不可把選單移到自己或自己的子孫底下
@@ -703,8 +709,9 @@ function save_tree()
 {
     global $xoopsDB;
 
-    $tree = json_decode((string) ($_POST['tree'] ?? ''), true);
-    if (!is_array($tree) || strlen((string) $_POST['tree']) > 200000) {
+    $tree_json = Request::getText('tree', '', 'POST');
+    $tree      = json_decode($tree_json, true);
+    if (!is_array($tree) || strlen($tree_json) > 200000) {
         return false;
     }
 

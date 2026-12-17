@@ -112,9 +112,9 @@ define('_MA_TADTHEMES_BLOCK_TITLE_RADIUS_Y', 'Radius');
 define('_MA_TADTHEMES_BLOCK_TITLE_RADIUS_N', 'None');
 define('_MA_TADTHEMES_NAVBAR', 'Navbar');
 define('_MA_TADTHEMES_NAVBAR_POSITION', 'Navbar position');
-define('_MA_TADTHEMES_NAVBAR_POSITION_1', 'Top fixed');
-define('_MA_TADTHEMES_NAVBAR_POSITION_2', 'Bottom fixed');
-define('_MA_TADTHEMES_NAVBAR_POSITION_3', 'Slide top');
+define('_MA_TADTHEMES_NAVBAR_POSITION_1', 'Fixed at top (fixed)');
+define('_MA_TADTHEMES_NAVBAR_POSITION_2', 'Fixed at bottom (fixed)');
+define('_MA_TADTHEMES_NAVBAR_POSITION_3', 'Above slider (sticky)');
 define('_MA_TADTHEMES_NAVBAR_POSITION_6', 'Slide bottom');
 define('_MA_TADTHEMES_NAVBAR_POSITION_5', 'Hide');
 define('_MA_TADTHEMES_NAVBAR_POSITION_7', 'Middle zone bottom');
@@ -226,11 +226,41 @@ define('_MA_TADTHEMES_MIDDLE', 'Middle Custom Area');
 define('_MA_TADTHEMES_BOTTOM', 'Bottom customization area');
 define('_MA_TADTHEMES_CONTENT', 'Content Area');
 define('_MA_TADTHEMES_PADDING', 'Padding');
-define('_MA_TADTHEMES_TOPSIDE', 'Top');
-define('_MA_TADTHEMES_BOTTOMSIDE', 'Bottom');
+define('_MA_TADTHEMES_TOPSIDE', 'Top margin');
+define('_MA_TADTHEMES_BOTTOMSIDE', 'Bottom margin');
 define('_MA_TADTHEMES_BLOCKS_CUSTOM', 'Custom Block');
 define('_MA_TADTHEMES_LOGO_WIDTH', 'Logo Width');
 define('_MA_TADTHEMES_LOGO_HEIGHT', 'Logo Height');
 
 define('_MA_TADTHEMES_CANT_DELETE', 'Cannot delete %s');
 define('_MA_TADTHEMES_CANT_WRITE', '%s has no write permission');
+
+define('_MA_TADTHEMES_TOKEN_EXPIRED', 'The form has expired or token verification failed, so nothing was saved. Please reload the page and save again.');
+define('_MA_TADTHEMES_SWITCH', 'Switch');
+define('_MA_TADTHEMES_CUSTOM_HTML_PLACEHOLDER', 'Enter any content; HTML, CSS or JavaScript is supported');
+define('_MA_TADTHEMES_THUMB_NONE_DESC', '"None" only stops using the image and does not delete the file; the file is deleted only after you tick "Delete" and save. An image in use cannot be deleted; choose another image or "None" first.');
+define('_MA_TADTHEMES_APPLY_TO_ALL_CONFIRM', 'Apply this block appearance to all positions (including the footer)? Existing settings in other positions will be overwritten.');
+define('_MA_TADTHEMES_NAVBAR_POSITION_DESC', 'The actual fixed effect depends on theme rendering support.');
+define('_MA_TADTHEMES_CONTRAST_RATIO', 'Contrast ratio');
+define('_MA_TADTHEMES_COLOR_FORMAT_DESC', 'Color format: #rrggbb, transparent, or a color name');
+
+define('_MA_TADTHEMES_DRAFT_FOUND', 'An unsaved draft was found (you may have left without saving, or the token expired). Restore the draft?');
+define('_MA_TADTHEMES_DRAFT_RESTORE', 'Restore draft');
+define('_MA_TADTHEMES_DRAFT_DISCARD', 'Discard draft');
+define('_MA_TADTHEMES_IMPORT_TRUST_WARNING', 'Warning: a style package contains PHP configuration files. Importing or applying it runs code supplied by its source. Only import or apply styles you made yourself or from a fully trusted source.');
+define('_MA_TADTHEMES_IMPORT_TRUST_CONFIRM', 'Import this style? It contains PHP configuration files, so importing runs code supplied by its source. Make sure the source is fully trusted.');
+define('_MA_TADTHEMES_APPLY_TRUST_CONFIRM', 'Apply this style? Applying loads its PHP configuration files. Make sure the source is fully trusted.');
+define('_MA_TADTHEMES_CUSTOM_HTML_WARNING', 'Note: HTML/CSS/JavaScript entered here is stored and output to the front end as-is. Do not paste code from untrusted sources.');
+define('_MA_TADTHEMES_CONTRAST_PASS_AAA', 'Passes AAA');
+define('_MA_TADTHEMES_CONTRAST_FAIL_AAA', 'Fails AAA');
+
+// Default theme language constants: do not override values defined by the theme
+defined('TF_GOOGLE_TRANSLATE') || define('TF_GOOGLE_TRANSLATE', 'Google Translate');
+defined('TF_SEARCH') || define('TF_SEARCH', 'Search');
+defined('TF_LOGIN') || define('TF_LOGIN', 'Login');
+defined('TF_NAVBAR') || define('TF_NAVBAR', 'Navbar');
+defined('TF_BLOCK') || define('TF_BLOCK', 'Block');
+defined('TF_HTML') || define('TF_HTML', 'Custom HTML');
+defined('TF_FA_ICON') || define('TF_FA_ICON', 'Icon links');
+defined('TF_MENU') || define('TF_MENU', 'Menu');
+define('_MA_TADTHEMES_REFRESH_STYLES', 'Refresh remote style list');

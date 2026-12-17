@@ -5,18 +5,19 @@ global $xoopsConfig;
 
 //---模組基本資訊---//
 $modversion['name']        = _MI_TADTHEMES_NAME;
-$modversion['version']     = $_SESSION['xoops_version'] >= 20511 ? '8.8-Stable' : '8.8';
+$modversion['version']     = (($_SESSION['xoops_version'] ?? 0) >= 20511) ? '8.9-Stable' : '8.9'; // 8.9 尚未釋出
 $modversion['description'] = _MI_TADTHEMES_DESC;
 $modversion['author']      = 'tad (tad0616@gmail.com)';
 $modversion['credits']     = 'hirokofan (hirokofan@mail.cyc.edu.tw)';
 $modversion['help']        = 'page=help';
 $modversion['license']     = 'GNU GPL 2.0';
 $modversion['license_url'] = 'www.gnu.org/licenses/gpl-2.0.html/';
-$modversion['image']       = "images/logo_{$xoopsConfig['language']}.png";
+$logo_language             = $xoopsConfig['language'] ?? 'english';
+$modversion['image']       = file_exists(__DIR__ . "/images/logo_{$logo_language}.png") ? "images/logo_{$logo_language}.png" : 'images/logo_english.png';
 $modversion['dirname']     = basename(__DIR__);
 
 //---模組狀態資訊---//
-$modversion['release_date']        = '2026/12/14'; // release: 2026-12-14 v8.8
+$modversion['release_date']        = '2026/12/14'; // 8.9 尚未釋出，釋出時更新為釋出日期
 $modversion['module_website_url']  = 'https://www.tad0616.net/';
 $modversion['module_website_name'] = _MI_TAD_WEB;
 $modversion['module_status']       = 'release';
@@ -69,6 +70,8 @@ $modversion['templates'] = [
 ];
 
 //---偏好設定---//
+// 以下 8 個偏好本模組程式未直接讀取，可能由佈景或 tadtools 讀取；
+// 無法確認前不要移除，以免既有佈景功能失效（MC-002）。
 $modversion['config'] = [
     [
         'name'        => 'auto_mainmenu',
@@ -92,8 +95,8 @@ $modversion['config'] = [
         'description' => '_MI_TADTHEMES_SHOW_SITENAME_DESC',
         'formtype'    => 'select',
         'valuetype'   => 'int',
-        'default'     => '1',
-        'options'     => [_MI_TADTHEMES_HIDE => '2', _MI_TADTHEMES_HOME => '0', _MI_TADTHEMES_SITENAME => '1'],
+        'default'     => 1,
+        'options'     => [_MI_TADTHEMES_HIDE => 2, _MI_TADTHEMES_HOME => 0, _MI_TADTHEMES_SITENAME => 1],
     ],
     [
         'name'        => 'openid_login',
@@ -101,7 +104,7 @@ $modversion['config'] = [
         'description' => '_MI_TADTHEMES_DESC2',
         'formtype'    => 'select',
         'valuetype'   => 'int',
-        'default'     => '1',
+        'default'     => 1,
         'options'     => [
             _MI_TADTHEMES_TITLE2_OPT0 => '0',
             _MI_TADTHEMES_TITLE2_OPT1 => '1',
@@ -115,7 +118,7 @@ $modversion['config'] = [
         'description' => '_MI_TADTHEMES_DESC3',
         'formtype'    => 'select',
         'valuetype'   => 'int',
-        'default'     => '4',
+        'default'     => 4,
         'options'     => [1, 2, 3, 4, 5, 6],
     ],
     [
@@ -124,7 +127,7 @@ $modversion['config'] = [
         'description' => '_MI_TADTHEMES_USE_PIN_DESC',
         'formtype'    => 'yesno',
         'valuetype'   => 'int',
-        'default'     => '1',
+        'default'     => 1,
     ],
     [
         'name'        => 'login_text',
@@ -140,6 +143,7 @@ $modversion['config'] = [
         'description' => '_MI_TADTHEMES_DESC5',
         'formtype'    => 'textbox',
         'valuetype'   => 'text',
+        'default'     => '',
     ],
 ];
 

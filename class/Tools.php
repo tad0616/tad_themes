@@ -4,6 +4,7 @@ namespace XoopsModules\Tad_themes;
 
 defined('XOOPS_ROOT_PATH') || exit('Restricted access');
 
+use Xmf\Request;
 use XoopsModules\Tadtools\TadDataCenter;
 use XoopsModules\Tadtools\TadUpFiles;
 use XoopsModules\Tadtools\Utility;
@@ -77,6 +78,20 @@ class Tools
         return $theme_name;
     }
 
+    // 驗證顏色值格式：空值、transparent、hex、色名、rgb()/rgba()/hsl()/hsla() 才通過，不合法回傳空字串
+    public static function validate_color($value = '')
+    {
+        $value = trim((string) $value);
+        if ('' === $value) {
+            return '';
+        }
+        if (preg_match('/^(transparent|#[0-9a-fA-F]{3,8}|[a-zA-Z]+|(rgb|rgba|hsl|hsla)\([0-9.,%\s\/]+\))$/', $value)) {
+            return $value;
+        }
+
+        return '';
+    }
+
     //data_center 加入 sort
     public static function del_theme_json($theme_name = '')
     {
@@ -94,11 +109,11 @@ class Tools
 
         if (file_exists($theme_json_file)) {
             if (!is_writable($theme_json_file)) {
-                throw new \Exception(sprintf(_MA_TADTHEMES_CANT_WRITE, $theme_json_file));
+                throw new \Exception(sprintf(_MA_TADTHEMES_CANT_WRITE, basename($theme_json_file)));
             }
 
             if (!unlink($theme_json_file)) {
-                throw new \Exception(sprintf(_MA_TADTHEMES_CANT_DELETE, $theme_json_file));
+                throw new \Exception(sprintf(_MA_TADTHEMES_CANT_DELETE, basename($theme_json_file)));
             }
         }
     }
@@ -180,8 +195,12 @@ class Tools
             return;
         }
 
+        // 佈景 config.php 未定義的欄位給空預設，避免未定義變數警告
+        foreach (['theme_type', 'theme_width', 'lb_width', 'cb_width', 'rb_width', 'clb_width', 'crb_width', 'base_color', 'lb_color', 'cb_color', 'rb_color', 'margin_top', 'margin_bottom', 'bg_img', 'bg_color', 'bg_repeat', 'bg_size', 'bg_attachment', 'bg_position', 'logo_img', 'logo_position', 'navlogo_img', 'logo_top', 'logo_right', 'logo_bottom', 'logo_left', 'logo_center', 'theme_enable', 'slide_width', 'slide_height', 'font_size', 'font_color', 'link_color', 'hover_color', 'theme_kind', 'navbar_pos', 'navbar_bg_top', 'navbar_bg_bottom', 'navbar_hover', 'navbar_color', 'navbar_color_hover', 'navbar_icon', 'navbar_img', 'navbar_py', 'navbar_px'] as $default_key) {
+            $$default_key = '';
+        }
         foreach ($config_enable as $k => $v) {
-            $$k = $v['default'];
+            $$k = $v['default'] ?? '';
         }
 
         Utility::mk_dir(XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}");
@@ -209,68 +228,79 @@ class Tools
         $logo_center = (int) $logo_center;
 
         $theme_id = self::get_theme_id($theme_name);
+        // 欄位清單固定，值一律參數綁定；logo_* 距離與 logo_center、theme_enable 為整數
+        $theme_values = [
+            'theme_name'         => [(string) $theme_name, 's'],
+            'theme_type'         => [(string) $theme_type, 's'],
+            'theme_width'        => [(string) $theme_width, 's'],
+            'lb_width'           => [(string) $lb_width, 's'],
+            'cb_width'           => [(string) $cb_width, 's'],
+            'rb_width'           => [(string) $rb_width, 's'],
+            'clb_width'          => [(string) $clb_width, 's'],
+            'crb_width'          => [(string) $crb_width, 's'],
+            'base_color'         => [(string) $base_color, 's'],
+            'lb_color'           => [(string) $lb_color, 's'],
+            'cb_color'           => [(string) $cb_color, 's'],
+            'rb_color'           => [(string) $rb_color, 's'],
+            'margin_top'         => [(string) $margin_top, 's'],
+            'margin_bottom'      => [(string) $margin_bottom, 's'],
+            'bg_img'             => [(string) $bg_img, 's'],
+            'bg_color'           => [(string) $bg_color, 's'],
+            'bg_repeat'          => [(string) $bg_repeat, 's'],
+            'bg_size'            => [(string) $bg_size, 's'],
+            'bg_attachment'      => [(string) $bg_attachment, 's'],
+            'bg_position'        => [(string) $bg_position, 's'],
+            'logo_img'           => [(string) $logo_img, 's'],
+            'logo_position'      => [(string) $logo_position, 's'],
+            'navlogo_img'        => [(string) $navlogo_img, 's'],
+            'logo_top'           => [(int) $logo_top, 'i'],
+            'logo_right'         => [(int) $logo_right, 'i'],
+            'logo_bottom'        => [(int) $logo_bottom, 'i'],
+            'logo_left'          => [(int) $logo_left, 'i'],
+            'logo_center'        => [$logo_center ? '1' : '0', 's'],
+            'theme_enable'       => [empty($theme_id) ? '1' : ((string) $theme_enable === '0' ? '0' : '1'), 's'],
+            'slide_width'        => [(string) $slide_width, 's'],
+            'slide_height'       => [(string) $slide_height, 's'],
+            'font_size'          => [(string) $font_size, 's'],
+            'font_color'         => [(string) $font_color, 's'],
+            'link_color'         => [(string) $link_color, 's'],
+            'hover_color'        => [(string) $hover_color, 's'],
+            'theme_kind'         => [(string) $theme_kind, 's'],
+            'navbar_pos'         => [(string) $navbar_pos, 's'],
+            'navbar_bg_top'      => [(string) $navbar_bg_top, 's'],
+            'navbar_bg_bottom'   => [(string) $navbar_bg_bottom, 's'],
+            'navbar_hover'       => [(string) $navbar_hover, 's'],
+            'navbar_color'       => [(string) $navbar_color, 's'],
+            'navbar_color_hover' => [(string) $navbar_color_hover, 's'],
+            'navbar_icon'        => [(string) $navbar_icon, 's'],
+            'navbar_img'         => [(string) $navbar_img, 's'],
+        ];
         if (empty($theme_id)) {
-            $sql = 'insert into ' . $xoopsDB->prefix('tad_themes') . "
-            (`theme_name` , `theme_type` , `theme_width` , `lb_width` , `cb_width` , `rb_width` , `clb_width` , `crb_width` , `base_color` , `lb_color` , `cb_color` , `rb_color` , `margin_top` , `margin_bottom` , `bg_img` , `bg_color`  , `bg_repeat`  , `bg_size`  ,`bg_attachment`  , `bg_position`  , `logo_img`  , `logo_position`  , `navlogo_img` , `logo_top` , `logo_right` , `logo_bottom` , `logo_left` , `logo_center` , `theme_enable` , `slide_width` , `slide_height` , `font_size` , `font_color` , `link_color` , `hover_color` , `theme_kind` , `navbar_pos` , `navbar_bg_top` , `navbar_bg_bottom` , `navbar_hover` , `navbar_color` , `navbar_color_hover` , `navbar_icon`, `navbar_img`)
-            values('{$theme_name}' , '{$theme_type}', '{$theme_width}' , '{$lb_width}', '{$cb_width}' , '{$rb_width}' , '{$clb_width}' , '{$crb_width}' , '{$base_color}' , '{$lb_color}' , '{$cb_color}' , '{$rb_color}' , '{$margin_top}' , '{$margin_bottom}' , '{$bg_img}' , '{$bg_color}' , '{$bg_repeat}', '{$bg_size}' , '{$bg_attachment}' , '{$bg_position}' , '{$logo_img}', '{$logo_position}' , '{$navlogo_img}' , '{$logo_top}' , '{$logo_right}' , '{$logo_bottom}' , '{$logo_left}' , '{$logo_center}' , '1' , '{$slide_width}' , '{$slide_height}' , '{$font_size}' , '{$font_color}' , '{$link_color}' , '{$hover_color}' , '{$theme_kind}', '{$navbar_pos}','{$navbar_bg_top}','{$navbar_bg_bottom}','{$navbar_hover}','{$navbar_color}','{$navbar_color_hover}','{$navbar_icon}','{$navbar_img}')";
-            $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
-            // $sql = 'INSERT INTO `' . $xoopsDB->prefix('tad_themes') . '` (`theme_name`, `theme_type`, `theme_width`, `lb_width`, `cb_width`, `rb_width`, `clb_width`, `crb_width`, `base_color`, `lb_color`, `cb_color`, `rb_color`, `margin_top`, `margin_bottom`, `bg_img`, `bg_color`, `bg_repeat`, `bg_size`, `bg_attachment`, `bg_position`, `logo_img`, `logo_position`, `navlogo_img`, `logo_top`, `logo_right`, `logo_bottom`, `logo_left`, `logo_center`, `theme_enable`, `slide_width`, `slide_height`, `font_size`, `font_color`, `link_color`, `hover_color`, `theme_kind`, `navbar_pos`, `navbar_bg_top`, `navbar_bg_bottom`, `navbar_hover`, `navbar_color`, `navbar_color_hover`, `navbar_icon`, `navbar_img`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
-            // Utility::query($sql, 'sssssssssssssssssssssssiiiisssssssssssssssss', [$theme_name, $theme_type, $theme_width, $lb_width, $cb_width, $rb_width, $clb_width, $crb_width, $base_color, $lb_color, $cb_color, $rb_color, $margin_top, $margin_bottom, $bg_img, $bg_color, $bg_repeat, $bg_size, $bg_attachment, $bg_position, $logo_img, $logo_position, $navlogo_img, $logo_top, $logo_right, $logo_bottom, $logo_left, $logo_center, '1', $slide_width, $slide_height, $font_size, $font_color, $link_color, $hover_color, $theme_kind, $navbar_pos, $navbar_bg_top, $navbar_bg_bottom, $navbar_hover, $navbar_color, $navbar_color_hover, $navbar_icon, $navbar_img]) or Utility::web_error($sql, __FILE__, __LINE__);
+            $cols   = array_keys($theme_values);
+            $params = array_column($theme_values, 0);
+            $types  = implode('', array_column($theme_values, 1));
+            $sql    = 'INSERT INTO `' . $xoopsDB->prefix('tad_themes') . '` (`' . implode('`, `', $cols) . '`) VALUES (' . implode(', ', array_fill(0, count($cols), '?')) . ')';
+            Utility::query($sql, $types, $params) or Utility::web_error($sql, __FILE__, __LINE__);
 
             //取得最後新增資料的流水編號
             $theme_id = $xoopsDB->getInsertId();
         } else {
-            $logo_update = '';
-            if ($mode != 'school_apply') {
-                $logo_update = "`logo_img`='{$logo_img}'  ,";
+            // school_apply 不覆寫 logo_img，維持原行為
+            if ('school_apply' === $mode) {
+                unset($theme_values['logo_img']);
             }
-            $sql = 'update ' . $xoopsDB->prefix('tad_themes') . " set
-            `theme_name`='{$theme_name}' ,
-            `theme_type`='{$theme_type}' ,
-            `theme_width`='{$theme_width}' ,
-            `lb_width`='{$lb_width}' ,
-            `cb_width`='{$cb_width}' ,
-            `rb_width`='{$rb_width}' ,
-            `clb_width`='{$clb_width}' ,
-            `crb_width`='{$crb_width}' ,
-            `base_color`='{$base_color}' ,
-            `lb_color`='{$lb_color}' ,
-            `cb_color`='{$cb_color}' ,
-            `rb_color`='{$rb_color}' ,
-            `margin_top`='{$margin_top}' ,
-            `margin_bottom`='{$margin_bottom}' ,
-            `bg_img`='{$bg_img}' ,
-            `bg_color`='{$bg_color}'  ,
-            `bg_repeat`='{$bg_repeat}'  ,
-            `bg_size`='{$bg_size}'  ,
-            `bg_attachment`='{$bg_attachment}'  ,
-            `bg_position`='{$bg_position}'  ,
-            $logo_update
-            `logo_position`='{$logo_position}'  ,
-            `navlogo_img`='{$navlogo_img}' ,
-            `logo_top`='{$logo_top}' ,
-            `logo_right`='{$logo_right}' ,
-            `logo_bottom`='{$logo_bottom}' ,
-            `logo_left`='{$logo_left}' ,
-            `logo_center`='{$logo_center}' ,
-            `theme_enable`='{$theme_enable}' ,
-            `slide_width`='{$slide_width}' ,
-            `slide_height`='{$slide_height}' ,
-            `font_size`='{$font_size}' ,
-            `font_color`='{$font_color}' ,
-            `link_color`='{$link_color}' ,
-            `hover_color`='{$hover_color}' ,
-            `theme_kind`='{$theme_kind}' ,
-            `navbar_pos`='{$navbar_pos}' ,
-            `navbar_bg_top`='{$navbar_bg_top}' ,
-            `navbar_bg_bottom`='{$navbar_bg_bottom}' ,
-            `navbar_hover`='{$navbar_hover}' ,
-            `navbar_color`='{$navbar_color}' ,
-            `navbar_color_hover`='{$navbar_color_hover}' ,
-            `navbar_icon`='{$navbar_icon}',
-            `navbar_img`='{$navbar_img}'
-            where `theme_id`='{$theme_id}'";
-            $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+            $set_parts = [];
+            $params    = [];
+            $types     = '';
+            foreach ($theme_values as $col => $value_type) {
+                $set_parts[] = "`{$col}` = ?";
+                $params[]    = $value_type[0];
+                $types      .= $value_type[1];
+            }
+            $params[] = (int) $theme_id;
+            $types   .= 'i';
+            $sql = 'UPDATE `' . $xoopsDB->prefix('tad_themes') . '` SET ' . implode(', ', $set_parts) . ' WHERE `theme_id` = ?';
+            Utility::query($sql, $types, $params) or Utility::web_error($sql, __FILE__, __LINE__);
         }
 
         $TadDataCenter->set_col('theme_id', $theme_id);
@@ -305,14 +335,14 @@ class Tools
         //匯入額外設定值
         $config2_files = array_keys(Tools::$config2_files_arr);
         self::save_config2($theme_id, $config2_files, $mode);
-        $sql    = 'SELECT `name`, `value` FROM `' . $xoopsDB->prefix('tad_themes_config2') . "` WHERE `theme_id`='$theme_id' AND (`type`='bg_file' OR `type`='file')";
-        $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+        $sql    = 'SELECT `name`, `value` FROM `' . $xoopsDB->prefix('tad_themes_config2') . "` WHERE `theme_id`=? AND (`type`='bg_file' OR `type`='file')";
+        $result = Utility::query($sql, 'i', [(int) $theme_id]) or Utility::web_error($sql, __FILE__, __LINE__);
 
         while ($row = $xoopsDB->fetchRow($result)) {
             list($name, $value) = $row;
             if ($value) {
-                $sql = 'UPDATE `' . $xoopsDB->prefix('tad_themes_files_center') . "` SET `col_name`='config2_{$name}', `sort`=1 WHERE `col_sn`='$theme_id' AND `col_name`='config2' AND `file_name`='$value'";
-                $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+                $sql = 'UPDATE `' . $xoopsDB->prefix('tad_themes_files_center') . "` SET `col_name`=?, `sort`=1 WHERE `col_sn`=? AND `col_name`='config2' AND `file_name`=?";
+                Utility::query($sql, 'sis', ["config2_{$name}", (int) $theme_id, $value]) or Utility::web_error($sql, __FILE__, __LINE__);
             }
         }
     }
@@ -407,34 +437,29 @@ class Tools
                 $block_title_style_arr[$position]   = isset($config_enable['block_title_style'][$position]) ? $config_enable['block_title_style'][$position]['default'] : $config_enable['block_title_style']['default'];
                 $block_content_style_arr[$position] = isset($config_enable['block_content_style'][$position]) ? $config_enable['block_content_style'][$position]['default'] : $config_enable['block_content_style']['default'];
             }
-        } elseif (!empty($_POST['apply_to_all'])) {
-            $apply_to_all_position = (string) $_POST['apply_to_all'];
-            foreach (self::$block_position_title as $position => $title) {
-                $block_config_arr[$position]        = (string) $_POST['block_config'][$apply_to_all_position];
-                $bt_text_arr[$position]             = (string) $_POST['bt_text'][$apply_to_all_position];
-                $bt_text_padding_arr[$position]     = (string) $_POST['bt_text_padding'][$apply_to_all_position];
-                $bt_text_size_arr[$position]        = (string) $_POST['bt_text_size'][$apply_to_all_position];
-                $bt_bg_color_arr[$position]         = (string) $_POST['bt_bg_color'][$apply_to_all_position];
-                $bt_bg_img_arr[$position]           = (string) $_POST['bt_bg_img'][$apply_to_all_position];
-                $bt_bg_repeat_arr[$position]        = (string) $_POST['bt_bg_repeat'][$apply_to_all_position];
-                $bt_radius_arr[$position]           = (string) $_POST['bt_radius'][$apply_to_all_position];
-                $block_style_arr[$position]         = (string) $_POST['block_style'][$apply_to_all_position];
-                $block_title_style_arr[$position]   = (string) $_POST['block_title_style'][$apply_to_all_position];
-                $block_content_style_arr[$position] = (string) $_POST['block_content_style'][$apply_to_all_position];
+        } elseif ('' !== Request::getString('apply_to_all', '', 'POST') && isset(self::$block_position_title[Request::getString('apply_to_all', '', 'POST')])) {
+            $apply_to_all_position = Request::getString('apply_to_all', '', 'POST');
+            $post_blocks           = [];
+            foreach (['block_config', 'bt_text', 'bt_text_padding', 'bt_text_size', 'bt_bg_color', 'bt_bg_img', 'bt_bg_repeat', 'bt_radius', 'block_style', 'block_title_style', 'block_content_style'] as $field) {
+                $post_blocks[$field] = Request::getArray($field, [], 'POST');
             }
-        } else {
             foreach (self::$block_position_title as $position => $title) {
-                $block_config_arr[$position]        = (string) $_POST['block_config'][$position];
-                $bt_text_arr[$position]             = (string) $_POST['bt_text'][$position];
-                $bt_text_padding_arr[$position]     = (string) $_POST['bt_text_padding'][$position];
-                $bt_text_size_arr[$position]        = (string) $_POST['bt_text_size'][$position];
-                $bt_bg_color_arr[$position]         = (string) $_POST['bt_bg_color'][$position];
-                $bt_bg_img_arr[$position]           = (string) $_POST['bt_bg_img'][$position];
-                $bt_bg_repeat_arr[$position]        = (string) $_POST['bt_bg_repeat'][$position];
-                $bt_radius_arr[$position]           = (string) $_POST['bt_radius'][$position];
-                $block_style_arr[$position]         = (string) $_POST['block_style'][$position];
-                $block_title_style_arr[$position]   = (string) $_POST['block_title_style'][$position];
-                $block_content_style_arr[$position] = (string) $_POST['block_content_style'][$position];
+                foreach ($post_blocks as $field => $values) {
+                    ${$field . '_arr'}[$position] = isset($values[$apply_to_all_position]) && is_scalar($values[$apply_to_all_position]) ? (string) $values[$apply_to_all_position] : '';
+                }
+            }
+            // config2_block 中若有以位置命名的欄位（如 xxx_leftBlock），一併複製到其他位置；
+            // 欄位定義在佈景 config2_block.php，無位置命名欄位時不動作（見 apply_config2_block_to_all）
+            self::apply_config2_block_to_all($theme_name, $apply_to_all_position);
+        } else {
+            $post_blocks = [];
+            foreach (['block_config', 'bt_text', 'bt_text_padding', 'bt_text_size', 'bt_bg_color', 'bt_bg_img', 'bt_bg_repeat', 'bt_radius', 'block_style', 'block_title_style', 'block_content_style'] as $field) {
+                $post_blocks[$field] = Request::getArray($field, [], 'POST');
+            }
+            foreach (self::$block_position_title as $position => $title) {
+                foreach ($post_blocks as $field => $values) {
+                    ${$field . '_arr'}[$position] = isset($values[$position]) && is_scalar($values[$position]) ? (string) $values[$position] : '';
+                }
             }
         }
 
@@ -454,6 +479,9 @@ class Tools
             $bt_text_padding = (int) $bt_text_padding;
             $bt_bg_repeat    = (int) $bt_bg_repeat;
             $bt_radius       = (int) $bt_radius;
+            $bt_text         = self::validate_color($bt_text);
+            $bt_bg_color     = self::validate_color($bt_bg_color);
+            $block_config    = in_array($block_config, ['left', 'right'], true) ? $block_config : 'right';
 
             $sql = 'REPLACE INTO `' . $xoopsDB->prefix('tad_themes_blocks') . '` (`theme_id`, `block_position`, `block_config`, `bt_text`, `bt_text_padding`, `bt_text_size`, `bt_bg_color`, `bt_bg_img`, `bt_bg_repeat`, `bt_radius`, `block_style`, `block_title_style`, `block_content_style`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
             Utility::query($sql, 'issssssssssss', [$theme_id, $position, $block_config, $bt_text, $bt_text_padding, $bt_text_size, $bt_bg_color, $bt_bg_img, $bt_bg_repeat, $bt_radius, $block_style, $block_title_style, $block_content_style]) or Utility::web_error($sql, __FILE__, __LINE__);
@@ -473,6 +501,45 @@ class Tools
 
             }
 
+        }
+    }
+
+    // 「套用到全部位置」時，同步 config2_block 以位置命名的欄位
+    // 欄位定義來自佈景 config2_block.php 的 $theme_config；名稱含來源位置（如 link_color_leftBlock）
+    // 且目標位置欄位確實存在於定義中，才複製 POST 值，save_config2() 隨後會一併存入。
+    // 無此命名慣例的佈景不動作，避免臆測欄位對應關係。
+    private static function apply_config2_block_to_all($theme_name = '', $source_position = '')
+    {
+        $file = XOOPS_ROOT_PATH . "/themes/{$theme_name}/config2_block.php";
+        if ('' === $source_position || !is_file($file)) {
+            return;
+        }
+        $field_names = (static function () use ($file) {
+            $theme_config = [];
+            require $file;
+            $names = [];
+            foreach ((array) $theme_config as $config) {
+                if (!empty($config['name'])) {
+                    $names[] = (string) $config['name'];
+                }
+            }
+
+            return $names;
+        })();
+        foreach ($field_names as $name) {
+            if (false === strpos($name, $source_position) || !Request::hasVar($name, 'POST')) {
+                continue;
+            }
+            $value = Request::getVar($name, null, 'POST');
+            foreach (array_keys(self::$block_position_title) as $position) {
+                if ($position === $source_position) {
+                    continue;
+                }
+                $target = str_replace($source_position, $position, $name);
+                if (in_array($target, $field_names, true)) {
+                    Request::setVar($target, $value, 'POST');
+                }
+            }
         }
     }
 
@@ -500,9 +567,9 @@ class Tools
 
         // 撈出資料庫中該佈景的指定類型圖片（若是套用或恢復佈景，此時這裡應該都是空值）
         $sql = 'SELECT `files_sn`, `original_filename`
-        FROM `' . $xoopsDB->prefix('tad_themes_files_center') . "`
-        WHERE `col_name` = '$col_name' AND `col_sn` = '$col_sn'";
-        $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+        FROM `' . $xoopsDB->prefix('tad_themes_files_center') . '`
+        WHERE `col_name` = ? AND `col_sn` = ?';
+        $result = Utility::query($sql, 'si', [$col_name, (int) $col_sn]) or Utility::web_error($sql, __FILE__, __LINE__);
 
         $db_files_amount = 0;
         while ($row = $xoopsDB->fetchRow($result)) {
@@ -521,7 +588,7 @@ class Tools
 
                     $type = filetype($path . '/' . $file);
 
-                    if ('dir' !== $type) {
+                    if ('dir' !== $type && preg_match('/\.(png|jpe?g|gif|webp|ico)$/i', $file)) {
                         if (empty($db_files) or !in_array($file, $db_files)) {
                             self::import_file($path . '/' . $file, $col_name, $col_sn);
                         }
@@ -612,6 +679,9 @@ class Tools
             foreach ($theme_config as $k => $config) {
                 // $config 就是一組額外設定
                 // $name 就是一組額外設定的名稱
+                if (empty($config['name']) || empty($config['type'])) {
+                    continue;
+                }
                 $name = $config['name'];
 
                 if (in_array($config['name'], ['slide_mask', 'slide_def_mask'])) {
@@ -619,7 +689,20 @@ class Tools
                 }
 
                 // 核取方塊全部未勾選時不會送出該欄位，需給預設值避免 Undefined array key 警告
-                $config_value = $mode == "post" ? ($_POST[$name] ?? '') : ($config['default'] ?? '');
+                $config_value = 'post' === $mode ? (is_array(Request::getVar($name, null, 'POST')) ? Request::getArray($name, [], 'POST') : Request::getText($name, '', 'POST')) : ($config['default'] ?? '');
+                // 依型別驗證：顏色驗格式、select/radio 驗選項白名單、yesno 限 0/1
+                if ('color' === ($config['type'] ?? '') && is_scalar($config_value)) {
+                    $config_value = self::validate_color($config_value);
+                } elseif (in_array($config['type'] ?? '', ['select', 'radio', 'selectpicker'], true) && !empty($config['options']) && is_array($config['options']) && is_scalar($config_value) && '' !== (string) $config_value) {
+                    $option_values = array_map('strval', array_keys($config['options']));
+                    // options 也可能是 value=>label 或 label=>value，兩邊都接受
+                    $option_values = array_merge($option_values, array_map('strval', array_values($config['options'])));
+                    if (!in_array((string) $config_value, $option_values, true)) {
+                        $config_value = $config['default'] ?? '';
+                    }
+                } elseif ('yesno' === ($config['type'] ?? '')) {
+                    $config_value = !empty($config_value) ? '1' : '0';
+                }
                 $value        = is_array($config_value) ? json_encode($config_value, 256) : $config_value;
 
                 if ('file' === $config['type']) {
@@ -635,16 +718,16 @@ class Tools
                 if ('file' === $config['type'] or 'bg_file' === $config['type']) {
                     // 上傳
                     $TadUpFiles_config2->set_col("config2_{$config['name']}", $theme_id);
-                    $filename = $TadUpFiles_config2->upload_file("config2_{$config['name']}", null, null, null, '', true, false, 'file_name', 'png;jpg;gif;svg;webp');
+                    $filename = $TadUpFiles_config2->upload_file("config2_{$config['name']}", null, null, null, '', true, false, 'file_name', 'png;jpg;gif;webp');
                     if ($filename) {
                         self::update_theme_config2($config['name'], $filename, $theme_id);
                     }
                 }
 
                 if ('bg_file' === $config['type']) {
-                    $value_repeat   = isset($_POST[$name . '_repeat']) ? $_POST[$name . '_repeat'] : $config['repeat'];
-                    $value_position = isset($_POST[$name . '_position']) ? $_POST[$name . '_position'] : $config['position'];
-                    $value_size     = isset($_POST[$name . '_size']) ? $_POST[$name . '_size'] : $config['size'];
+                    $value_repeat   = ('post' === $mode && Request::hasVar($name . '_repeat', 'POST')) ? Request::getString($name . '_repeat', '', 'POST') : ($config['repeat'] ?? '');
+                    $value_position = ('post' === $mode && Request::hasVar($name . '_position', 'POST')) ? Request::getString($name . '_position', '', 'POST') : ($config['position'] ?? '');
+                    $value_size     = ('post' === $mode && Request::hasVar($name . '_size', 'POST')) ? Request::getString($name . '_size', '', 'POST') : ($config['size'] ?? '');
 
                     $sql = 'REPLACE INTO `' . $xoopsDB->prefix('tad_themes_config2') . '`
                 (`theme_id`, `name`, `type`, `value`)
@@ -657,8 +740,8 @@ class Tools
 
                 } elseif ('custom_zone' === $config['type']) {
                     $block_value = '';
-                    if (!empty($_POST[$config['name'] . '_bid'])) {
-                        $bid = (int) $_POST[$config['name'] . '_bid'];
+                    if (0 !== Request::getInt($config['name'] . '_bid', 0, 'POST')) {
+                        $bid = Request::getInt($config['name'] . '_bid', 0, 'POST');
                         $sql = "SELECT `bid`, `name`, `title`, `show_func`, `c_type`, `content`
                     FROM `" . $xoopsDB->prefix('newblocks') . "`
                     WHERE `bid` = ?";
@@ -668,9 +751,9 @@ class Tools
                         $block_value = json_encode($block, 256);
                     }
 
-                    $value_html_content = isset($_POST[$name . '_html_content']) ? $_POST[$name . '_html_content'] : $config['html_content'];
-                    $value_fa_content   = isset($_POST[$name . '_fa_content']) ? $_POST[$name . '_fa_content'] : $config['fa_content'];
-                    $value_menu_content = isset($_POST[$name . '_menu_content']) ? $_POST[$name . '_menu_content'] : $config['menu_content'];
+                    $value_html_content = ('post' === $mode && Request::hasVar($name . '_html_content', 'POST')) ? Request::getText($name . '_html_content', '', 'POST') : ($config['html_content'] ?? '');
+                    $value_fa_content   = ('post' === $mode && Request::hasVar($name . '_fa_content', 'POST')) ? Request::getText($name . '_fa_content', '', 'POST') : ($config['fa_content'] ?? '');
+                    $value_menu_content = ('post' === $mode && Request::hasVar($name . '_menu_content', 'POST')) ? Request::getText($name . '_menu_content', '', 'POST') : ($config['menu_content'] ?? '');
                     // 將 config2_xxx 中，有啥寫啥
                     $sql = 'REPLACE INTO `' . $xoopsDB->prefix('tad_themes_config2') . '`
                 (`theme_id`, `name`, `type`, `value`)
@@ -682,8 +765,8 @@ class Tools
                             $theme_id, $config['name'] . '_menu_content', 'text', $value_menu_content])
                     or Utility::web_error($sql, __FILE__, __LINE__);
                 } elseif ('padding_margin' === $config['type']) {
-                    $value_mt = isset($_POST[$name . '_mt']) ? $_POST[$name . '_mt'] : $config['mt'];
-                    $value_mb = isset($_POST[$name . '_mb']) ? $_POST[$name . '_mb'] : $config['mb'];
+                    $value_mt = ('post' === $mode && Request::hasVar($name . '_mt', 'POST')) ? Request::getString($name . '_mt', '', 'POST') : ($config['mt'] ?? '');
+                    $value_mb = ('post' === $mode && Request::hasVar($name . '_mb', 'POST')) ? Request::getString($name . '_mb', '', 'POST') : ($config['mb'] ?? '');
 
                     $sql = 'REPLACE INTO `' . $xoopsDB->prefix('tad_themes_config2') . '`
                 (`theme_id`, `name`, `type`, `value`)
