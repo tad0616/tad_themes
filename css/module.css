@@ -341,8 +341,8 @@
     font-weight: 600;
 }
 
-/* EasyResponsiveTabs 頁籤清爽樣式微調 */
-.mod-tad-themes #themeTab ul.resp-tabs-list {
+/* EasyResponsiveTabs 頁籤清爽樣式微調（僅套用外層水平頁籤，避免影響內層垂直頁籤 .resp-vtabs） */
+.mod-tad-themes #themeTab > ul.resp-tabs-list {
     display: flex;
     flex-wrap: wrap;
     gap: 0.25rem;
@@ -351,7 +351,7 @@
     margin-bottom: 0;
 }
 
-.mod-tad-themes #themeTab ul.resp-tabs-list li {
+.mod-tad-themes #themeTab > ul.resp-tabs-list > li {
     border-radius: var(--mod-radius-sm) var(--mod-radius-sm) 0 0;
     font-weight: 600;
     color: var(--mod-text);
@@ -361,23 +361,100 @@
     margin: 0 !important;
 }
 
-.mod-tad-themes #themeTab ul.resp-tabs-list li.resp-tab-active {
+.mod-tad-themes #themeTab > ul.resp-tabs-list > li.resp-tab-active {
     background-color: var(--mod-primary) !important;
     color: #ffffff !important;
     border-color: var(--mod-primary) !important;
     border-top: 1px solid var(--mod-primary) !important;
 }
 
-.mod-tad-themes #themeTab .resp-tabs-container {
+.mod-tad-themes #themeTab > .resp-tabs-container {
     border: 1px solid var(--mod-panel-border);
     border-top: 0;
     border-radius: 0 0 var(--mod-radius) var(--mod-radius);
     background: #ffffff;
 }
 
-.mod-tad-themes #themeTab .resp-tab-content {
+.mod-tad-themes #themeTab > .resp-tabs-container > .resp-tab-content {
     border: 0 !important;
     padding: 1.25rem !important;
+}
+
+/* 內層垂直頁籤（如 #bt_tabs） */
+.mod-tad-themes #themeTab .resp-vtabs::after {
+    content: '';
+    display: table;
+    clear: both;
+}
+
+.mod-tad-themes #themeTab .resp-vtabs > ul.resp-tabs-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    float: left;
+    width: 20%;
+    border-bottom: 0;
+    padding: 0;
+    margin: 0 !important;
+}
+
+.mod-tad-themes #themeTab .resp-vtabs > ul.resp-tabs-list > li {
+    display: block;
+    width: 100%;
+    border-radius: var(--mod-radius-sm) 0 0 var(--mod-radius-sm);
+    font-weight: 600;
+    color: var(--mod-text);
+    background-color: var(--mod-panel-bg) !important;
+    border: 1px solid var(--mod-panel-border) !important;
+    border-right: 0 !important;
+    padding: 0.65rem 1rem !important;
+    margin: 0 !important;
+    float: none;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.mod-tad-themes #themeTab .resp-vtabs > ul.resp-tabs-list > li:hover {
+    background-color: var(--mod-primary-soft) !important;
+    color: var(--mod-primary) !important;
+}
+
+.mod-tad-themes #themeTab .resp-vtabs > ul.resp-tabs-list > li.resp-tab-active {
+    position: relative;
+    z-index: 2;
+    width: calc(100% + 1px);
+    background-color: #ffffff !important;
+    color: var(--mod-primary) !important;
+    border: 1px solid var(--mod-panel-border) !important;
+    border-left: 4px solid var(--mod-primary) !important;
+    border-right: 1px solid #ffffff !important;
+    margin-right: -1px !important;
+}
+
+.mod-tad-themes #themeTab .resp-vtabs > .resp-tabs-container {
+    position: relative;
+    z-index: 1;
+    border: 1px solid var(--mod-panel-border) !important;
+    border-radius: 0 var(--mod-radius) var(--mod-radius) var(--mod-radius);
+    background: #ffffff;
+    float: left;
+    width: 80%;
+}
+
+.mod-tad-themes #themeTab .resp-vtabs > .resp-tabs-container > .resp-tab-content {
+    border: 0 !important;
+    padding: 1.25rem !important;
+}
+
+@media only screen and (max-width: 768px) {
+    .mod-tad-themes #themeTab > ul.resp-tabs-list,
+    .mod-tad-themes #themeTab .resp-vtabs > ul.resp-tabs-list {
+        display: none;
+    }
+
+    .mod-tad-themes #themeTab .resp-vtabs > .resp-tabs-container {
+        float: none;
+        width: 100%;
+    }
 }
 
 .mod-tad-themes .tt-export-bar {
