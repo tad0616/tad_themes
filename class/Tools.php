@@ -92,6 +92,22 @@ class Tools
         return '';
     }
 
+    // 清除 PHP 設定檔的 OPcache 快取
+    // 套用／匯出會覆寫 uploads 下的 config.php、config2_*.php，下一個請求立即 require 時，
+    // OPcache 可能仍回傳舊編譯結果（revalidate_freq 期間不檢查檔案時間），導致讀到舊風格的值
+    public static function invalidate_php_cache($path = '')
+    {
+        if ('' === (string) $path || !function_exists('opcache_invalidate')) {
+            return;
+        }
+        $files = is_dir($path) ? (glob(rtrim($path, '/\\') . '/*.php') ?: []) : [$path];
+        foreach ($files as $file) {
+            if (is_file($file)) {
+                @opcache_invalidate($file, true);
+            }
+        }
+    }
+
     //data_center 加入 sort
     public static function del_theme_json($theme_name = '')
     {

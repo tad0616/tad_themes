@@ -2160,6 +2160,7 @@ tabs-6 導覽列
     if ($main_theme) {
         $file = XOOPS_ROOT_PATH . "/uploads/tad_themes/{$to_theme_name}/config.php";
         if (file_put_contents($file, $all_content)) {
+            Tools::invalidate_php_cache($file);
             return '<div>' . sprintf(_MA_TADTHEMES_CONFIG_PATH, basename($file)) . '</div>';
         } else {
             return '<div>' . sprintf(_MA_TADTHEMES_CONFIG_PATH_ERROR, basename($file)) . '</div>';
@@ -2343,6 +2344,7 @@ function export_config2($theme_id = '', $config2_file = 'config2', $main_theme =
             if (!file_put_contents($file, $all_content)) {
                 throw new \Exception(sprintf(_MA_TADTHEMES_CONFIG_PATH_ERROR, basename($file)));
             }
+            Tools::invalidate_php_cache($file);
         } elseif ($theme_config_name == '') {
             echo $all_content;
             exit;
@@ -2432,6 +2434,8 @@ function apply_config($theme_id, $theme_name, $theme_config_name)
     $target = XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}";
     Utility::mk_dir($target);
     Utility::full_copy($source, $target);
+    // 覆寫後立即清除設定檔快取，否則下一步自動匯入可能讀到前一個風格的 config2 值
+    Tools::invalidate_php_cache($target);
     redirect_header($_SERVER['PHP_SELF'] . '?mode=apply', 3, sprintf(_MA_TADTHEMES_APPLY_OK, $theme_config_name));
 }
 
