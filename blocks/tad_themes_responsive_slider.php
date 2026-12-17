@@ -31,26 +31,28 @@ function tad_themes_responsive_slider($options)
         } else {
             $logo_place = '';
             if (!empty($data['logo_top'])) {
-                $logo_place .= "top:{$data['logo_top']}px;";
+                $logo_place .= "top:" . (int) $data['logo_top'] . "px;";
             }
 
             if (!empty($data['logo_bottom'])) {
-                $logo_place .= "bottom:{$data['logo_bottom']}px;";
+                $logo_place .= "bottom:" . (int) $data['logo_bottom'] . "px;";
             }
 
             if ('1' == $data['logo_center']) {
                 $logo_place .= 'margin-left: auto; margin-right: auto; left: 0; right: 0;';
             } else {
                 if (!empty($data['logo_right'])) {
-                    $logo_place .= "right:{$data['logo_right']}px;";
+                    $logo_place .= "right:" . (int) $data['logo_right'] . "px;";
                 }
 
                 if (!empty($data['logo_left'])) {
-                    $logo_place .= "left:{$data['logo_left']}px;";
+                    $logo_place .= "left:" . (int) $data['logo_left'] . "px;";
                 }
             }
 
-            $block = "<a href='" . XOOPS_URL . "' title='{$xoopsConfig['sitename']}'><img src='" . XOOPS_URL . "/uploads/tad_themes/{$xoopsConfig['theme_set']}/logo/{$data['logo_img']}' alt='{$xoopsConfig['sitename']}' style='position:absolute; z-index:3;{$logo_place}'></a>";
+            $sitename_attr = htmlspecialchars((string) $xoopsConfig['sitename'], ENT_QUOTES, 'UTF-8');
+            $logo_img_attr = htmlspecialchars((string) $data['logo_img'], ENT_QUOTES, 'UTF-8');
+            $block = "<a href='" . XOOPS_URL . "' title='{$sitename_attr}'><img src='" . XOOPS_URL . "/uploads/tad_themes/{$xoopsConfig['theme_set']}/logo/{$logo_img_attr}' alt='{$sitename_attr}' style='position:absolute; z-index:3;{$logo_place}'></a>";
         }
     }
 
@@ -79,6 +81,10 @@ function tad_themes_responsive_slider($options)
             preg_match_all("/\](.*)\[/", $description, $matches);
             $url = isset($matches[1][0]) ? $matches[1][0] : '';
             if (empty($url)) {
+                $url = XOOPS_URL;
+            }
+            // 連結僅允許相對路徑與 http(s)，擋 javascript: 等協定
+            if (preg_match('/^([a-z][a-z0-9+.\-]*):/i', trim($url), $scheme_match) && !in_array(strtolower($scheme_match[1]), ['http', 'https'], true)) {
                 $url = XOOPS_URL;
             }
 

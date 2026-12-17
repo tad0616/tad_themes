@@ -10,6 +10,11 @@ use XoopsModules\Tad_themes\Tools;
 $xoopsOption['template_main'] = 'tad_themes_adm_font2pic.tpl';
 require_once __DIR__ . '/header.php';
 require_once dirname(__DIR__) . '/function.php';
+$sys_adm = isset($xoopsUser) && \is_object($xoopsUser) ? $xoopsUser->isAdmin() : false;
+if (!$sys_adm) {
+    redirect_header(XOOPS_URL . '/index.php', 3, _TAD_PERMISSION_DENIED);
+    exit;
+}
 
 $TadUpFontFiles = new TadUpFiles('tad_themes', '/fonts');
 $TadUpFontFiles->set_col('logo_fonts', 0);
@@ -47,7 +52,7 @@ if (!preg_match('/^\d{12}$/', $name)) {
 $token_ops = ['del_logo', 'save_pic', 'save_font', 'mkTitlePic'];
 if (in_array($op, $token_ops, true)) {
     if ('POST' !== $_SERVER['REQUEST_METHOD'] || !$GLOBALS['xoopsSecurity']->check()) {
-        redirect_header('font2pic.php', 3, _TAD_PERMISSION_DENIED);
+        redirect_header('font2pic.php', 3, _MA_TADTHEMES_TOKEN_EXPIRED);
         exit;
     }
 }
@@ -61,7 +66,7 @@ switch ($op) {
         if ($logo !== '' && $logo === basename($logo) && is_file($target)) {
             $realLogoDir = realpath($logo_dir);
             $realTarget  = realpath($target);
-            if ($realLogoDir !== false && $realTarget !== false && strpos($realTarget, $realLogoDir) === 0) {
+            if ($realLogoDir !== false && $realTarget !== false && strpos($realTarget, rtrim($realLogoDir, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR) === 0) {
                 unlink($realTarget);
             }
         }
@@ -240,20 +245,21 @@ function strLength($str, $charset = 'utf-8')
 
 function delete_dirfile($dirname)
 {
-    if (is_dir($dirname)) {
-        $dir_handle = opendir($dirname);
+    if (!is_dir($dirname) || is_link($dirname)) {
+        return false;
     }
-
+    $dir_handle = opendir($dirname);
     if (!$dir_handle) {
         return false;
     }
 
     while ($file = readdir($dir_handle)) {
         if ('.' !== $file && '..' !== $file) {
-            if (!is_dir($dirname . '/' . $file)) {
-                unlink($dirname . '/' . $file);
+            $path = $dirname . '/' . $file;
+            if (is_link($path) || !is_dir($path)) {
+                unlink($path);
             } else {
-                delete_dirfile($dirname . '/' . $file);
+                delete_dirfile($path);
             }
         }
     }

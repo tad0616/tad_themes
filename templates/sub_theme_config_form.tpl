@@ -4,10 +4,10 @@
     <form method="post" action="main.php" id="save_theme_config_form">
         <{$xoops_token}>
         <input type="hidden" name="op" value="save_config">
-        <input type="hidden" name="theme_id" value="<{$theme_id|default:''}>">
+        <input type="hidden" name="theme_id" value="<{$theme_id|default:''|escape:'html'}>">
         <input type="hidden" name="theme_name" value="<{$theme_name|default:''|escape:'html'}>">
         <div class="input-group">
-            <input name="theme_config_name" class="form-control" placeholder="<{$smarty.const._MA_TADTHEMES_CONFIG_NAME}>" aria-label="<{$smarty.const._MA_TADTHEMES_CONFIG_NAME}>" list="theme_config_list">
+            <input name="theme_config_name" class="form-control" placeholder="<{$smarty.const._MA_TADTHEMES_CONFIG_NAME|escape:'html'}>" aria-label="<{$smarty.const._MA_TADTHEMES_CONFIG_NAME|escape:'html'}>" list="theme_config_list">
             <button type="submit" class="btn btn-primary"><{$smarty.const._MA_TADTHEMES_SAVE}></button>
         </div>
         <datalist id="theme_config_list">
@@ -17,13 +17,17 @@
         </datalist>
     </form>
 
-    <form method="post" action="main.php" id="import_style_form">
+    <div class="alert alert-warning" role="alert"><{$smarty.const._MA_TADTHEMES_IMPORT_TRUST_WARNING}></div>
+
+    <div><a class="btn btn-outline-secondary btn-sm" href="main.php?refresh_styles=1"><{$smarty.const._MA_TADTHEMES_REFRESH_STYLES}></a></div>
+
+    <form method="post" action="main.php" id="import_style_form" onsubmit="return confirm('<{$smarty.const._MA_TADTHEMES_IMPORT_TRUST_CONFIRM|escape:'javascript'}>');">
         <{$xoops_token}>
         <input type="hidden" name="op" value="import_style">
-        <input type="hidden" name="theme_id" value="<{$theme_id|default:''}>">
+        <input type="hidden" name="theme_id" value="<{$theme_id|default:''|escape:'html'}>">
         <input type="hidden" name="theme_name" value="<{$theme_name|default:''|escape:'html'}>">
         <div class="input-group">
-            <select name="style_param" class="form-select" aria-label="<{$smarty.const._MA_TADTHEMES_IMPORT_STYLE}>">
+            <select name="style_param" class="form-select" aria-label="<{$smarty.const._MA_TADTHEMES_IMPORT_STYLE|escape:'html'}>">
                 <{foreach from=$style_arr key=module_name item=style}>
                     <option value="<{$module_name|default:''|escape:'html'}>;<{$style.file_link|default:''|escape:'html'}>;<{$style.update_sn|default:''|escape:'html'}>;<{$style.module_sn|default:''|escape:'html'}>"><{$module_name|default:''|escape:'html'}><{$style.new_last_update|date_format:"%Y-%m-%d"}></option>
                 <{/foreach}>
@@ -32,13 +36,13 @@
         </div>
     </form>
 
-    <form method="post" action="main.php" id="import_config_form" enctype="multipart/form-data">
+    <form method="post" action="main.php" id="import_config_form" enctype="multipart/form-data" onsubmit="return confirm('<{$smarty.const._MA_TADTHEMES_IMPORT_TRUST_CONFIRM|escape:'javascript'}>');">
         <{$xoops_token}>
         <input type="hidden" name="op" value="import_config">
-        <input type="hidden" name="theme_id" value="<{$theme_id|default:''}>">
+        <input type="hidden" name="theme_id" value="<{$theme_id|default:''|escape:'html'}>">
         <input type="hidden" name="theme_name" value="<{$theme_name|default:''|escape:'html'}>">
         <div class="input-group">
-            <input type="file" class="form-control" name="config_zip" aria-label="<{$smarty.const._MA_TADTHEMES_IMPORT}>">
+            <input type="file" class="form-control" name="config_zip" aria-label="<{$smarty.const._MA_TADTHEMES_IMPORT|escape:'html'}>">
             <button type="submit" class="btn btn-success"><{$smarty.const._MA_TADTHEMES_IMPORT}></button>
         </div>
     </form>
@@ -46,6 +50,7 @@
 
 <{if $theme_config_list|default:false}>
     <table class="tt-table">
+        <caption class="visually-hidden"><{$smarty.const._MA_TADTHEMES_MANAGER}></caption>
         <tbody>
             <{foreach from=$theme_config_list key=date item=title}>
                 <tr>
@@ -55,11 +60,11 @@
                     </td>
                     <td>
                         <div class="tt-config-actions">
-                            <form method="post" action="main.php">
+                            <form method="post" action="main.php" onsubmit="return confirm('<{$smarty.const._MA_TADTHEMES_APPLY_TRUST_CONFIRM|escape:'javascript'}>');">
                                 <{$xoops_token}>
                                 <input type="hidden" name="op" value="apply_config">
                                 <input type="hidden" name="theme_config_name" value="<{$title|default:''|escape:'html'}>">
-                                <input type="hidden" name="theme_id" value="<{$theme_id|default:''}>">
+                                <input type="hidden" name="theme_id" value="<{$theme_id|default:''|escape:'html'}>">
                                 <input type="hidden" name="theme_name" value="<{$theme_name|default:''|escape:'html'}>">
                                 <button type="submit" class="btn btn-sm btn-info"><{$smarty.const._MA_TADTHEMES_APPLY}></button>
                             </form>
@@ -67,7 +72,7 @@
                                 <{$xoops_token}>
                                 <input type="hidden" name="op" value="download_zip">
                                 <input type="hidden" name="theme_config_name" value="<{$title|default:''|escape:'html'}>">
-                                <input type="hidden" name="theme_id" value="<{$theme_id|default:''}>">
+                                <input type="hidden" name="theme_id" value="<{$theme_id|default:''|escape:'html'}>">
                                 <input type="hidden" name="theme_name" value="<{$theme_name|default:''|escape:'html'}>">
                                 <button type="submit" class="btn btn-sm btn-success"><{$smarty.const._MA_TADTHEMES_DOWNLOAD}></button>
                             </form>
@@ -75,7 +80,7 @@
                                 <{$xoops_token}>
                                 <input type="hidden" name="op" value="delete_theme_config">
                                 <input type="hidden" name="theme_config_name" value="<{$title|default:''|escape:'html'}>">
-                                <input type="hidden" name="theme_id" value="<{$theme_id|default:''}>">
+                                <input type="hidden" name="theme_id" value="<{$theme_id|default:''|escape:'html'}>">
                                 <input type="hidden" name="theme_name" value="<{$theme_name|default:''|escape:'html'}>">
                                 <button type="submit" class="btn btn-sm btn-danger delete-theme-config"><i class="fa fa-trash" aria-hidden="true"></i> <{$smarty.const._TAD_DEL}></button>
                             </form>
@@ -105,7 +110,17 @@ document.addEventListener('click', function (event) {
 </script>
 
 <script>
+window.TadThemesContrastText = {
+    pass: '<{$smarty.const._MA_TADTHEMES_CONTRAST_PASS_AAA|escape:'javascript'}>',
+    fail: '<{$smarty.const._MA_TADTHEMES_CONTRAST_FAIL_AAA|escape:'javascript'}>',
+    ratio: '<{$smarty.const._MA_TADTHEMES_CONTRAST_RATIO|escape:'javascript'}>'
+};
+</script>
+<script src="<{$xoops_url|escape:'html'}>/modules/tad_themes/templates/js/contrast_aaa.js"></script>
+<script>
 $(document).ready(function() {
+    // 顏色配對：contrast_aaa.js 會掃描 *_contrast span 動態配對，
+    // 以下清單僅作無 data-contrast-bg 欄位的 fallback
     // 設置顏色對的關聯關係，用於在顏色選擇器內部移動時更新對比度
     if (typeof setupContrastRatioPairs === 'function') {
         setupContrastRatioPairs([

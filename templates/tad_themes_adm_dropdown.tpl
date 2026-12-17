@@ -20,6 +20,11 @@
     .mod-tad-themes .tt-col-action{flex:0 0 auto;}
     .mod-tad-themes .tt-actions{display:inline-flex;gap:0.375rem;align-items:center;flex-wrap:nowrap;}
     .mod-tad-themes .tt-handle{cursor:grab;color:#475569;padding:4px 6px;}
+    /* 觸控目標至少 44px */
+    .mod-tad-themes .tt-toolbar .btn,.mod-tad-themes .tt-savebar .btn,.mod-tad-themes .tt-col-action .btn,.mod-tad-themes .tt-actions .btn{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;}
+    .mod-tad-themes .tt-handle{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;}
+    .mod-tad-themes .tt-toggle{width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;}
+    .mod-tad-themes .tt-thumb-del{width:32px;height:32px;line-height:30px;top:-12px;right:-12px;}
     .mod-tad-themes .tt-handle:active{cursor:grabbing;}
     .mod-tad-themes .tt-toggle{cursor:pointer;color:#475569;width:20px;text-align:center;visibility:hidden;}
     .mod-tad-themes .tt-item.has-children > .tt-row .tt-toggle{visibility:visible;}
@@ -52,12 +57,12 @@
         <div class="tt-toolbar">
             <form action="dropdown.php" method="post">
                 <input type="hidden" name="op" value="import">
-                <input type="hidden" name="XOOPS_TOKEN_REQUEST" value="<{$xoops_token_value}>">
+                <input type="hidden" name="XOOPS_TOKEN_REQUEST" value="<{$xoops_token_value|escape:'html'}>">
                 <button type="submit" class="btn btn-info"><i class="fa fa-download" aria-hidden="true"></i> <{$smarty.const._MA_TADTHEMES_IMPORT_MENU}></button>
             </form>
             <form action="dropdown.php" method="post">
                 <input type="hidden" name="op" value="import_edit">
-                <input type="hidden" name="XOOPS_TOKEN_REQUEST" value="<{$xoops_token_value}>">
+                <input type="hidden" name="XOOPS_TOKEN_REQUEST" value="<{$xoops_token_value|escape:'html'}>">
                 <button type="submit" class="btn btn-primary"><i class="fa fa-pencil-square-o" aria-hidden="true"></i> <{$smarty.const._MA_TADTHEMES_IMPORT_EDIT_MENU}></button>
             </form>
             <span class="tt-spacer"></span>
@@ -88,13 +93,13 @@
     <input type="hidden" name="menuid" value="">
     <input type="hidden" name="type" value="">
     <input type="hidden" name="status" value="">
-    <input type="hidden" name="XOOPS_TOKEN_REQUEST" value="<{$xoops_token_value}>">
+    <input type="hidden" name="XOOPS_TOKEN_REQUEST" value="<{$xoops_token_value|escape:'html'}>">
 </form>
 
 <form id="tree_form" action="dropdown.php" method="post">
     <input type="hidden" name="op" value="save_tree">
     <input type="hidden" name="tree" value="">
-    <input type="hidden" name="XOOPS_TOKEN_REQUEST" value="<{$xoops_token_value}>">
+    <input type="hidden" name="XOOPS_TOKEN_REQUEST" value="<{$xoops_token_value|escape:'html'}>">
 </form>
 
 <script type="text/javascript">

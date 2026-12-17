@@ -6,3 +6,6 @@ define('_MB_TADTHEMES_NEW_WINDOW', '另開新視窗');
 define('_MB_TADTHEMES_FILE_FORMAT', '%s 檔案');
 define('_MB_TADTHEMES_TITLE_FORMAT', '%s（%s）');
 define('_MB_TADTHEMES_TITLE_SEP', '，');
+
+define('_MB_TADTHEMES_TOP_MENU', '頂部選單');
+define('_MB_TADTHEMES_HOME', '回首頁');

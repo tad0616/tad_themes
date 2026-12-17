@@ -64,9 +64,9 @@ ul#tad_themes_top_navigation li a span {
 <{/literal}>
 </style>
 
-<nav aria-label="Top Menu">
-    <ul id="tad_themes_top_navigation" style="width:<{$block.width|default:0}>px;">
-        <li><a href="<{$xoops_url}>" style="background-image: url(<{$xoops_url}>/modules/tad_themes/images/home.png);"><span>Home</span></a></li>
+<nav aria-label="<{$smarty.const._MB_TADTHEMES_TOP_MENU|escape:'html'}>">
+    <ul id="tad_themes_top_navigation" style="width:<{$block.width|default:0|escape:'html'}>px;">
+        <li><a href="<{$xoops_url|escape:'html'}>" style="background-image: url(<{$xoops_url|escape:'html'}>/modules/tad_themes/images/home.png);"><span><{$smarty.const._MB_TADTHEMES_HOME}></span></a></li>
         <{foreach from=$block.menu item=menu}>
             <li><a href="<{$menu.itemurl|escape:'html'}>"<{if $menu.target|default:'' != ''}> target="<{$menu.target|escape:'html'}>"<{/if}><{if $menu.target|default:'' == '_blank'}> rel="noopener noreferrer"<{/if}> style="background-image: url(<{$menu.icon|default:''|escape:'html'}>);"><span><{$menu.itemname|escape:'html'}></span></a></li>
         <{/foreach}>
@@ -75,6 +75,9 @@ ul#tad_themes_top_navigation li a span {
 
 <script type="text/javascript">
     $(function() {
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            return;
+        }
         var d=300;
         $('#tad_themes_top_navigation a').each(function(){
             $(this).stop().animate({
@@ -82,6 +85,12 @@ ul#tad_themes_top_navigation li a span {
             },d+=150);
         });
 
+        // 鍵盤聚焦時一併滑出，避免焦點落在畫面外
+        $('#tad_themes_top_navigation > li').on('focusin', function () {
+            $('a',$(this)).stop().animate({'marginTop':'-2px'},200);
+        }).on('focusout', function () {
+            $('a',$(this)).stop().animate({'marginTop':'-80px'},200);
+        });
         $('#tad_themes_top_navigation > li').hover(
         function () {
             $('a',$(this)).stop().animate({

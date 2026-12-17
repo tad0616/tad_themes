@@ -1,5 +1,8 @@
 <?php
 use XoopsModules\Tadtools\TadDataCenter;
+if (!class_exists('XoopsModules\Tadtools\TadDataCenter')) {
+    require XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php';
+}
 xoops_loadLanguage('admin', basename(__DIR__));
 
 $TadDataCenter = new TadDataCenter('tad_themes');

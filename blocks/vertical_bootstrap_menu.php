@@ -8,17 +8,45 @@ if (!class_exists('XoopsModules\Tad_themes\Tools')) {
     require dirname(__DIR__) . '/preloads/autoloader.php';
 }
 
+// 選單可讀條件：啟用中且 read_group 空值（全部可讀）或包含目前使用者任一群組（訪客為群組 3）
+if (!function_exists('tad_themes_menu_readable_condition')) {
+    function tad_themes_menu_readable_condition()
+    {
+        global $xoopsUser;
+        $groups = [3];
+        if (isset($xoopsUser) && is_object($xoopsUser) && method_exists($xoopsUser, 'getGroups')) {
+            $groups = array_values(array_unique(array_filter(array_map('intval', (array) $xoopsUser->getGroups()))));
+            if (empty($groups)) {
+                $groups = [3];
+            }
+        }
+        $find = implode(' OR ', array_fill(0, count($groups), "FIND_IN_SET(?, REPLACE(`read_group`, ' ', ''))"));
+
+        return ["`status` = 1 AND (`read_group` IS NULL OR TRIM(`read_group`) = '' OR {$find})", str_repeat('i', count($groups)), $groups];
+    }
+}
+
 //區塊主函式 (垂直BootStrap選單)
 function vertical_bootstrap_menu($options)
 {
     global $xoopsDB;
-    $in = empty($options[0]) ? "`status`='1' and `of_level`=0" : '`menuid` in(' . implode(',', array_map('intval', explode(',', $options[0]))) . ')';
+    list($readable, $readable_types, $readable_params) = tad_themes_menu_readable_condition();
+    $params = $readable_params;
+    $types  = $readable_types;
+    if (empty($options[0])) {
+        $in = '`of_level` = 0';
+    } else {
+        $menuids = array_values(array_filter(array_map('intval', explode(',', $options[0]))));
+        $in      = '`menuid` IN (' . implode(',', array_fill(0, count($menuids), '?')) . ')';
+        $params  = array_merge($menuids, $params);
+        $types   = str_repeat('i', count($menuids)) . $types;
+    }
 
     $sql = 'SELECT `menuid`, `itemname`, `itemurl`, `target`, `icon`, `position`
         FROM `' . $xoopsDB->prefix('tad_themes_menu') . '`
-        WHERE ' . $in . '
+        WHERE ' . $in . ' AND ' . $readable . '
         ORDER BY `position`';
-    $result = Utility::query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+    $result = Utility::query($sql, $types, $params) or Utility::web_error($sql, __FILE__, __LINE__);
 
     $menu = [];
 
@@ -93,7 +121,7 @@ function vertical_bootstrap_menu_edit($options)
             <lable class='my-label'>" . _MB_TADTHEMES_MENU_OPTIONS . "</lable>
             <div class='my-content'>
                 {$block_menu_options['form']}
-                <input type='hidden' name='options[0]' id='bb' value='{$options[0]}'>
+                <input type='hidden' name='options[0]' id='bb' value='" . htmlspecialchars((string) ($options[0] ?? ''), ENT_QUOTES, 'UTF-8') . "'>
             </div>
         </li>
     </ol>";

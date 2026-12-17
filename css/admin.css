@@ -1,4 +1,6 @@
 @charset "UTF-8";
+/* 本檔為舊版遺留樣式，選擇器一律加上 .mod-tad-themes 前綴，避免污染其他模組後台。
+   系統產生的 about/help 頁不在 .mod-tad-themes 包裹內，下列 Slideshow_/#about 樣式不會套用，屬預期。 */
 /**
  * MyLinks module
  *
@@ -16,7 +18,7 @@
  * @author:     kris <http://www.xoofoo.org>
  * @version::   $Id $
 **/
-#Slideshow_Title {
+.mod-tad-themes #Slideshow_Title {
   font-size:             20px;
   color:                 #393e41;
   height:                50px;
@@ -37,7 +39,7 @@
          0 5px 10px rgba(0,0,0,.35),
          0 10px 10px rgba(0,0,0,.2);*/
 }
-.Slideshow_MediumTitle {
+.mod-tad-themes .Slideshow_MediumTitle {
   font-size:             14px;
   color:                 #393e41;
   /*text-shadow: 0 1px 0 #eee,
@@ -53,7 +55,7 @@
          0 10px 10px rgba(0,0,0,.2);*/
 }
 /* Index page */
-#Slideshow_Index {
+.mod-tad-themes #Slideshow_Index {
     float:                 left;
     padding:               0 0 0 60px;
     background-image:      url(../images/admin/index.png);
@@ -61,7 +63,7 @@
     background-repeat:     no-repeat;
 }
 /* Help page */
-#Slideshow_Help {
+.mod-tad-themes #Slideshow_Help {
     float:                 left;
     padding:               0 0 0 60px;
     background-image:      url(../images/admin/help.png);
@@ -69,40 +71,40 @@
     background-repeat:     no-repeat;
 }
 /* About page */
-#Slideshow_About {
+.mod-tad-themes #Slideshow_About {
     float:                 left;
     padding:               0 0 0 60px;
     background-image:      url(../images/admin/about.png);
     background-position:   left top;
     background-repeat:     no-repeat;
 }
-#about fieldset {
+.mod-tad-themes #about fieldset {
     margin:                10px;
     padding:               5px;
 }
-#about legend {
+.mod-tad-themes #about legend {
     margin:                0 5px;
     padding:               0 5px 8px 5px;
 }
-#about label, #about text {
+.mod-tad-themes #about label, .mod-tad-themes #about text {
     display:               block;
     float:                 left;
     margin-bottom:         12px;
 }
-#about label {
+.mod-tad-themes #about label {
     text-align:            right;
     width:                 200px;
     padding-right:         20px;
 }
-#about br {  clear:                 both;}
-#about .txtchangelog { height:350px; overflow:auto;}
+.mod-tad-themes #about br {  clear:                 both;}
+.mod-tad-themes #about .txtchangelog { height:350px; overflow:auto;}
 
-fieldset p { margin-bottom: .5em;}
+.mod-tad-themes fieldset p { margin-bottom: .5em;}
 
-#myid {}
+.mod-tad-themes #myid {}
 
 /* Buttons style */
-.xo-buttons a, .xo-buttons button{
+.mod-tad-themes .xo-buttons a, .mod-tad-themes .xo-buttons button {
     display:block-inline;
     margin:0 5px 0 0;
     background: #e4e4e5 url('../images/admin/bg_button.gif') repeat-x;
@@ -118,51 +120,51 @@ fieldset p { margin-bottom: .5em;}
     cursor:pointer;
     padding:3px 8px 4px 5px; /* Links */
 }
-.xo-buttons a:hover, .xo-buttons button:hover {
+.mod-tad-themes .xo-buttons a:hover, .mod-tad-themes .xo-buttons button:hover {
     border:1px solid #ccc;
     border-top:1px solid #d6d6d6;
     border-left:1px solid #d6d6d6;
 }
-.xo-buttons button{
+.mod-tad-themes .xo-buttons button {
     width:auto;
     overflow:visible;
     padding:3px 8px 4px 5px; /* IE6 */
 }
-.xo-buttons button[type]{
+.mod-tad-themes .xo-buttons button[type] {
     padding:3px 5px 4px 5px; /* Firefox */
     line-height:15px; /* Safari */
 }
-*:first-child+html button[type]{
+.mod-tad-themes .xo-buttons button[type] {
     padding:3px 8px 4px 5px; /* IE7 */
 }
-.xo-buttons button img, .xo-buttons a img{
+.mod-tad-themes .xo-buttons button img, .mod-tad-themes .xo-buttons a img {
     margin:0 3px -3px 0 !important;
     padding:0;
     border:none;
     width:16px;
     height:16px;
 }
-.ui-corner-all { -moz-border-radius: 5px; -webkit-border-radius: 5px; }
+.mod-tad-themes .ui-corner-all { -moz-border-radius: 5px; -webkit-border-radius: 5px; }
 /* Buttons style */
 
 /* align */
-.floatright{ float:right; margin:0; padding:2px; border:0; }
-.floatleft{ float:left; margin:0; padding:2px; border:0; }
-.aligncenter{ text-align:center; margin:0; padding:2px; border:0; }
+.mod-tad-themes .floatright{ float:right; margin:0; padding:2px; border:0; }
+.mod-tad-themes .floatleft{ float:left; margin:0; padding:2px; border:0; }
+.mod-tad-themes .aligncenter{ text-align:center; margin:0; padding:2px; border:0; }
 /* align */
 
 /* label */
-.label{font-size: 16px; color: #2F5376; font-weight: bold;}
+.mod-tad-themes .label{font-size: 16px; color: #2F5376; font-weight: bold;}
 
 /* label */
 
 /* menu */
-div.rmmenuicon{
+.mod-tad-themes div.rmmenuicon {
     margin: 3px;
     font-family: Tahoma, Arial, Helvetica;
     text-align: center;
 }
-div.rmmenuicon a {
+.mod-tad-themes div.rmmenuicon a {
     display: block; float: left;
     height: 75px !important;
     height: 75px;
@@ -182,22 +184,22 @@ div.rmmenuicon a {
      border-radius: 6px;
 
 }
-div.rmmenuicon img { margin-top: 8px; margin-bottom: 8px; }
-div.rmmenuicon a span {
+.mod-tad-themes div.rmmenuicon img { margin-top: 8px; margin-bottom: 8px; }
+.mod-tad-themes div.rmmenuicon a span {
     font-size: 0.678em;
     font-weight: bold;
     display: block;
 }
-div.rmmenuicon a:hover{
+.mod-tad-themes div.rmmenuicon a:hover {
     background-color: #FFF6C1;
     border: 1px solid #FF9900;
     color: #1E90FF;
 }
-div.rmmenuicon a:hover span{
+.mod-tad-themes div.rmmenuicon a:hover span {
     text-decoration: none;
 }
 
-div.CPbigTitle{
+.mod-tad-themes div.CPbigTitle {
     font-size: 0.75em;
     color: #606060;
     background: no-repeat left top;
@@ -209,8 +211,8 @@ div.CPbigTitle{
 }
 /* menu */
 
-.txtchangelog { height:350px; overflow:auto;}
+.mod-tad-themes .txtchangelog { height:350px; overflow:auto;}
 
-::placeholder {
+.mod-tad-themes ::placeholder {
     font-size: 0.825rem;
   }

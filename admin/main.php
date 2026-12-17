@@ -15,6 +15,7 @@ require_once __DIR__ . '/header.php';
 require_once dirname(__DIR__) . '/function.php';
 $sys_adm = isset($xoopsUser) && \is_object($xoopsUser) ? $xoopsUser->isAdmin() : false;
 if (!$sys_adm) {
+    redirect_header(XOOPS_URL . '/index.php', 3, _TAD_PERMISSION_DENIED);
     exit;
 }
 
@@ -45,7 +46,7 @@ switch ($op) {
     //預設佈景
     case 'default_theme':
         if ("POST" !== $_SERVER['REQUEST_METHOD'] || !isset($GLOBALS['xoopsSecurity']) || !$GLOBALS['xoopsSecurity']->check()) {
-            redirect_header($_SERVER['PHP_SELF'], 3, _TAD_PERMISSION_DENIED);
+            redirect_header($_SERVER['PHP_SELF'], 3, _MA_TADTHEMES_TOKEN_EXPIRED);
             exit;
         }
         // 佈景名稱需為安全的目錄名稱且佈景確實存在
@@ -83,7 +84,7 @@ switch ($op) {
     //切換佈景
     case 'change_theme':
         if ("POST" !== $_SERVER['REQUEST_METHOD'] || !isset($GLOBALS['xoopsSecurity']) || !$GLOBALS['xoopsSecurity']->check()) {
-            redirect_header($_SERVER['PHP_SELF'], 3, _TAD_PERMISSION_DENIED);
+            redirect_header($_SERVER['PHP_SELF'], 3, _MA_TADTHEMES_TOKEN_EXPIRED);
             exit;
         }
         // 只允許切換到存在且在「可選用佈景」清單中的佈景
@@ -100,7 +101,7 @@ switch ($op) {
     //新增資料
     case 'insert_tad_themes':
         if ("POST" !== $_SERVER['REQUEST_METHOD'] || !isset($GLOBALS['xoopsSecurity']) || !$GLOBALS['xoopsSecurity']->check()) {
-            redirect_header($_SERVER['PHP_SELF'], 3, _TAD_PERMISSION_DENIED);
+            redirect_header($_SERVER['PHP_SELF'], 3, _MA_TADTHEMES_TOKEN_EXPIRED);
             exit;
         }
         $theme_id = insert_tad_themes();
@@ -110,7 +111,7 @@ switch ($op) {
     //更新資料
     case 'update_tad_themes':
         if ("POST" !== $_SERVER['REQUEST_METHOD'] || !isset($GLOBALS['xoopsSecurity']) || !$GLOBALS['xoopsSecurity']->check()) {
-            redirect_header($_SERVER['PHP_SELF'], 3, _TAD_PERMISSION_DENIED);
+            redirect_header($_SERVER['PHP_SELF'], 3, _MA_TADTHEMES_TOKEN_EXPIRED);
             exit;
         }
         update_tad_themes($theme_id, $theme_name);
@@ -126,7 +127,7 @@ switch ($op) {
     //刪除資料
     case 'delete_tad_themes':
         if ("POST" !== $_SERVER['REQUEST_METHOD'] || !isset($GLOBALS['xoopsSecurity']) || !$GLOBALS['xoopsSecurity']->check()) {
-            redirect_header($_SERVER['PHP_SELF'], 3, _TAD_PERMISSION_DENIED);
+            redirect_header($_SERVER['PHP_SELF'], 3, _MA_TADTHEMES_TOKEN_EXPIRED);
             exit;
         }
         delete_tad_themes($theme_id);
@@ -138,7 +139,7 @@ switch ($op) {
     //儲存風格檔
     case 'save_config':
         if ("POST" !== $_SERVER['REQUEST_METHOD'] || !isset($GLOBALS['xoopsSecurity']) || !$GLOBALS['xoopsSecurity']->check()) {
-            redirect_header($_SERVER['PHP_SELF'], 3, _TAD_PERMISSION_DENIED);
+            redirect_header($_SERVER['PHP_SELF'], 3, _MA_TADTHEMES_TOKEN_EXPIRED);
             exit;
         }
         $msg = save_config($theme_id, $theme_config_name);
@@ -148,7 +149,7 @@ switch ($op) {
     //刪除資料 (僅接受 POST 並檢查 XOOPS token)
     case 'delete_theme_config':
         if ("POST" !== $_SERVER['REQUEST_METHOD'] || !isset($GLOBALS['xoopsSecurity']) || !$GLOBALS['xoopsSecurity']->check()) {
-            redirect_header($_SERVER['PHP_SELF'], 3, _TAD_PERMISSION_DENIED);
+            redirect_header($_SERVER['PHP_SELF'], 3, _MA_TADTHEMES_TOKEN_EXPIRED);
             exit;
         }
         delete_theme_config($theme_name, $theme_config_name, $theme_id);
@@ -157,7 +158,7 @@ switch ($op) {
     //匯入資料
     case 'import_config':
         if ("POST" !== $_SERVER['REQUEST_METHOD'] || !isset($GLOBALS['xoopsSecurity']) || !$GLOBALS['xoopsSecurity']->check()) {
-            redirect_header($_SERVER['PHP_SELF'], 3, _TAD_PERMISSION_DENIED);
+            redirect_header($_SERVER['PHP_SELF'], 3, _MA_TADTHEMES_TOKEN_EXPIRED);
             exit;
         }
         import_config($theme_id, $theme_name);
@@ -169,7 +170,7 @@ switch ($op) {
     //匯入遠端資料
     case 'import_style':
         if ("POST" !== $_SERVER['REQUEST_METHOD'] || !isset($GLOBALS['xoopsSecurity']) || !$GLOBALS['xoopsSecurity']->check()) {
-            redirect_header($_SERVER['PHP_SELF'], 3, _TAD_PERMISSION_DENIED);
+            redirect_header($_SERVER['PHP_SELF'], 3, _MA_TADTHEMES_TOKEN_EXPIRED);
             exit;
         }
         import_style($theme_id, $theme_name, $style_param);
@@ -181,7 +182,7 @@ switch ($op) {
     //套用資料 (僅接受 POST 並檢查 XOOPS token)
     case 'apply_config':
         if ("POST" !== $_SERVER['REQUEST_METHOD'] || !isset($GLOBALS['xoopsSecurity']) || !$GLOBALS['xoopsSecurity']->check()) {
-            redirect_header($_SERVER['PHP_SELF'], 3, _TAD_PERMISSION_DENIED);
+            redirect_header($_SERVER['PHP_SELF'], 3, _MA_TADTHEMES_TOKEN_EXPIRED);
             exit;
         }
         apply_config($theme_id, $theme_name, $theme_config_name);
@@ -190,7 +191,7 @@ switch ($op) {
     //下載資料 (僅接受 POST 並檢查 XOOPS token)
     case 'download_zip':
         if ("POST" !== $_SERVER['REQUEST_METHOD'] || !isset($GLOBALS['xoopsSecurity']) || !$GLOBALS['xoopsSecurity']->check()) {
-            redirect_header($_SERVER['PHP_SELF'], 3, _TAD_PERMISSION_DENIED);
+            redirect_header($_SERVER['PHP_SELF'], 3, _MA_TADTHEMES_TOKEN_EXPIRED);
             exit;
         }
         // 不能存，因為下載的有時並不是現在的佈景
@@ -201,7 +202,7 @@ switch ($op) {
     //複製佈景
     case 'copy_theme':
         if ("POST" !== $_SERVER['REQUEST_METHOD'] || !isset($GLOBALS['xoopsSecurity']) || !$GLOBALS['xoopsSecurity']->check()) {
-            redirect_header($_SERVER['PHP_SELF'], 3, _TAD_PERMISSION_DENIED);
+            redirect_header($_SERVER['PHP_SELF'], 3, _MA_TADTHEMES_TOKEN_EXPIRED);
             exit;
         }
         copy_theme($from_theme_id);
@@ -230,8 +231,9 @@ switch ($op) {
 }
 
 /*-----------秀出結果區-------------- */
-if (isset($_COOKIE['themeTab_baseURI'])) {
-    $xoopsTpl->assign('themeTab_baseURI', $_COOKIE['themeTab_baseURI']);
+$theme_tab_base_uri = Request::getString('themeTab_baseURI', '', 'COOKIE');
+if ('' !== $theme_tab_base_uri) {
+    $xoopsTpl->assign('themeTab_baseURI', $theme_tab_base_uri);
 }
 
 $xoopsTpl->assign('now_op', $op);
@@ -259,12 +261,13 @@ function tad_themes_form($mode = '')
     $theme_id = (int) ($theme['theme_id'] ?? 0);
     $xoopsTpl->assign('theme_id', $theme_id);
 
+    // auto_import 僅在尚無資料列時執行，單純檢視既有設定不重複匯入
     if (empty($theme_id)) {
         $mode = $mode == '' ? 'default' : $mode;
         Tools::auto_import_theme($mode);
         // 匯入失敗（非 tad 佈景）時不可再轉回 main.php，否則會無限轉址
         if (!Tools::get_theme_id($xoopsConfig['theme_set'])) {
-            redirect_header('index.php', 5, sprintf(_MA_TAD_THEMES_NOT_TAD_THEME, $xoopsConfig['theme_set'], XOOPS_ROOT_PATH . "/themes/{$xoopsConfig['theme_set']}/config.php"));
+            redirect_header('index.php', 5, sprintf(_MA_TAD_THEMES_NOT_TAD_THEME, $xoopsConfig['theme_set'], "themes/{$xoopsConfig['theme_set']}/config.php"));
         }
         header('location: main.php');
         exit;
@@ -318,7 +321,7 @@ function tad_themes_form($mode = '')
     }
 
     if (empty($config_enable)) {
-        redirect_header('index.php', 3, sprintf(_MA_TAD_THEMES_NOT_TAD_THEME, $theme_name, XOOPS_ROOT_PATH . "/themes/{$theme_name}/config.php"));
+        redirect_header('index.php', 3, sprintf(_MA_TAD_THEMES_NOT_TAD_THEME, $theme_name, "themes/{$theme_name}/config.php"));
     }
 
     foreach ($config_enable as $k => $v) {
@@ -472,7 +475,6 @@ function tad_themes_form($mode = '')
 
     }
 
-    Utility::test($custom_tabs_data, 'custom_tabs_data', 'dd');
 
     $xoopsTpl->assign('custom_tabs_data', $custom_tabs_data);
     $xoopsTpl->assign('config2_files_arr', Tools::$config2_files_arr);
@@ -571,15 +573,20 @@ function tad_themes_form($mode = '')
 
     // delete_theme_config 改成以 POST 處理，前端已改用表單提交
 
-    $url = "https://campus-xoops.tn.edu.tw/modules/tad_modules/style.php?theme=$theme_name";
-
-    $data = Utility::vita_get_url_content($url);
-
-    $style_arr = [];
-    if (!empty($data)) {
-        $style_arr = json_decode($data, true);
+    // 遠端風格清單僅在明確要求重新整理時抓取（main.php?refresh_styles=1），
+    // 單純 GET 檢視不連外；未抓取時給空清單，樣板不報錯
+    $refresh_styles = 1 === Request::getInt('refresh_styles', 0, 'GET');
+    $style_arr      = [];
+    if ($refresh_styles) {
+        $url  = 'https://campus-xoops.tn.edu.tw/modules/tad_modules/style.php?theme=' . rawurlencode($theme_name);
+        $data = Utility::vita_get_url_content($url);
+        if (!empty($data)) {
+            $decoded   = json_decode($data, true);
+            $style_arr = is_array($decoded) ? $decoded : [];
+        }
     }
     $xoopsTpl->assign('style_arr', $style_arr);
+    $xoopsTpl->assign('refresh_styles', $refresh_styles);
 
     $themes_arr = $xoopsConfig['theme_set_allowed'];
     $themes     = array_diff($themes_arr, [$theme_name]);
@@ -618,10 +625,12 @@ function tad_themes_form($mode = '')
         }
     }
 
-    $theme_set_allowed = serialize($theme_set_allowed_arr);
-
-    $sql = 'UPDATE `' . $xoopsDB->prefix('config') . "` SET conf_value='$theme_set_allowed' WHERE conf_name='theme_set_allowed'";
-    $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+    // theme_set_allowed 自動擴充僅在明確重新整理時寫入，單純 GET 檢視不異動系統設定
+    if ($refresh_styles && $theme_set_allowed_arr !== (array) $xoopsConfig['theme_set_allowed']) {
+        $theme_set_allowed = serialize($theme_set_allowed_arr);
+        $sql               = 'UPDATE `' . $xoopsDB->prefix('config') . "` SET conf_value=? WHERE conf_name='theme_set_allowed'";
+        Utility::query($sql, 's', [$theme_set_allowed]) or Utility::web_error($sql, __FILE__, __LINE__);
+    }
 
     $xoopsTpl->assign('school_themes', $school_themes);
 
@@ -758,9 +767,12 @@ function get_bid($block = [])
 
 function change_css_bootstrap($theme_width = '12', $theme_left_width = '', $theme_center_width = '')
 {
-    $theme_width        = empty($theme_width) ? 12 : $theme_width;
+    $theme_width        = empty($theme_width) ? 12 : (int) $theme_width;
     $theme_left_width   = (empty($theme_left_width) or $theme_left_width == $theme_width) ? 3 : $theme_left_width;
     $theme_center_width = (empty($theme_center_width) or $theme_center_width == $theme_width) ? 9 : $theme_center_width;
+    // 寬度值會內插進 JS，先轉成安全的數字或 auto
+    $theme_left_width   = ('auto' === $theme_left_width) ? 'auto' : (int) $theme_left_width;
+    $theme_center_width = ('auto' === $theme_center_width) ? 'auto' : (int) $theme_center_width;
     $main               = "
     function change_css(){
     console.log('change_css');
@@ -1151,7 +1163,12 @@ function insert_tad_themes()
 
     $allowed_fields = ['theme_name', 'theme_type', 'theme_width', 'lb_width', 'cb_width', 'rb_width', 'clb_width', 'crb_width', 'base_color', 'lb_color', 'cb_color', 'rb_color', 'margin_top', 'margin_bottom', 'bg_img', 'bg_color', 'bg_repeat', 'bg_size', 'bg_attachment', 'bg_position', 'logo_img', 'logo_position', 'navlogo_img', 'logo_top', 'logo_right', 'logo_bottom', 'logo_left', 'logo_center', 'slide_width', 'slide_height', 'font_size', 'font_color', 'link_color', 'hover_color', 'theme_kind', 'old_theme_kind', 'navbar_pos', 'navbar_bg_top', 'navbar_bg_bottom', 'navbar_hover', 'navbar_color', 'navbar_color_hover', 'navbar_icon', 'navbar_img'];
     foreach ($allowed_fields as $field) {
-        $$field = $_POST[$field] ?? '';
+        $$field = Request::getString($field, '', 'POST');
+    }
+    $theme_name = Tools::safe_theme_name($theme_name);
+    if ('' === $theme_name) {
+        redirect_header($_SERVER['PHP_SELF'], 3, _MA_TADTHEMES_INVALID_NAME);
+        exit;
     }
 
     $sql = 'UPDATE `' . $xoopsDB->prefix('tad_themes') . '` SET `theme_enable`=0';
@@ -1159,7 +1176,7 @@ function insert_tad_themes()
 
     //此處增加7+4項by hc
     $sql = 'INSERT INTO `' . $xoopsDB->prefix('tad_themes') . '` (`theme_name`, `theme_type`, `theme_width`, `lb_width`, `cb_width`, `rb_width`, `clb_width`, `crb_width`, `base_color`, `lb_color`, `cb_color`, `rb_color`, `margin_top`, `margin_bottom`, `bg_img`, `bg_color`, `bg_repeat`, `bg_size`, `bg_attachment`, `bg_position`, `logo_img`, `logo_position`, `navlogo_img`, `logo_top`, `logo_right`, `logo_bottom`, `logo_left`, `logo_center`, `theme_enable`, `slide_width`, `slide_height`, `font_size`, `font_color`, `link_color`, `hover_color`, `theme_kind`, `navbar_pos`, `navbar_bg_top`, `navbar_bg_bottom`, `navbar_hover`, `navbar_color`, `navbar_color_hover`, `navbar_icon`, `navbar_img`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
-    Utility::query($sql, 'sssssssssssssssssssssssiiiisssssssssssssssss', [$theme_name, $theme_type, $theme_width, $lb_width, $cb_width, $rb_width, $clb_width, $crb_width, $base_color, $lb_color, $cb_color, $rb_color, $margin_top, $margin_bottom, $bg_img, $bg_color, $bg_repeat, $bg_size, $bg_attachment, $bg_position, $logo_img, $logo_position, $navlogo_img, $logo_top, $logo_right, $logo_bottom, $logo_left, $logo_center, 1, $slide_width, $slide_height, $font_size, $font_color, $link_color, $hover_color, $theme_kind, $navbar_pos, $navbar_bg_top, $navbar_bg_bottom, $navbar_hover, $navbar_color, $navbar_color_hover, $navbar_icon, $navbar_img]) or Utility::web_error($sql, __FILE__, __LINE__);
+    Utility::query($sql, 'sssssssssssssssssssssssiiiisssssssssssssssss', [$theme_name, $theme_type, $theme_width, $lb_width, $cb_width, $rb_width, $clb_width, $crb_width, $base_color, $lb_color, $cb_color, $rb_color, $margin_top, $margin_bottom, $bg_img, $bg_color, $bg_repeat, $bg_size, $bg_attachment, $bg_position, $logo_img, $logo_position, $navlogo_img, $logo_top, $logo_right, $logo_bottom, $logo_left, $logo_center, '1', $slide_width, $slide_height, $font_size, $font_color, $link_color, $hover_color, $theme_kind, $navbar_pos, $navbar_bg_top, $navbar_bg_bottom, $navbar_hover, $navbar_color, $navbar_color_hover, $navbar_icon, $navbar_img]) or Utility::web_error($sql, __FILE__, __LINE__);
 
     //取得最後新增資料的流水編號
     $theme_id = $xoopsDB->getInsertId();
@@ -1242,6 +1259,26 @@ function update_tad_themes($theme_id = '', $theme_name = '')
     $theme_config_name  = Request::getString('theme_config_name', '', 'POST');
     $config2_post       = Request::getArray('config2', [], 'POST');
 
+    // 佈景名稱須為存在的安全目錄名稱，避免路徑穿越寫入 uploads 以外
+    $theme_name = Tools::safe_theme_name($theme_name);
+    if ('' === $theme_name) {
+        redirect_header($_SERVER['PHP_SELF'], 3, _MA_TADTHEMES_INVALID_NAME);
+        exit;
+    }
+    // 顏色欄位驗格式，不合法清空，避免任意值匯出到佈景 CSS
+    foreach (['base_color', 'lb_color', 'cb_color', 'rb_color', 'bg_color', 'font_color', 'link_color', 'hover_color', 'navbar_bg_top', 'navbar_bg_bottom', 'navbar_hover', 'navbar_color', 'navbar_color_hover'] as $color_field) {
+        $$color_field = Tools::validate_color($$color_field);
+    }
+    // 選單型欄位白名單
+    $navbar_pos    = in_array($navbar_pos, ['fixed-top', 'fixed-bottom', 'sticky-top', 'default', 'middle-bottom', 'not-use'], true) ? $navbar_pos : 'default';
+    $bg_repeat     = in_array($bg_repeat, ['', 'repeat', 'repeat-x', 'repeat-y', 'no-repeat'], true) ? $bg_repeat : '';
+    $bg_size       = in_array($bg_size, ['', 'auto', 'cover', 'contain', '100%'], true) ? $bg_size : '';
+    $bg_attachment = in_array($bg_attachment, ['', 'scroll', 'fixed'], true) ? $bg_attachment : '';
+    $bg_position   = in_array($bg_position, ['', 'left top', 'left center', 'left bottom', 'right top', 'right center', 'right bottom', 'center top', 'center center', 'center bottom'], true) ? $bg_position : '';
+    $logo_position = in_array($logo_position, ['', 'slide', 'page'], true) ? $logo_position : '';
+    $logo_center   = in_array($logo_center, ['0', '1'], true) ? $logo_center : '0';
+    $theme_kind    = in_array($theme_kind, ['bootstrap5', 'bootstrap4', 'bootstrap3', 'html', 'mix'], true) ? $theme_kind : 'bootstrap5';
+
     //切換佈景類型
     if ('' !== $old_theme_kind and $old_theme_kind !== $theme_kind) {
         if ('mix' === $theme_kind) {
@@ -1274,101 +1311,66 @@ function update_tad_themes($theme_id = '', $theme_name = '')
 
     Tools::update_tadtools_setup($theme_name, $theme_kind);
 
-    $theme_id           = (int) $theme_id;
-    $e_theme_name       = $xoopsDB->escape((string) $theme_name);
-    $e_theme_type       = $xoopsDB->escape((string) $theme_type);
-    $e_theme_width      = $xoopsDB->escape((string) $theme_width);
-    $e_lb_width         = $xoopsDB->escape((string) $lb_width);
-    $e_cb_width         = $xoopsDB->escape((string) $cb_width);
-    $e_rb_width         = $xoopsDB->escape((string) $rb_width);
-    $e_clb_width        = $xoopsDB->escape((string) $clb_width);
-    $e_crb_width        = $xoopsDB->escape((string) $crb_width);
-    $e_base_color       = $xoopsDB->escape((string) $base_color);
-    $e_lb_color         = $xoopsDB->escape((string) $lb_color);
-    $e_cb_color         = $xoopsDB->escape((string) $cb_color);
-    $e_rb_color         = $xoopsDB->escape((string) $rb_color);
-    $e_margin_top       = $xoopsDB->escape((string) $margin_top);
-    $e_margin_bottom    = $xoopsDB->escape((string) $margin_bottom);
-    $e_bg_img           = $xoopsDB->escape((string) $bg_img);
-    $e_bg_color         = $xoopsDB->escape((string) $bg_color);
-    $e_bg_repeat        = $xoopsDB->escape((string) $bg_repeat);
-    $e_bg_size          = $xoopsDB->escape((string) $bg_size);
-    $e_bg_attachment    = $xoopsDB->escape((string) $bg_attachment);
-    $e_bg_position      = $xoopsDB->escape((string) $bg_position);
-    $e_logo_img         = $xoopsDB->escape((string) $logo_img);
-    $e_logo_position    = $xoopsDB->escape((string) $logo_position);
-    $e_navlogo_img      = $xoopsDB->escape((string) $navlogo_img);
-    $e_logo_top         = (int) $logo_top;
-    $e_logo_right       = (int) $logo_right;
-    $e_logo_bottom      = (int) $logo_bottom;
-    $e_logo_left        = (int) $logo_left;
-    $e_logo_center      = $xoopsDB->escape((string) $logo_center);
-    $e_slide_width      = $xoopsDB->escape((string) $slide_width);
-    $e_slide_height     = $xoopsDB->escape((string) $slide_height);
-    $e_font_size        = $xoopsDB->escape((string) $font_size);
-    $e_font_color       = $xoopsDB->escape((string) $font_color);
-    $e_link_color       = $xoopsDB->escape((string) $link_color);
-    $e_hover_color      = $xoopsDB->escape((string) $hover_color);
-    $e_theme_kind       = $xoopsDB->escape((string) $theme_kind);
-    $e_navbar_pos       = $xoopsDB->escape((string) $navbar_pos);
-    $e_navbar_bg_top    = $xoopsDB->escape((string) $navbar_bg_top);
-    $e_navbar_bg_bottom = $xoopsDB->escape((string) $navbar_bg_bottom);
-    $e_navbar_hover     = $xoopsDB->escape((string) $navbar_hover);
-    $e_navbar_color     = $xoopsDB->escape((string) $navbar_color);
-    $e_navbar_color_hv  = $xoopsDB->escape((string) $navbar_color_hover);
-    $e_navbar_icon      = $xoopsDB->escape((string) $navbar_icon);
-    $e_navbar_img       = $xoopsDB->escape((string) $navbar_img);
-
-    $sql = 'update ' . $xoopsDB->prefix('tad_themes') . " set
-    `theme_name` = '{$e_theme_name}' ,
-    `theme_type` = '{$e_theme_type}' ,
-    `theme_width` = '{$e_theme_width}' ,
-    `lb_width` = '{$e_lb_width}' ,
-    `cb_width` = '{$e_cb_width}' ,
-    `rb_width` = '{$e_rb_width}' ,
-    `clb_width` = '{$e_clb_width}' ,
-    `crb_width` = '{$e_crb_width}' ,
-    `base_color` = '{$e_base_color}' ,
-    `lb_color` = '{$e_lb_color}' ,
-    `cb_color` = '{$e_cb_color}' ,
-    `rb_color` = '{$e_rb_color}' ,
-    `margin_top` = '{$e_margin_top}' ,
-    `margin_bottom` = '{$e_margin_bottom}' ,
-    `bg_img` = '{$e_bg_img}' ,
-    `bg_color` = '{$e_bg_color}' ,
-    `bg_repeat` = '{$e_bg_repeat}' ,
-    `bg_size` = '{$e_bg_size}' ,
-    `bg_attachment` = '{$e_bg_attachment}' ,
-    `bg_position` = '{$e_bg_position}' ,
-    `logo_img` = '{$e_logo_img}' ,
-    `logo_position` = '{$e_logo_position}' ,
-    `navlogo_img` = '{$e_navlogo_img}' ,
-    `logo_top` = '{$e_logo_top}' ,
-    `logo_right` = '{$e_logo_right}' ,
-    `logo_bottom` = '{$e_logo_bottom}' ,
-    `logo_left` = '{$e_logo_left}' ,
-    `logo_center` = '{$e_logo_center}' ,
-    `theme_enable` = '1' ,
-    `slide_width` = '{$e_slide_width}' ,
-    `slide_height` = '{$e_slide_height}' ,
-    `font_size` = '{$e_font_size}' ,
-    `font_color` = '{$e_font_color}' ,
-    `link_color` = '{$e_link_color}' ,
-    `hover_color` = '{$e_hover_color}' ,
-    `theme_kind` = '{$e_theme_kind}' ,
-    `navbar_pos` = '{$e_navbar_pos}' ,
-    `navbar_bg_top` = '{$e_navbar_bg_top}' ,
-    `navbar_bg_bottom` = '{$e_navbar_bg_bottom}' ,
-    `navbar_hover` = '{$e_navbar_hover}' ,
-    `navbar_color` = '{$e_navbar_color}' ,
-    `navbar_color_hover` = '{$e_navbar_color_hv}' ,
-    `navbar_icon` = '{$e_navbar_icon}',
-    `navbar_img` = '{$e_navbar_img}'
-    where theme_id='$theme_id'";
-
-    $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
-    // $sql = 'UPDATE `' . $xoopsDB->prefix('tad_themes') . '` SET `theme_name` = ?, `theme_type` = ?, `theme_width` = ?, `lb_width` = ?, `cb_width` = ?, `rb_width` = ?, `clb_width` = ?, `crb_width` = ?, `base_color` = ?, `lb_color` = ?, `cb_color` = ?, `rb_color` = ?, `margin_top` = ?, `margin_bottom` = ?, `bg_img` = ?, `bg_color` = ?, `bg_repeat` = ?, `bg_size` = ?, `bg_attachment` = ?, `bg_position` = ?, `logo_img` = ?, `logo_position` = ?, `navlogo_img` = ?, `logo_top` = ?, `logo_right` = ?, `logo_bottom` = ?, `logo_left` = ?, `logo_center` = ?, `theme_enable` = 1, `slide_width` = ?, `slide_height` = ?, `font_size` = ?, `font_color` = ?, `link_color` = ?, `hover_color` = ?, `theme_kind` = ?, `navbar_pos` = ?, `navbar_bg_top` = ?, `navbar_bg_bottom` = ?, `navbar_hover` = ?, `navbar_color` = ?, `navbar_color_hover` = ?, `navbar_icon` = ?, `navbar_img` = ? WHERE `theme_id` = ?';
-    // Utility::query($sql, 'sssssssssssssssssssssssiiiissssssssssssssssi', [$theme_name, $theme_type, $theme_width, $lb_width, $cb_width, $rb_width, $clb_width, $crb_width, $base_color, $lb_color, $cb_color, $rb_color, $margin_top, $margin_bottom, $bg_img, $bg_color, $bg_repeat, $bg_size, $bg_attachment, $bg_position, $logo_img, $logo_position, $navlogo_img, $logo_top, $logo_right, $logo_bottom, $logo_left, $logo_center, $slide_width, $slide_height, $font_size, $font_color, $link_color, $hover_color, $theme_kind, $navbar_pos, $navbar_bg_top, $navbar_bg_bottom, $navbar_hover, $navbar_color, $navbar_color_hover, $navbar_icon, $navbar_img, $theme_id]) or Utility::web_error($sql, __FILE__, __LINE__);
+    $theme_id = (int) $theme_id;
+    // 全面改參數綁定：欄位清單固定，值與型別逐一對應（logo_* 距離為整數，其餘字串）
+    $update_values = [
+        'theme_name'         => [(string) $theme_name, 's'],
+        'theme_type'         => [(string) $theme_type, 's'],
+        'theme_width'        => [(string) $theme_width, 's'],
+        'lb_width'           => [(string) $lb_width, 's'],
+        'cb_width'           => [(string) $cb_width, 's'],
+        'rb_width'           => [(string) $rb_width, 's'],
+        'clb_width'          => [(string) $clb_width, 's'],
+        'crb_width'          => [(string) $crb_width, 's'],
+        'base_color'         => [(string) $base_color, 's'],
+        'lb_color'           => [(string) $lb_color, 's'],
+        'cb_color'           => [(string) $cb_color, 's'],
+        'rb_color'           => [(string) $rb_color, 's'],
+        'margin_top'         => [(string) $margin_top, 's'],
+        'margin_bottom'      => [(string) $margin_bottom, 's'],
+        'bg_img'             => [(string) $bg_img, 's'],
+        'bg_color'           => [(string) $bg_color, 's'],
+        'bg_repeat'          => [(string) $bg_repeat, 's'],
+        'bg_size'            => [(string) $bg_size, 's'],
+        'bg_attachment'      => [(string) $bg_attachment, 's'],
+        'bg_position'        => [(string) $bg_position, 's'],
+        'logo_img'           => [(string) $logo_img, 's'],
+        'logo_position'      => [(string) $logo_position, 's'],
+        'navlogo_img'        => [(string) $navlogo_img, 's'],
+        'logo_top'           => [(int) $logo_top, 'i'],
+        'logo_right'         => [(int) $logo_right, 'i'],
+        'logo_bottom'        => [(int) $logo_bottom, 'i'],
+        'logo_left'          => [(int) $logo_left, 'i'],
+        'logo_center'        => [(string) $logo_center, 's'],
+        'theme_enable'       => [1, 'i'],
+        'slide_width'        => [(string) $slide_width, 's'],
+        'slide_height'       => [(string) $slide_height, 's'],
+        'font_size'          => [(string) $font_size, 's'],
+        'font_color'         => [(string) $font_color, 's'],
+        'link_color'         => [(string) $link_color, 's'],
+        'hover_color'        => [(string) $hover_color, 's'],
+        'theme_kind'         => [(string) $theme_kind, 's'],
+        'navbar_pos'         => [(string) $navbar_pos, 's'],
+        'navbar_bg_top'      => [(string) $navbar_bg_top, 's'],
+        'navbar_bg_bottom'   => [(string) $navbar_bg_bottom, 's'],
+        'navbar_hover'       => [(string) $navbar_hover, 's'],
+        'navbar_color'       => [(string) $navbar_color, 's'],
+        'navbar_color_hover' => [(string) $navbar_color_hover, 's'],
+        'navbar_icon'        => [(string) $navbar_icon, 's'],
+        'navbar_img'         => [(string) $navbar_img, 's'],
+    ];
+    $set_parts = [];
+    $params    = [];
+    $types     = '';
+    foreach ($update_values as $col => $value_type) {
+        $set_parts[] = "`{$col}` = ?";
+        $params[]    = $value_type[0];
+        $types      .= $value_type[1];
+    }
+    $params[] = $theme_id;
+    $types   .= 'i';
+    $sql = 'UPDATE `' . $xoopsDB->prefix('tad_themes') . '` SET ' . implode(', ', $set_parts) . ' WHERE `theme_id` = ?';
+    Utility::query($sql, $types, $params) or Utility::web_error($sql, __FILE__, __LINE__);
 
     $TadDataCenter->set_col('theme_id', $theme_id);
     $TadDataCenter->saveData();
@@ -1445,6 +1447,9 @@ function get_all_blocks()
 function update_theme($col = '', $file_name = '', $theme_id = '')
 {
     global $xoopsDB;
+    if (!in_array($col, ['bg_img', 'logo_img', 'navlogo_img', 'navbar_img'], true)) {
+        return;
+    }
     $sql = 'UPDATE `' . $xoopsDB->prefix('tad_themes') . '` SET `' . $col . '` = ? WHERE `theme_id` = ?';
     Utility::query($sql, 'si', [$file_name, $theme_id]) or Utility::web_error($sql, __FILE__, __LINE__);
 
@@ -1462,19 +1467,24 @@ function get_tad_themes($theme_id = '')
         if (!file_exists(XOOPS_ROOT_PATH . "/themes/{$xoopsConfig['theme_set']}/config.php")) {
             return;
         }
-        $where = "WHERE `theme_name` = '{$xoopsConfig['theme_set']}'";
+        $where  = 'WHERE `theme_name` = ?';
+        $params = [$xoopsConfig['theme_set']];
+        $types  = 's';
     } else {
-        $where = "WHERE `theme_id` = '{$theme_id}'";
+        $where  = 'WHERE `theme_id` = ?';
+        $params = [(int) $theme_id];
+        $types  = 'i';
     }
 
     $sql = 'SELECT * FROM `' . $xoopsDB->prefix('tad_themes') . '` ' . $where;
-    Utility::test($sql, 'sql', 'die');
-    $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+    $result = Utility::query($sql, $types, $params) or Utility::web_error($sql, __FILE__, __LINE__);
     $data   = $xoopsDB->fetchArray($result);
+    if (!is_array($data)) {
+        $data = [];
+    }
     $TadDataCenter->set_col('theme_id', $theme_id);
     $data['navbar_px'] = $TadDataCenter->getData('navbar_px', 0);
     $data['navbar_py'] = $TadDataCenter->getData('navbar_py', 0);
-    Utility::test($data, 'data', 'dd');
     return $data;
 }
 
@@ -1482,6 +1492,14 @@ function get_tad_themes($theme_id = '')
 function delete_tad_themes($theme_id = '')
 {
     global $xoopsDB, $xoopsConfig;
+    // 先以 theme_id 查出所屬佈景，避免 theme_id 與目前佈景不一致時刪錯目錄
+    $sql    = 'SELECT `theme_name` FROM `' . $xoopsDB->prefix('tad_themes') . '` WHERE `theme_id` = ?';
+    $result = Utility::query($sql, 'i', [(int) $theme_id]) or Utility::web_error($sql, __FILE__, __LINE__);
+    $row    = $xoopsDB->fetchRow($result);
+    $theme_name = $row ? Tools::safe_theme_name($row[0]) : '';
+    if ('' === $theme_name) {
+        return;
+    }
     $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_themes') . '`
     WHERE `theme_id` = ?';
     Utility::query($sql, 'i', [$theme_id]) or Utility::web_error($sql, __FILE__, __LINE__);
@@ -1493,8 +1511,6 @@ function delete_tad_themes($theme_id = '')
     $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_themes_config2') . '`
     WHERE `theme_id` = ?';
     Utility::query($sql, 'i', [$theme_id]) or Utility::web_error($sql, __FILE__, __LINE__);
-
-    $theme_name = $xoopsConfig['theme_set'];
 
     // 建立備份資料（以免使用者自己上傳的圖檔被刪掉）
     // Utility::mk_dir(XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}_bak");
@@ -1575,7 +1591,7 @@ function delete_tad_themes($theme_id = '')
 
         if (file_exists(XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/{$config2}.php")) {
             if (!unlink(XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/{$config2}.php")) {
-                die(XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/{$config2}.php 刪除失敗，請檢查權限");
+                die("{$config2}.php 刪除失敗，請檢查權限");
             }
         }
     }
@@ -1690,6 +1706,17 @@ function export_config($theme_id = '', $theme_config_name = '', $main_theme = fa
     global $xoopsConfig, $xoopsDB;
     $to_theme_name = $to_theme_name ? $to_theme_name : $xoopsConfig['theme_set'];
     $myts          = \MyTextSanitizer::getInstance();
+    // 佈景 config.php 缺漏定義時的預設，避免未定義變數警告
+    $org_config_tabs   = [];
+    $org_config_enable = [];
+    $theme_change      = 0;
+    $theme_kind        = 'bootstrap5';
+    $theme_kind_arr    = 'bootstrap5';
+    $menu_var_kind     = 'all';
+    $theme_color       = '';
+    $theme_set_allowed = 1;
+    $config_tabs       = [];
+    $config_enable     = [];
     if (file_exists(XOOPS_ROOT_PATH . "/uploads/tad_themes/{$to_theme_name}/config.php")) {
         require XOOPS_ROOT_PATH . "/uploads/tad_themes/{$to_theme_name}/config.php";
         $org_config_tabs   = $config_tabs;
@@ -1700,18 +1727,47 @@ function export_config($theme_id = '', $theme_config_name = '', $main_theme = fa
         $org_config_enable = $config_enable;
     }
 
-    if ($force) {
-        $force_config_tabs   = $force['config_tabs'];
-        $force_config_enable = $force['config_enable'];
-    }
+    $force               = is_array($force) ? $force : [];
+    $force_config_tabs   = isset($force['config_tabs']) && is_array($force['config_tabs']) ? $force['config_tabs'] : [];
+    $force_config_enable = isset($force['config_enable']) && is_array($force['config_enable']) ? $force['config_enable'] : [];
 
     // 頁籤以原始的佈景為主
     $config_tabs = $org_config_tabs;
+    for ($tab_i = 1; $tab_i <= 6; $tab_i++) {
+        $config_tabs[$tab_i] = (int) ($config_tabs[$tab_i] ?? 0);
+    }
+    $theme_change      = (int) $theme_change;
+    $theme_set_allowed = (int) $theme_set_allowed;
     foreach ($org_config_enable as $type => $item) {
-        $config_enable[$type]['enable']  = $item['enable'];
-        $config_enable[$type]['min']     = $item['min'];
-        $config_enable[$type]['max']     = $item['max'];
-        $config_enable[$type]['require'] = $item['require'];
+        $item                            = is_array($item) ? $item : [];
+        $config_enable[$type]['enable']  = $item['enable'] ?? 0;
+        $config_enable[$type]['min']     = $item['min'] ?? '';
+        $config_enable[$type]['max']     = $item['max'] ?? '';
+        $config_enable[$type]['require'] = $item['require'] ?? 0;
+        $config_enable[$type]['default'] = $item['default'] ?? '';
+    }
+    // $force 僅允許覆蓋已知匯出變數，避免任意鍵覆蓋函式內部變數（如 $file、$theme、$config_enable）
+    foreach (['theme_change', 'theme_kind', 'theme_kind_arr', 'menu_var_kind', 'theme_color', 'theme_set_allowed'] as $force_key) {
+        if (isset($force[$force_key]) && is_scalar($force[$force_key])) {
+            $$force_key = $force[$force_key];
+        }
+    }
+    $theme_change      = (int) $theme_change;
+    $theme_set_allowed = (int) $theme_set_allowed;
+    foreach ($force_config_tabs as $tab_i => $tab_value) {
+        if (is_int($tab_i) && $tab_i >= 1 && $tab_i <= 6 && is_scalar($tab_value)) {
+            $config_tabs[$tab_i] = (int) $tab_value;
+        }
+    }
+    foreach ($force_config_enable as $type => $item) {
+        if (!isset($config_enable[$type]) || !is_array($item)) {
+            continue;
+        }
+        foreach (['enable', 'min', 'max', 'require', 'default'] as $sub_key) {
+            if (isset($item[$sub_key]) && is_scalar($item[$sub_key])) {
+                $config_enable[$type][$sub_key] = $item[$sub_key];
+            }
+        }
     }
 
     if (!empty($theme_config_name)) {
@@ -1725,45 +1781,41 @@ function export_config($theme_id = '', $theme_config_name = '', $main_theme = fa
 
     $from_theme_name = $from_theme_name ? $from_theme_name : $theme['theme_name'];
 
-    foreach ($force as $k => $v) {
-        // 若是註解掉，實體匯出檔會因為引號問題而出錯
-        if (!is_array($v)) {
-            $v = addslashes($v);
-        }
-        $$k = $v;
-    }
-
     foreach ($theme as $k => $v) {
-        // 若是註解掉，實體匯出檔會因為引號問題而出錯
-        $v                            = addslashes((string) $v);
-        $$k                           = isset($force[$k]) ? $force[$k] : $v;
-        $config_enable[$k]['default'] = isset($force_config_enable[$k]['default']) ? $force_config_enable[$k]['default'] : $v;
+        // 值保持原始內容，匯出時一律 var_export 跳脫，不再 addslashes（反斜線不會失真）
+        $value = isset($force[$k]) && is_scalar($force[$k]) ? $force[$k] : $v;
+        if ('theme_kind' === $k && is_scalar($value)) {
+            $theme_kind = (string) $value;
+        }
+        if (!isset($force_config_enable[$k]['default'])) {
+            $config_enable[$k]['default'] = is_scalar($value) ? $value : '';
+        }
     }
 
     $bg_img_default = $logo_img_default = $bt_bg_img_default = $navbar_img_default = $navlogo_img_default = '';
 
-    if ($config_enable['bg_img']['default']) {
+    if (!empty($config_enable['bg_img']['default'])) {
         $bg_img_default = basename($config_enable['bg_img']['default']);
         if (!empty($theme_config_name)) {
             copy_image($from_theme_name, $to_theme_name, $theme_config_name, "bg", $bg_img_default);
         }
     }
 
-    if ($config_enable['logo_img']['default']) {
+    if (!empty($config_enable['logo_img']['default'])) {
         $logo_img_default = basename($config_enable['logo_img']['default']);
         if (!empty($theme_config_name)) {
             copy_image($from_theme_name, $to_theme_name, $theme_config_name, "logo", $logo_img_default);
         }
     }
 
-    if ($config_enable['navbar_img']['default']) {
+    if (!empty($config_enable['navbar_img']['default'])) {
         $navbar_img_default = basename($config_enable['navbar_img']['default']);
         if (!empty($theme_config_name)) {
             copy_image($from_theme_name, $to_theme_name, $theme_config_name, "nav_bg", $navbar_img_default);
         }
     }
 
-    if ($config_enable['navlogo_img']['default']) {
+    if (!empty($config_enable['navlogo_img']['default'])) {
         $navlogo_img_default = basename($config_enable['navlogo_img']['default']);
 
         if (!empty($theme_config_name)) {
@@ -1773,8 +1825,8 @@ function export_config($theme_id = '', $theme_config_name = '', $main_theme = fa
 
     // 取得滑動圖
     if (!empty($theme_config_name)) {
-        $sql    = 'SELECT `sub_dir`, `original_filename`, `file_name` FROM `' . $xoopsDB->prefix('tad_themes_files_center') . "` WHERE `col_name` ='slide' AND `col_sn` = '{$theme_id}' ORDER BY `sort`";
-        $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+        $sql    = 'SELECT `sub_dir`, `original_filename`, `file_name` FROM `' . $xoopsDB->prefix('tad_themes_files_center') . "` WHERE `col_name` ='slide' AND `col_sn` = ? ORDER BY `sort`";
+        $result = Utility::query($sql, 'i', [(int) $theme_id]) or Utility::web_error($sql, __FILE__, __LINE__);
 
         while (false !== ($all = $xoopsDB->fetchArray($result))) {
             copy_image($from_theme_name, $to_theme_name, $theme_config_name, "slide", $all['file_name']);
@@ -1802,10 +1854,8 @@ function export_config($theme_id = '', $theme_config_name = '', $main_theme = fa
 
         $result = Utility::query($sql, 'i', [$theme_id]) or Utility::web_error($sql, __FILE__, __LINE__);
 
-        $v = $xoopsDB->fetchRow($result)[0] ?? null;
-        // 若是註解掉，實體匯出檔會因為引號問題而出錯
-        $bt_default[$col] = addslashes((string) $v);
-        // $bt_default[$col] = $v;
+        $v                = $xoopsDB->fetchRow($result)[0] ?? null;
+        $bt_default[$col] = (string) $v;
         if ('bt_bg_img' === $col) {
             if ($bt_default[$col] and 'transparent' !== $bt_default[$col]) {
                 $bt_bg_img_default = basename($bt_default[$col]);
@@ -1830,11 +1880,34 @@ function export_config($theme_id = '', $theme_config_name = '', $main_theme = fa
                         }
                     }
 
-                    // 若是註解掉，實體匯出檔會因為引號問題而出錯
-                    $v = addslashes((string) $v);
-                    $position_blocks .= "\$config_enable['{$k}']['{$block_position}'] = array('enable'=>1, 'min' => '', 'max' => '', 'require'=>0 , 'default' => '{$v}');\n";
+                    $position_blocks .= '$config_enable[' . var_export((string) $k, true) . '][' . var_export((string) $block_position, true) . "] = array('enable' => 1, 'min' => '', 'max' => '', 'require' => 0, 'default' => " . var_export((string) $v, true) . ");\n";
                 }
             }
+        }
+    }
+
+    // 匯出值一律先 var_export，樣板字串只內插已跳脫的 PHP 字面值
+    $export_theme_kind        = var_export((string) $theme_kind, true);
+    $export_theme_kind_arr    = var_export((string) $theme_kind_arr, true);
+    $export_menu_var_kind     = var_export((string) $menu_var_kind, true);
+    $export_theme_color       = var_export((string) $theme_color, true);
+    $export_bg_img_default    = var_export((string) $bg_img_default, true);
+    $export_logo_img_default  = var_export((string) $logo_img_default, true);
+    $export_navbar_img_default = var_export((string) $navbar_img_default, true);
+    $export_navlogo_img_default = var_export((string) $navlogo_img_default, true);
+    $export_bt_bg_img_default = var_export((string) $bt_bg_img_default, true);
+    $export_bt_default        = [];
+    foreach ($bs as $col) {
+        $export_bt_default[$col] = var_export((string) ($bt_default[$col] ?? ''), true);
+    }
+    foreach (['base_color', 'bg_attachment', 'bg_color', 'bg_img', 'bg_position', 'bg_repeat', 'bg_size', 'block_config', 'block_content_style', 'block_style', 'block_title_style', 'bt_bg_color', 'bt_bg_img', 'bt_bg_repeat', 'bt_radius', 'bt_text', 'bt_text_padding', 'bt_text_size', 'cb_color', 'cb_width', 'clb_width', 'crb_width', 'font_color', 'font_size', 'hover_color', 'lb_color', 'lb_width', 'link_color', 'logo_bottom', 'logo_center', 'logo_img', 'logo_left', 'logo_position', 'logo_right', 'logo_top', 'margin_bottom', 'margin_top', 'navbar_bg_bottom', 'navbar_bg_top', 'navbar_color', 'navbar_color_hover', 'navbar_font_size', 'navbar_hover', 'navbar_icon', 'navbar_img', 'navbar_pos', 'navbar_px', 'navbar_py', 'navlogo_img', 'rb_color', 'rb_width', 'slide_height', 'slide_width', 'theme_type', 'theme_width', 'use_slide'] as $export_field) {
+        $config_enable[$export_field] = array_merge(['enable' => 0, 'min' => '', 'max' => '', 'require' => 0, 'default' => ''], is_array($config_enable[$export_field] ?? null) ? $config_enable[$export_field] : []);
+    }
+    $export_config_enable = [];
+    foreach ($config_enable as $type => $item) {
+        foreach (['enable', 'min', 'max', 'require', 'default'] as $sub_key) {
+            $export_value = is_array($item) && isset($item[$sub_key]) && is_scalar($item[$sub_key]) ? $item[$sub_key] : '';
+            $export_config_enable[$type][$sub_key] = var_export($export_value, true);
         }
     }
 
@@ -1843,16 +1916,16 @@ function export_config($theme_id = '', $theme_config_name = '', $main_theme = fa
 \$theme_change = {$theme_change};
 
 //預設佈景種類 bootstrap5 , bootstrap4 , bootstrap3 , html , mix
-\$theme_kind = '{$theme_kind}';
+\$theme_kind = {$export_theme_kind};
 
 //可選用佈景種類 bootstrap5 , bootstrap4 , bootstrap3 , html , mix （\$theme_change=1 時才有用）
-\$theme_kind_arr = '{$theme_kind_arr}';
+\$theme_kind_arr = {$export_theme_kind_arr};
 
 //引入哪些選單？ all(含 my_menu,admin,user),my_menu,admin,user
-\$menu_var_kind = '{$menu_var_kind}';
+\$menu_var_kind = {$export_menu_var_kind};
 
 //額外顏色設定 如： bootstrap3/themes/light/Cerulean
-\$theme_color = '{$theme_color}';
+\$theme_color = {$export_theme_color};
 
 //是否為可選用佈景
 \$theme_set_allowed = {$theme_set_allowed};
@@ -1864,55 +1937,55 @@ tabs-1 版面基礎設定
 \$config_tabs[1] = {$config_tabs[1]};
 
 //版面類型[自]，值： theme_type_1 ~ theme_type_8
-\$config_enable['theme_type'] = array('enable' => '{$config_enable['theme_type']['enable']}', 'min' => '{$config_enable['theme_type']['min']}', 'max' => '{$config_enable['theme_type']['max']}', 'require' => '{$config_enable['theme_type']['require']}', 'default' => '{$config_enable['theme_type']['default']}');
+\$config_enable['theme_type'] = array('enable' => {$export_config_enable['theme_type']['enable']}, 'min' => {$export_config_enable['theme_type']['min']}, 'max' => {$export_config_enable['theme_type']['max']}, 'require' => {$export_config_enable['theme_type']['require']}, 'default' => {$export_config_enable['theme_type']['default']});
 
 //版面寬度[自]，值：若bootstrap模式，最大值為 12，若 html 模式，則輸入預設版面寬度，如： 980
-\$config_enable['theme_width'] = array('enable' => '{$config_enable['theme_width']['enable']}', 'min' => '{$config_enable['theme_width']['min']}', 'max' => '{$config_enable['theme_width']['max']}', 'require' => '{$config_enable['theme_width']['require']}', 'default' => '{$config_enable['theme_width']['default']}');
+\$config_enable['theme_width'] = array('enable' => {$export_config_enable['theme_width']['enable']}, 'min' => {$export_config_enable['theme_width']['min']}, 'max' => {$export_config_enable['theme_width']['max']}, 'require' => {$export_config_enable['theme_width']['require']}, 'default' => {$export_config_enable['theme_width']['default']});
 
 //內容區顏色[theme_type_x.tpl]
-\$config_enable['base_color'] = array('enable' => '{$config_enable['base_color']['enable']}', 'min' => '{$config_enable['base_color']['min']}', 'max' => '{$config_enable['base_color']['max']}', 'require' => '{$config_enable['base_color']['require']}', 'default' => '{$config_enable['base_color']['default']}');
+\$config_enable['base_color'] = array('enable' => {$export_config_enable['base_color']['enable']}, 'min' => {$export_config_enable['base_color']['min']}, 'max' => {$export_config_enable['base_color']['max']}, 'require' => {$export_config_enable['base_color']['require']}, 'default' => {$export_config_enable['base_color']['default']});
 
 //左區域顏色[theme_type_1.tpl]
-\$config_enable['lb_color'] = array('enable' => '{$config_enable['lb_color']['enable']}', 'min' => '{$config_enable['lb_color']['min']}', 'max' => '{$config_enable['lb_color']['max']}', 'require' => '{$config_enable['lb_color']['require']}', 'default' => '{$config_enable['lb_color']['default']}');
+\$config_enable['lb_color'] = array('enable' => {$export_config_enable['lb_color']['enable']}, 'min' => {$export_config_enable['lb_color']['min']}, 'max' => {$export_config_enable['lb_color']['max']}, 'require' => {$export_config_enable['lb_color']['require']}, 'default' => {$export_config_enable['lb_color']['default']});
 
 //中區域顏色[theme_type_x.tpl]
-\$config_enable['cb_color'] = array('enable' => '{$config_enable['cb_color']['enable']}', 'min' => '{$config_enable['cb_color']['min']}', 'max' => '{$config_enable['cb_color']['max']}', 'require' => '{$config_enable['cb_color']['require']}', 'default' => '{$config_enable['cb_color']['default']}');
+\$config_enable['cb_color'] = array('enable' => {$export_config_enable['cb_color']['enable']}, 'min' => {$export_config_enable['cb_color']['min']}, 'max' => {$export_config_enable['cb_color']['max']}, 'require' => {$export_config_enable['cb_color']['require']}, 'default' => {$export_config_enable['cb_color']['default']});
 
 //右區域顏色[theme_type_2~4.tpl]
-\$config_enable['rb_color'] = array('enable' => '{$config_enable['rb_color']['enable']}', 'min' => '{$config_enable['rb_color']['min']}', 'max' => '{$config_enable['rb_color']['max']}', 'require' => '{$config_enable['rb_color']['require']}', 'default' => '{$config_enable['rb_color']['default']}');
+\$config_enable['rb_color'] = array('enable' => {$export_config_enable['rb_color']['enable']}, 'min' => {$export_config_enable['rb_color']['min']}, 'max' => {$export_config_enable['rb_color']['max']}, 'require' => {$export_config_enable['rb_color']['require']}, 'default' => {$export_config_enable['rb_color']['default']});
 
 //左區域寬度[theme_type_x.tpl]，值：若 bootstrap 模式，最大值為 12，若 html 模式，則輸入預設左區域寬度，如： 220
-\$config_enable['lb_width'] = array('enable' => '{$config_enable['lb_width']['enable']}', 'min' => '{$config_enable['lb_width']['min']}', 'max' => '{$config_enable['lb_width']['max']}', 'require' => '{$config_enable['lb_width']['require']}', 'default' => '{$config_enable['lb_width']['default']}');
+\$config_enable['lb_width'] = array('enable' => {$export_config_enable['lb_width']['enable']}, 'min' => {$export_config_enable['lb_width']['min']}, 'max' => {$export_config_enable['lb_width']['max']}, 'require' => {$export_config_enable['lb_width']['require']}, 'default' => {$export_config_enable['lb_width']['default']});
 
 //中區域寬度[theme_type_1~8.tpl]，值：若 bootstrap 模式，最大值為 12，若 html 模式，則輸入預設右區域寬度，如： 220
-\$config_enable['cb_width'] = array('enable' => '{$config_enable['cb_width']['enable']}', 'min' => '{$config_enable['cb_width']['min']}', 'max' => '{$config_enable['cb_width']['max']}', 'require' => '{$config_enable['cb_width']['require']}', 'default' => '{$config_enable['cb_width']['default']}');
+\$config_enable['cb_width'] = array('enable' => {$export_config_enable['cb_width']['enable']}, 'min' => {$export_config_enable['cb_width']['min']}, 'max' => {$export_config_enable['cb_width']['max']}, 'require' => {$export_config_enable['cb_width']['require']}, 'default' => {$export_config_enable['cb_width']['default']});
 
 //右區域寬度[theme_type_2~8.tpl]，值：若 bootstrap 模式，最大值為 12，若 html 模式，則輸入預設右區域寬度，如： 220
-\$config_enable['rb_width'] = array('enable' => '{$config_enable['rb_width']['enable']}', 'min' => '{$config_enable['rb_width']['min']}', 'max' => '{$config_enable['rb_width']['max']}', 'require' => '{$config_enable['rb_width']['require']}', 'default' => '{$config_enable['rb_width']['default']}');
+\$config_enable['rb_width'] = array('enable' => {$export_config_enable['rb_width']['enable']}, 'min' => {$export_config_enable['rb_width']['min']}, 'max' => {$export_config_enable['rb_width']['max']}, 'require' => {$export_config_enable['rb_width']['require']}, 'default' => {$export_config_enable['rb_width']['default']});
 
 //中左區塊寬度[無]
-\$config_enable['clb_width'] = array('enable' => '{$config_enable['clb_width']['enable']}', 'min' => '{$config_enable['clb_width']['min']}', 'max' => '{$config_enable['clb_width']['max']}', 'require' => '{$config_enable['clb_width']['require']}', 'default' => '{$config_enable['clb_width']['default']}');
+\$config_enable['clb_width'] = array('enable' => {$export_config_enable['clb_width']['enable']}, 'min' => {$export_config_enable['clb_width']['min']}, 'max' => {$export_config_enable['clb_width']['max']}, 'require' => {$export_config_enable['clb_width']['require']}, 'default' => {$export_config_enable['clb_width']['default']});
 
 //中右區塊寬度[無]
-\$config_enable['crb_width'] = array('enable' => '{$config_enable['crb_width']['enable']}', 'min' => '{$config_enable['crb_width']['min']}', 'max' => '{$config_enable['crb_width']['max']}', 'require' => '{$config_enable['crb_width']['require']}', 'default' => '{$config_enable['crb_width']['default']}');
+\$config_enable['crb_width'] = array('enable' => {$export_config_enable['crb_width']['enable']}, 'min' => {$export_config_enable['crb_width']['min']}, 'max' => {$export_config_enable['crb_width']['max']}, 'require' => {$export_config_enable['crb_width']['require']}, 'default' => {$export_config_enable['crb_width']['default']});
 
 //離上邊界距離[自]
-\$config_enable['margin_top'] = array('enable' => '{$config_enable['margin_top']['enable']}', 'min' => '{$config_enable['margin_top']['min']}', 'max' => '{$config_enable['margin_top']['max']}', 'require' => '{$config_enable['margin_top']['require']}', 'default' => '{$config_enable['margin_top']['default']}');
+\$config_enable['margin_top'] = array('enable' => {$export_config_enable['margin_top']['enable']}, 'min' => {$export_config_enable['margin_top']['min']}, 'max' => {$export_config_enable['margin_top']['max']}, 'require' => {$export_config_enable['margin_top']['require']}, 'default' => {$export_config_enable['margin_top']['default']});
 
 //文字大小[theme_css.tpl]
-\$config_enable['font_size'] = array('enable' => '{$config_enable['font_size']['enable']}', 'min' => '{$config_enable['font_size']['min']}', 'max' => '{$config_enable['font_size']['max']}', 'require' => '{$config_enable['font_size']['require']}', 'default' => '{$config_enable['font_size']['default']}');
+\$config_enable['font_size'] = array('enable' => {$export_config_enable['font_size']['enable']}, 'min' => {$export_config_enable['font_size']['min']}, 'max' => {$export_config_enable['font_size']['max']}, 'require' => {$export_config_enable['font_size']['require']}, 'default' => {$export_config_enable['font_size']['default']});
 
 //離下邊界距離[自]
-\$config_enable['margin_bottom'] = array('enable' => '{$config_enable['margin_bottom']['enable']}', 'min' => '{$config_enable['margin_bottom']['min']}', 'max' => '{$config_enable['margin_bottom']['max']}', 'require' => '{$config_enable['margin_bottom']['require']}', 'default' => '{$config_enable['margin_bottom']['default']}');
+\$config_enable['margin_bottom'] = array('enable' => {$export_config_enable['margin_bottom']['enable']}, 'min' => {$export_config_enable['margin_bottom']['min']}, 'max' => {$export_config_enable['margin_bottom']['max']}, 'require' => {$export_config_enable['margin_bottom']['require']}, 'default' => {$export_config_enable['margin_bottom']['default']});
 
 //文字顏色[theme_css.tpl]
-\$config_enable['font_color'] = array('enable' => '{$config_enable['font_color']['enable']}', 'min' => '{$config_enable['font_color']['min']}', 'max' => '{$config_enable['font_color']['max']}', 'require' => '{$config_enable['font_color']['require']}', 'default' => '{$config_enable['font_color']['default']}');
+\$config_enable['font_color'] = array('enable' => {$export_config_enable['font_color']['enable']}, 'min' => {$export_config_enable['font_color']['min']}, 'max' => {$export_config_enable['font_color']['max']}, 'require' => {$export_config_enable['font_color']['require']}, 'default' => {$export_config_enable['font_color']['default']});
 
 //連結顏色[theme_css.tpl]
-\$config_enable['link_color'] = array('enable' => '{$config_enable['link_color']['enable']}', 'min' => '{$config_enable['link_color']['min']}', 'max' => '{$config_enable['link_color']['max']}', 'require' => '{$config_enable['link_color']['require']}', 'default' => '{$config_enable['link_color']['default']}');
+\$config_enable['link_color'] = array('enable' => {$export_config_enable['link_color']['enable']}, 'min' => {$export_config_enable['link_color']['min']}, 'max' => {$export_config_enable['link_color']['max']}, 'require' => {$export_config_enable['link_color']['require']}, 'default' => {$export_config_enable['link_color']['default']});
 
 //移到連結顏色[theme_css.tpl]
-\$config_enable['hover_color'] = array('enable' => '{$config_enable['hover_color']['enable']}', 'min' => '{$config_enable['hover_color']['min']}', 'max' => '{$config_enable['hover_color']['max']}', 'require' => '{$config_enable['hover_color']['require']}', 'default' => '{$config_enable['hover_color']['default']}');
+\$config_enable['hover_color'] = array('enable' => {$export_config_enable['hover_color']['enable']}, 'min' => {$export_config_enable['hover_color']['min']}, 'max' => {$export_config_enable['hover_color']['max']}, 'require' => {$export_config_enable['hover_color']['require']}, 'default' => {$export_config_enable['hover_color']['default']});
 
 /*
 tabs-2 背景圖
@@ -1921,23 +1994,23 @@ tabs-2 背景圖
 \$config_tabs[2] = {$config_tabs[2]};
 
 //上傳背景圖[theme_css.tpl]，值：可指定置於「themes/佈景/images/bg/」下的某一檔案名稱
-\$config_enable['bg_img'] = array('enable' => '{$config_enable['bg_img']['enable']}', 'min' => '{$config_enable['bg_img']['min']}', 'max' => '{$config_enable['bg_img']['max']}', 'require' => '{$config_enable['bg_img']['require']}', 'default' => '{$bg_img_default}');
+\$config_enable['bg_img'] = array('enable' => {$export_config_enable['bg_img']['enable']}, 'min' => {$export_config_enable['bg_img']['min']}, 'max' => {$export_config_enable['bg_img']['max']}, 'require' => {$export_config_enable['bg_img']['require']}, 'default' => {$export_bg_img_default});
 
 //背景顏色[theme_css.tpl]
-\$config_enable['bg_color'] = array('enable' => '{$config_enable['bg_color']['enable']}', 'min' => '{$config_enable['bg_color']['min']}', 'max' => '{$config_enable['bg_color']['max']}', 'require' => '{$config_enable['bg_color']['require']}', 'default' => '{$config_enable['bg_color']['default']}');
+\$config_enable['bg_color'] = array('enable' => {$export_config_enable['bg_color']['enable']}, 'min' => {$export_config_enable['bg_color']['min']}, 'max' => {$export_config_enable['bg_color']['max']}, 'require' => {$export_config_enable['bg_color']['require']}, 'default' => {$export_config_enable['bg_color']['default']});
 
 //背景重複[theme_css.tpl]，值： repeat （重複）, repeat-x （水平重複）, repeat-y （垂直重複）, no-repeat （不重複）
-\$config_enable['bg_repeat'] = array('enable' => '{$config_enable['bg_repeat']['enable']}', 'min' => '{$config_enable['bg_repeat']['min']}', 'max' => '{$config_enable['bg_repeat']['max']}', 'require' => '{$config_enable['bg_repeat']['require']}', 'default' => '{$config_enable['bg_repeat']['default']}');
+\$config_enable['bg_repeat'] = array('enable' => {$export_config_enable['bg_repeat']['enable']}, 'min' => {$export_config_enable['bg_repeat']['min']}, 'max' => {$export_config_enable['bg_repeat']['max']}, 'require' => {$export_config_enable['bg_repeat']['require']}, 'default' => {$export_config_enable['bg_repeat']['default']});
 
 //背景縮放[theme_css.tpl]，值： cover （放大圖片填滿畫面）, contain （縮放以呈現完整圖片）
-\$config_enable['bg_size'] = array('enable' => '{$config_enable['bg_size']['enable']}', 'min' => '{$config_enable['bg_size']['min']}', 'max' => '{$config_enable['bg_size']['max']}', 'require' => '{$config_enable['bg_size']['require']}', 'default' => '{$config_enable['bg_size']['default']}');
+\$config_enable['bg_size'] = array('enable' => {$export_config_enable['bg_size']['enable']}, 'min' => {$export_config_enable['bg_size']['min']}, 'max' => {$export_config_enable['bg_size']['max']}, 'require' => {$export_config_enable['bg_size']['require']}, 'default' => {$export_config_enable['bg_size']['default']});
 
 
 //背景模式[theme_css.tpl]，值： scroll （捲動）,fixed （固定）
-\$config_enable['bg_attachment'] = array('enable' => '{$config_enable['bg_attachment']['enable']}', 'min' => '{$config_enable['bg_attachment']['min']}', 'max' => '{$config_enable['bg_attachment']['max']}', 'require' => '{$config_enable['bg_attachment']['require']}', 'default' => '{$config_enable['bg_attachment']['default']}');
+\$config_enable['bg_attachment'] = array('enable' => {$export_config_enable['bg_attachment']['enable']}, 'min' => {$export_config_enable['bg_attachment']['min']}, 'max' => {$export_config_enable['bg_attachment']['max']}, 'require' => {$export_config_enable['bg_attachment']['require']}, 'default' => {$export_config_enable['bg_attachment']['default']});
 
 //背景位置[theme_css.tpl]，值： left top （預設，左上）, right top （右上）, left bottom （左下）, right bottom （右下）, center center （中中）, center top （中上）, center bottom （中下）
-\$config_enable['bg_position'] = array('enable' => '{$config_enable['bg_position']['enable']}', 'min' => '{$config_enable['bg_position']['min']}', 'max' => '{$config_enable['bg_position']['max']}', 'require' => '{$config_enable['bg_position']['require']}', 'default' => '{$config_enable['bg_position']['default']}');
+\$config_enable['bg_position'] = array('enable' => {$export_config_enable['bg_position']['enable']}, 'min' => {$export_config_enable['bg_position']['min']}, 'max' => {$export_config_enable['bg_position']['max']}, 'require' => {$export_config_enable['bg_position']['require']}, 'default' => {$export_config_enable['bg_position']['default']});
 
 
 /*
@@ -1947,13 +2020,13 @@ tabs-3 滑動圖片
 \$config_tabs[3] = {$config_tabs[3]};
 
 //佈景圖片寬度[slideshow_responsive.tpl]，值：若bootstrap模式，最大值為 12，若 html 模式，則輸入預設佈景圖片寬度，如： 980
-\$config_enable['slide_width'] = array('enable' => '{$config_enable['slide_width']['enable']}', 'min' => '{$config_enable['slide_width']['min']}', 'max' => '{$config_enable['slide_width']['max']}', 'require' => '{$config_enable['slide_width']['require']}', 'default' => '{$config_enable['slide_width']['default']}');
+\$config_enable['slide_width'] = array('enable' => {$export_config_enable['slide_width']['enable']}, 'min' => {$export_config_enable['slide_width']['min']}, 'max' => {$export_config_enable['slide_width']['max']}, 'require' => {$export_config_enable['slide_width']['require']}, 'default' => {$export_config_enable['slide_width']['default']});
 
 //佈景圖片高度[slideshow_responsive.tpl]，值：數值，單位一律為 px
-\$config_enable['slide_height'] = array('enable' => '{$config_enable['slide_height']['enable']}', 'min' => '{$config_enable['slide_height']['min']}', 'max' => '{$config_enable['slide_height']['max']}', 'require' => '{$config_enable['slide_height']['require']}', 'default' => '{$config_enable['slide_height']['default']}');
+\$config_enable['slide_height'] = array('enable' => {$export_config_enable['slide_height']['enable']}, 'min' => {$export_config_enable['slide_height']['min']}, 'max' => {$export_config_enable['slide_height']['max']}, 'require' => {$export_config_enable['slide_height']['require']}, 'default' => {$export_config_enable['slide_height']['default']});
 
 //是否可上傳滑動圖片[slideshow_responsive.tpl]
-\$config_enable['use_slide'] = array('enable' => '{$config_enable['use_slide']['enable']}', 'min' => '{$config_enable['use_slide']['min']}', 'max' => '{$config_enable['use_slide']['max']}', 'require' => '{$config_enable['use_slide']['require']}', 'default' => '{$config_enable['use_slide']['default']}');
+\$config_enable['use_slide'] = array('enable' => {$export_config_enable['use_slide']['enable']}, 'min' => {$export_config_enable['use_slide']['min']}, 'max' => {$export_config_enable['use_slide']['max']}, 'require' => {$export_config_enable['use_slide']['require']}, 'default' => {$export_config_enable['use_slide']['default']});
 
 
 /*
@@ -1963,25 +2036,25 @@ tabs-4 logo圖
 \$config_tabs[4] = {$config_tabs[4]};
 
 // 上傳logo圖[logo.tpl]，值：可指定置於「themes/佈景/images/logo/」下的某一檔案名稱
-\$config_enable['logo_img'] = array('enable' => '{$config_enable['logo_img']['enable']}', 'min' => '{$config_enable['logo_img']['min']}', 'max' => '{$config_enable['logo_img']['max']}', 'require' => '{$config_enable['logo_img']['require']}', 'default' => '{$logo_img_default}');
+\$config_enable['logo_img'] = array('enable' => {$export_config_enable['logo_img']['enable']}, 'min' => {$export_config_enable['logo_img']['min']}, 'max' => {$export_config_enable['logo_img']['max']}, 'require' => {$export_config_enable['logo_img']['require']}, 'default' => {$export_logo_img_default});
 
 //logo圖位置[logo.tpl]，值： slide （在滑動圖文上）, page （在頁面上）
-\$config_enable['logo_position'] = array('enable' => '{$config_enable['logo_position']['enable']}', 'min' => '{$config_enable['logo_position']['min']}', 'max' => '{$config_enable['logo_position']['max']}', 'require' => '{$config_enable['logo_position']['require']}', 'default' => '{$config_enable['logo_position']['default']}');
+\$config_enable['logo_position'] = array('enable' => {$export_config_enable['logo_position']['enable']}, 'min' => {$export_config_enable['logo_position']['min']}, 'max' => {$export_config_enable['logo_position']['max']}, 'require' => {$export_config_enable['logo_position']['require']}, 'default' => {$export_config_enable['logo_position']['default']});
 
 //Logo離上方距離[logo.tpl]，值：數值，單位一律為 px
-\$config_enable['logo_top'] = array('enable' => '{$config_enable['logo_top']['enable']}', 'min' => '{$config_enable['logo_top']['min']}', 'max' => '{$config_enable['logo_top']['max']}', 'require' => '{$config_enable['logo_top']['require']}', 'default' => '{$config_enable['logo_top']['default']}');
+\$config_enable['logo_top'] = array('enable' => {$export_config_enable['logo_top']['enable']}, 'min' => {$export_config_enable['logo_top']['min']}, 'max' => {$export_config_enable['logo_top']['max']}, 'require' => {$export_config_enable['logo_top']['require']}, 'default' => {$export_config_enable['logo_top']['default']});
 
 //Logo離右邊距離[logo.tpl]，值：數值，單位一律為 px
-\$config_enable['logo_right'] = array('enable' => '{$config_enable['logo_right']['enable']}', 'min' => '{$config_enable['logo_right']['min']}', 'max' => '{$config_enable['logo_right']['max']}', 'require' => '{$config_enable['logo_right']['require']}', 'default' => '{$config_enable['logo_right']['default']}');
+\$config_enable['logo_right'] = array('enable' => {$export_config_enable['logo_right']['enable']}, 'min' => {$export_config_enable['logo_right']['min']}, 'max' => {$export_config_enable['logo_right']['max']}, 'require' => {$export_config_enable['logo_right']['require']}, 'default' => {$export_config_enable['logo_right']['default']});
 
 //Logo離下方距離[logo.tpl]，值：數值，單位一律為 px
-\$config_enable['logo_bottom'] = array('enable' => '{$config_enable['logo_bottom']['enable']}', 'min' => '{$config_enable['logo_bottom']['min']}', 'max' => '{$config_enable['logo_bottom']['max']}', 'require' => '{$config_enable['logo_bottom']['require']}', 'default' => '{$config_enable['logo_bottom']['default']}');
+\$config_enable['logo_bottom'] = array('enable' => {$export_config_enable['logo_bottom']['enable']}, 'min' => {$export_config_enable['logo_bottom']['min']}, 'max' => {$export_config_enable['logo_bottom']['max']}, 'require' => {$export_config_enable['logo_bottom']['require']}, 'default' => {$export_config_enable['logo_bottom']['default']});
 
 //Logo離左邊距離[logo.tpl]，值：數值，單位一律為 px
-\$config_enable['logo_left'] = array('enable' => '{$config_enable['logo_left']['enable']}', 'min' => '{$config_enable['logo_left']['min']}', 'max' => '{$config_enable['logo_left']['max']}', 'require' => '{$config_enable['logo_left']['require']}', 'default' => '{$config_enable['logo_left']['default']}');
+\$config_enable['logo_left'] = array('enable' => {$export_config_enable['logo_left']['enable']}, 'min' => {$export_config_enable['logo_left']['min']}, 'max' => {$export_config_enable['logo_left']['max']}, 'require' => {$export_config_enable['logo_left']['require']}, 'default' => {$export_config_enable['logo_left']['default']});
 
 //Logo置中[logo.tpl]，值：1,0
-\$config_enable['logo_center'] = array('enable' => '{$config_enable['logo_center']['enable']}', 'min' => '{$config_enable['logo_center']['min']}', 'max' => '{$config_enable['logo_center']['max']}', 'require' => '{$config_enable['logo_center']['require']}', 'default' => '{$config_enable['logo_center']['default']}');
+\$config_enable['logo_center'] = array('enable' => {$export_config_enable['logo_center']['enable']}, 'min' => {$export_config_enable['logo_center']['min']}, 'max' => {$export_config_enable['logo_center']['max']}, 'require' => {$export_config_enable['logo_center']['require']}, 'default' => {$export_config_enable['logo_center']['default']});
 
 
 /*
@@ -1991,37 +2064,37 @@ tabs-5 區塊外觀
 \$config_tabs[5] = {$config_tabs[5]};
 
 //區塊標題文字大小[theme_css_blocks.tpl]，值：數值含單位
-\$config_enable['bt_text_size'] = array('enable' => '{$config_enable['bt_text_size']['enable']}', 'min' => '{$config_enable['bt_text_size']['min']}', 'max' => '{$config_enable['bt_text_size']['max']}', 'require' => '{$config_enable['bt_text_size']['require']}', 'default' => '{$bt_default['bt_text_size']}');
+\$config_enable['bt_text_size'] = array('enable' => {$export_config_enable['bt_text_size']['enable']}, 'min' => {$export_config_enable['bt_text_size']['min']}, 'max' => {$export_config_enable['bt_text_size']['max']}, 'require' => {$export_config_enable['bt_text_size']['require']}, 'default' => {$export_bt_default['bt_text_size']});
 
 //區塊標題縮排[theme_css_blocks.tpl]，值：數值，單位一律為 px
-\$config_enable['bt_text_padding'] = array('enable' => '{$config_enable['bt_text_padding']['enable']}', 'min' => '{$config_enable['bt_text_padding']['min']}', 'max' => '{$config_enable['bt_text_padding']['max']}', 'require' => '{$config_enable['bt_text_padding']['require']}', 'default' => '{$bt_default['bt_text_padding']}');
+\$config_enable['bt_text_padding'] = array('enable' => {$export_config_enable['bt_text_padding']['enable']}, 'min' => {$export_config_enable['bt_text_padding']['min']}, 'max' => {$export_config_enable['bt_text_padding']['max']}, 'require' => {$export_config_enable['bt_text_padding']['require']}, 'default' => {$export_bt_default['bt_text_padding']});
 
 //區塊標題文字顏色[theme_css_blocks.tpl]
-\$config_enable['bt_text'] = array('enable' => '{$config_enable['bt_text']['enable']}', 'min' => '{$config_enable['bt_text']['min']}', 'max' => '{$config_enable['bt_text']['max']}', 'require' => '{$config_enable['bt_text']['require']}', 'default' => '{$bt_default['bt_text']}');
+\$config_enable['bt_text'] = array('enable' => {$export_config_enable['bt_text']['enable']}, 'min' => {$export_config_enable['bt_text']['min']}, 'max' => {$export_config_enable['bt_text']['max']}, 'require' => {$export_config_enable['bt_text']['require']}, 'default' => {$export_bt_default['bt_text']});
 
 //區塊標題背景顏色[theme_css_blocks.tpl]
-\$config_enable['bt_bg_color'] = array('enable' => '{$config_enable['bt_bg_color']['enable']}', 'min' => '{$config_enable['bt_bg_color']['min']}', 'max' => '{$config_enable['bt_bg_color']['max']}', 'require' => '{$config_enable['bt_bg_color']['require']}', 'default' => '{$bt_default['bt_bg_color']}');
+\$config_enable['bt_bg_color'] = array('enable' => {$export_config_enable['bt_bg_color']['enable']}, 'min' => {$export_config_enable['bt_bg_color']['min']}, 'max' => {$export_config_enable['bt_bg_color']['max']}, 'require' => {$export_config_enable['bt_bg_color']['require']}, 'default' => {$export_bt_default['bt_bg_color']});
 
 //區塊標題圓角設定[theme_css_blocks.tpl]，值： 1 （圓角）, 0 （直角）
-\$config_enable['bt_radius'] = array('enable' => '{$config_enable['bt_radius']['enable']}', 'min' => '{$config_enable['bt_radius']['min']}', 'max' => '{$config_enable['bt_radius']['max']}', 'require' => '{$config_enable['bt_radius']['require']}', 'default' => '{$bt_default['bt_radius']}');
+\$config_enable['bt_radius'] = array('enable' => {$export_config_enable['bt_radius']['enable']}, 'min' => {$export_config_enable['bt_radius']['min']}, 'max' => {$export_config_enable['bt_radius']['max']}, 'require' => {$export_config_enable['bt_radius']['require']}, 'default' => {$export_bt_default['bt_radius']});
 
 //區塊標題設定按鈕[theme_css_blocks.tpl]，值： right （右）, left （左）
-\$config_enable['block_config'] = array('enable' => '{$config_enable['block_config']['enable']}', 'min' => '{$config_enable['block_config']['min']}', 'max' => '{$config_enable['block_config']['max']}', 'require' => '{$config_enable['block_config']['require']}', 'default' => '{$bt_default['block_config']}');
+\$config_enable['block_config'] = array('enable' => {$export_config_enable['block_config']['enable']}, 'min' => {$export_config_enable['block_config']['min']}, 'max' => {$export_config_enable['block_config']['max']}, 'require' => {$export_config_enable['block_config']['require']}, 'default' => {$export_bt_default['block_config']});
 
 //區塊標題背景圖[theme_css_blocks.tpl]
-\$config_enable['bt_bg_img'] = array('enable' => '{$config_enable['bt_bg_img']['enable']}', 'min' => '{$config_enable['bt_bg_img']['min']}', 'max' => '{$config_enable['bt_bg_img']['max']}', 'require' => '{$config_enable['bt_bg_img']['require']}', 'default' => '{$bt_bg_img_default}');
+\$config_enable['bt_bg_img'] = array('enable' => {$export_config_enable['bt_bg_img']['enable']}, 'min' => {$export_config_enable['bt_bg_img']['min']}, 'max' => {$export_config_enable['bt_bg_img']['max']}, 'require' => {$export_config_enable['bt_bg_img']['require']}, 'default' => {$export_bt_bg_img_default});
 
 //區塊標題背景重複[theme_css_blocks.tpl]，值： 1 （重複）, 0 （不重複）
-\$config_enable['bt_bg_repeat'] = array('enable' => '{$config_enable['bt_bg_repeat']['enable']}', 'min' => '{$config_enable['bt_bg_repeat']['min']}', 'max' => '{$config_enable['bt_bg_repeat']['max']}', 'require' => '{$config_enable['bt_bg_repeat']['require']}', 'default' => '{$bt_default['bt_bg_repeat']}');
+\$config_enable['bt_bg_repeat'] = array('enable' => {$export_config_enable['bt_bg_repeat']['enable']}, 'min' => {$export_config_enable['bt_bg_repeat']['min']}, 'max' => {$export_config_enable['bt_bg_repeat']['max']}, 'require' => {$export_config_enable['bt_bg_repeat']['require']}, 'default' => {$export_bt_default['bt_bg_repeat']});
 
 //區塊整體樣式手動設定[theme_css_blocks.tpl]，值： 1 （重複）, 0 （不重複）
-\$config_enable['block_style'] = array('enable' => '{$config_enable['block_style']['enable']}', 'min' => '{$config_enable['block_style']['min']}', 'max' => '{$config_enable['block_style']['max']}', 'require' => '{$config_enable['block_style']['require']}', 'default' => '{$bt_default['block_style']}');
+\$config_enable['block_style'] = array('enable' => {$export_config_enable['block_style']['enable']}, 'min' => {$export_config_enable['block_style']['min']}, 'max' => {$export_config_enable['block_style']['max']}, 'require' => {$export_config_enable['block_style']['require']}, 'default' => {$export_bt_default['block_style']});
 
 //區塊標題區樣式手動設定[theme_css_blocks.tpl]，值： 1 （重複）, 0 （不重複）
-\$config_enable['block_title_style'] = array('enable' => '{$config_enable['block_title_style']['enable']}', 'min' => '{$config_enable['block_title_style']['min']}', 'max' => '{$config_enable['block_title_style']['max']}', 'require' => '{$config_enable['block_title_style']['require']}', 'default' => '{$bt_default['block_title_style']}');
+\$config_enable['block_title_style'] = array('enable' => {$export_config_enable['block_title_style']['enable']}, 'min' => {$export_config_enable['block_title_style']['min']}, 'max' => {$export_config_enable['block_title_style']['max']}, 'require' => {$export_config_enable['block_title_style']['require']}, 'default' => {$export_bt_default['block_title_style']});
 
 //區塊內容區樣式手動設定[theme_css_blocks.tpl]，值： 1 （重複）, 0 （不重複）
-\$config_enable['block_content_style'] = array('enable' => '{$config_enable['block_content_style']['enable']}', 'min' => '{$config_enable['block_content_style']['min']}', 'max' => '{$config_enable['block_content_style']['max']}', 'require' => '{$config_enable['block_content_style']['require']}', 'default' => '{$bt_default['block_content_style']}');
+\$config_enable['block_content_style'] = array('enable' => {$export_config_enable['block_content_style']['enable']}, 'min' => {$export_config_enable['block_content_style']['min']}, 'max' => {$export_config_enable['block_content_style']['max']}, 'require' => {$export_config_enable['block_content_style']['require']}, 'default' => {$export_bt_default['block_content_style']});
 
 /*
 若沒指定位置（如上方預設），那就是全部區塊預設值，若欲指定位置，只要多一個索引值即可：
@@ -2048,48 +2121,48 @@ tabs-6 導覽列
 \$config_tabs[6] = {$config_tabs[6]};
 
 //導覽列位置[navbar.tpl]，值： fixed-top （固定上方）, fixed-bottom （固定下方）, sticky-top（滑動圖片上方）, default （滑動圖片下方）, middle-bottom （中間區域下方）, not-use （不使用）
-\$config_enable['navbar_pos'] = array('enable' => '{$config_enable['navbar_pos']['enable']}', 'min' => '{$config_enable['navbar_pos']['min']}', 'max' => '{$config_enable['navbar_pos']['max']}', 'require' => '{$config_enable['navbar_pos']['require']}', 'default' => '{$config_enable['navbar_pos']['default']}');
+\$config_enable['navbar_pos'] = array('enable' => {$export_config_enable['navbar_pos']['enable']}, 'min' => {$export_config_enable['navbar_pos']['min']}, 'max' => {$export_config_enable['navbar_pos']['max']}, 'require' => {$export_config_enable['navbar_pos']['require']}, 'default' => {$export_config_enable['navbar_pos']['default']});
 
 //導覽列 漸層顏色(top)[theme_css_navbar.tpl]
-\$config_enable['navbar_bg_top'] = array('enable' => '{$config_enable['navbar_bg_top']['enable']}', 'min' => '{$config_enable['navbar_bg_top']['min']}', 'max' => '{$config_enable['navbar_bg_top']['max']}', 'require' => '{$config_enable['navbar_bg_top']['require']}', 'default' => '{$config_enable['navbar_bg_top']['default']}');
+\$config_enable['navbar_bg_top'] = array('enable' => {$export_config_enable['navbar_bg_top']['enable']}, 'min' => {$export_config_enable['navbar_bg_top']['min']}, 'max' => {$export_config_enable['navbar_bg_top']['max']}, 'require' => {$export_config_enable['navbar_bg_top']['require']}, 'default' => {$export_config_enable['navbar_bg_top']['default']});
 
 //導覽列 漸層顏色(bottom)[theme_css_navbar.tpl]
-\$config_enable['navbar_bg_bottom'] = array('enable' => '{$config_enable['navbar_bg_bottom']['enable']}', 'min' => '{$config_enable['navbar_bg_bottom']['min']}', 'max' => '{$config_enable['navbar_bg_bottom']['max']}', 'require' => '{$config_enable['navbar_bg_bottom']['require']}', 'default' => '{$config_enable['navbar_bg_bottom']['default']}');
+\$config_enable['navbar_bg_bottom'] = array('enable' => {$export_config_enable['navbar_bg_bottom']['enable']}, 'min' => {$export_config_enable['navbar_bg_bottom']['min']}, 'max' => {$export_config_enable['navbar_bg_bottom']['max']}, 'require' => {$export_config_enable['navbar_bg_bottom']['require']}, 'default' => {$export_config_enable['navbar_bg_bottom']['default']});
 
 //導覽列 連結區塊底色[theme_css_navbar.tpl]
-\$config_enable['navbar_hover'] = array('enable' => '{$config_enable['navbar_hover']['enable']}', 'min' => '{$config_enable['navbar_hover']['min']}', 'max' => '{$config_enable['navbar_hover']['max']}', 'require' => '{$config_enable['navbar_hover']['require']}', 'default' => '{$config_enable['navbar_hover']['default']}');
+\$config_enable['navbar_hover'] = array('enable' => {$export_config_enable['navbar_hover']['enable']}, 'min' => {$export_config_enable['navbar_hover']['min']}, 'max' => {$export_config_enable['navbar_hover']['max']}, 'require' => {$export_config_enable['navbar_hover']['require']}, 'default' => {$export_config_enable['navbar_hover']['default']});
 
 //上傳導覽列背景圖[navbar.tpl]，值：可指定置於「themes/佈景/images/nav_bg/」下的某一檔案名稱
-\$config_enable['navbar_img'] = array('enable' => '{$config_enable['navbar_img']['enable']}', 'min' => '{$config_enable['navbar_img']['min']}', 'max' => '{$config_enable['navbar_img']['max']}', 'require' => '{$config_enable['navbar_img']['require']}', 'default' => '{$navbar_img_default}');
+\$config_enable['navbar_img'] = array('enable' => {$export_config_enable['navbar_img']['enable']}, 'min' => {$export_config_enable['navbar_img']['min']}, 'max' => {$export_config_enable['navbar_img']['max']}, 'require' => {$export_config_enable['navbar_img']['require']}, 'default' => {$export_navbar_img_default});
 
 //導覽列 文字顏色[theme_css_navbar.tpl]
-\$config_enable['navbar_color'] = array('enable' => '{$config_enable['navbar_color']['enable']}', 'min' => '{$config_enable['navbar_color']['min']}', 'max' => '{$config_enable['navbar_color']['max']}', 'require' => '{$config_enable['navbar_color']['require']}', 'default' => '{$config_enable['navbar_color']['default']}');
+\$config_enable['navbar_color'] = array('enable' => {$export_config_enable['navbar_color']['enable']}, 'min' => {$export_config_enable['navbar_color']['min']}, 'max' => {$export_config_enable['navbar_color']['max']}, 'require' => {$export_config_enable['navbar_color']['require']}, 'default' => {$export_config_enable['navbar_color']['default']});
 
 //導覽列 文字移過顏色[theme_css_navbar.tpl]
-\$config_enable['navbar_color_hover'] = array('enable' => '{$config_enable['navbar_color_hover']['enable']}', 'min' => '{$config_enable['navbar_color_hover']['min']}', 'max' => '{$config_enable['navbar_color_hover']['max']}', 'require' => '{$config_enable['navbar_color_hover']['require']}', 'default' => '{$config_enable['navbar_color_hover']['default']}');
+\$config_enable['navbar_color_hover'] = array('enable' => {$export_config_enable['navbar_color_hover']['enable']}, 'min' => {$export_config_enable['navbar_color_hover']['min']}, 'max' => {$export_config_enable['navbar_color_hover']['max']}, 'require' => {$export_config_enable['navbar_color_hover']['require']}, 'default' => {$export_config_enable['navbar_color_hover']['default']});
 
 //導覽列 圖示顏色[navbar.tpl]，值： icon-white （白色圖案）, '' （黑色圖案）
-\$config_enable['navbar_icon'] = array('enable' => '{$config_enable['navbar_icon']['enable']}', 'min' => '{$config_enable['navbar_icon']['min']}', 'max' => '{$config_enable['navbar_icon']['max']}', 'require' => '{$config_enable['navbar_icon']['require']}', 'default' => '{$config_enable['navbar_icon']['default']}');
+\$config_enable['navbar_icon'] = array('enable' => {$export_config_enable['navbar_icon']['enable']}, 'min' => {$export_config_enable['navbar_icon']['min']}, 'max' => {$export_config_enable['navbar_icon']['max']}, 'require' => {$export_config_enable['navbar_icon']['require']}, 'default' => {$export_config_enable['navbar_icon']['default']});
 
 //導覽列 導覽選項上下距離[theme_css_navbar.tpl]
-\$config_enable['navbar_py'] = array('enable' => '{$config_enable['navbar_py']['enable']}', 'min' => '{$config_enable['navbar_py']['min']}', 'max' => '{$config_enable['navbar_py']['max']}', 'require' => '{$config_enable['navbar_py']['require']}', 'default' => '{$config_enable['navbar_py']['default']}');
+\$config_enable['navbar_py'] = array('enable' => {$export_config_enable['navbar_py']['enable']}, 'min' => {$export_config_enable['navbar_py']['min']}, 'max' => {$export_config_enable['navbar_py']['max']}, 'require' => {$export_config_enable['navbar_py']['require']}, 'default' => {$export_config_enable['navbar_py']['default']});
 
 //導覽列 導覽選項左右距離[theme_css_navbar.tpl]
-\$config_enable['navbar_px'] = array('enable' => '{$config_enable['navbar_px']['enable']}', 'min' => '{$config_enable['navbar_px']['min']}', 'max' => '{$config_enable['navbar_px']['max']}', 'require' => '{$config_enable['navbar_px']['require']}', 'default' => '{$config_enable['navbar_px']['default']}');
+\$config_enable['navbar_px'] = array('enable' => {$export_config_enable['navbar_px']['enable']}, 'min' => {$export_config_enable['navbar_px']['min']}, 'max' => {$export_config_enable['navbar_px']['max']}, 'require' => {$export_config_enable['navbar_px']['require']}, 'default' => {$export_config_enable['navbar_px']['default']});
 
 //導覽列 導覽選項文字大小[theme_css_navbar.tpl]
-\$config_enable['navbar_font_size'] = array('enable' => '{$config_enable['navbar_font_size']['enable']}', 'min' => '{$config_enable['navbar_font_size']['min']}', 'max' => '{$config_enable['navbar_font_size']['max']}', 'require' => '{$config_enable['navbar_font_size']['require']}', 'default' => '{$config_enable['navbar_font_size']['default']}');
+\$config_enable['navbar_font_size'] = array('enable' => {$export_config_enable['navbar_font_size']['enable']}, 'min' => {$export_config_enable['navbar_font_size']['min']}, 'max' => {$export_config_enable['navbar_font_size']['max']}, 'require' => {$export_config_enable['navbar_font_size']['require']}, 'default' => {$export_config_enable['navbar_font_size']['default']});
 
 // 上傳導覽列logo圖[navbar.tpl]，值：可指定置於「themes/佈景/images/navlogo/」下的某一檔案名稱
-\$config_enable['navlogo_img'] = array('enable' => '{$config_enable['navlogo_img']['enable']}', 'min' => '{$config_enable['navlogo_img']['min']}', 'max' => '{$config_enable['navlogo_img']['max']}', 'require' => '{$config_enable['navlogo_img']['require']}', 'default' => '{$navlogo_img_default}');
+\$config_enable['navlogo_img'] = array('enable' => {$export_config_enable['navlogo_img']['enable']}, 'min' => {$export_config_enable['navlogo_img']['min']}, 'max' => {$export_config_enable['navlogo_img']['max']}, 'require' => {$export_config_enable['navlogo_img']['require']}, 'default' => {$export_navlogo_img_default});
 ";
 
     if ($main_theme) {
         $file = XOOPS_ROOT_PATH . "/uploads/tad_themes/{$to_theme_name}/config.php";
         if (file_put_contents($file, $all_content)) {
-            return '<div>' . sprintf(_MA_TADTHEMES_CONFIG_PATH, $file) . '</div>';
+            return '<div>' . sprintf(_MA_TADTHEMES_CONFIG_PATH, basename($file)) . '</div>';
         } else {
-            return '<div>' . sprintf(_MA_TADTHEMES_CONFIG_PATH_ERROR, $file) . '</div>';
+            return '<div>' . sprintf(_MA_TADTHEMES_CONFIG_PATH_ERROR, basename($file)) . '</div>';
         }
 
     } elseif (empty($theme_config_name)) {
@@ -2102,9 +2175,9 @@ tabs-6 導覽列
         Utility::mk_dir(XOOPS_ROOT_PATH . "/uploads/tad_themes/{$to_theme_name}/setup/{$theme_config_name}");
         $file = XOOPS_ROOT_PATH . "/uploads/tad_themes/{$to_theme_name}/setup/{$theme_config_name}/config.php";
         if (file_put_contents($file, $all_content)) {
-            return '<div>' . sprintf(_MA_TADTHEMES_CONFIG_PATH, $file) . '</div>';
+            return '<div>' . sprintf(_MA_TADTHEMES_CONFIG_PATH, basename($file)) . '</div>';
         } else {
-            return '<div>' . sprintf(_MA_TADTHEMES_CONFIG_PATH_ERROR, $file) . '</div>';
+            return '<div>' . sprintf(_MA_TADTHEMES_CONFIG_PATH_ERROR, basename($file)) . '</div>';
         }
     }
 }
@@ -2223,15 +2296,17 @@ function export_config2($theme_id = '', $config2_file = 'config2', $main_theme =
                 if (is_array($value)) {
                     $values = [];
                     foreach ($value as $k => $v) {
+                        $key_part = is_int($k) ? '' : var_export((string) $k, true) . ' => ';
                         if (is_array($v)) {
-                            $values[] = (is_int($k) ? '' : "'$k' => ") . var_export($v, true);
-                        } elseif (is_string($v) && substr($v, 0, 3) == 'TF_') {
-                            $values[] = is_int($k) ? "'$v'" : "'$k' => $v";
+                            $values[] = $key_part . var_export($v, true);
+                        } elseif (is_string($v) && preg_match('/^TF_\w+$/', $v) && !is_int($k)) {
+                            // 佈景語系常數名稱（已驗格式）才裸輸出
+                            $values[] = $key_part . $v;
                         } elseif (is_string($v) && strpos($v, XOOPS_URL) !== false) {
                             $v        = str_replace(XOOPS_URL, '', $v);
-                            $values[] = is_int($k) ? "'$v'" : "'$k' => XOOPS_URL . '$v'";
+                            $values[] = $key_part . 'XOOPS_URL . ' . var_export($v, true);
                         } else {
-                            $values[] = is_int($k) ? "'$v'" : "'$k' => '$v'";
+                            $values[] = $key_part . var_export(is_scalar($v) ? (string) $v : '', true);
                         }
 
                     }
@@ -2266,7 +2341,7 @@ function export_config2($theme_id = '', $config2_file = 'config2', $main_theme =
         if ($main_theme) {
             $file = XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/{$config2_file}.php";
             if (!file_put_contents($file, $all_content)) {
-                throw new \Exception(sprintf(_MA_TADTHEMES_CONFIG_PATH_ERROR, $file));
+                throw new \Exception(sprintf(_MA_TADTHEMES_CONFIG_PATH_ERROR, basename($file)));
             }
         } elseif ($theme_config_name == '') {
             echo $all_content;
@@ -2274,9 +2349,9 @@ function export_config2($theme_id = '', $config2_file = 'config2', $main_theme =
         } else {
             $file = XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/setup/{$theme_config_name}/{$config2_file}.php";
             if (file_put_contents($file, $all_content)) {
-                return '<div>' . sprintf(_MA_TADTHEMES_CONFIG_PATH, $file) . '</div>';
+                return '<div>' . sprintf(_MA_TADTHEMES_CONFIG_PATH, basename($file)) . '</div>';
             } else {
-                return '<div>' . sprintf(_MA_TADTHEMES_CONFIG_PATH_ERROR, $file) . '</div>';
+                return '<div>' . sprintf(_MA_TADTHEMES_CONFIG_PATH_ERROR, basename($file)) . '</div>';
             }
         }
     }
@@ -2365,7 +2440,7 @@ function safe_unzip_theme_config($zip_path, $target_dir)
 {
     $target_dir = rtrim(str_replace('\\', '/', $target_dir), '/') . '/';
     if (!is_dir($target_dir)) {
-        mkdir($target_dir, 0777, true);
+        mkdir($target_dir, 0755, true);
     }
     $real_target = realpath($target_dir);
     if (false === $real_target) {
@@ -2381,7 +2456,7 @@ function safe_unzip_theme_config($zip_path, $target_dir)
     $allowed_php = array_unique($allowed_php);
 
     // 允許的非 PHP 素材副檔名白名單
-    $allowed_ext = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'ico', 'bmp', 'json', 'css', 'txt', 'ttf', 'otf', 'ttc', 'woff', 'woff2', 'html', 'htm'];
+    $allowed_ext = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'ico', 'bmp', 'json', 'css', 'txt', 'ttf', 'otf', 'ttc', 'woff', 'woff2'];
 
     $is_allowed_entry = static function ($entry_name) use ($allowed_php, $allowed_ext) {
         $entry_name = ltrim(str_replace('\\', '/', (string) $entry_name), '/');
@@ -2418,6 +2493,20 @@ function safe_unzip_theme_config($zip_path, $target_dir)
         if (true !== $zip->open($zip_path)) {
             return false;
         }
+        // 防 zip bomb：項目數與解壓總量上限
+        if ($zip->numFiles > 500) {
+            $zip->close();
+            return false;
+        }
+        $total_size = 0;
+        for ($i = 0; $i < $zip->numFiles; $i++) {
+            $stat = $zip->statIndex($i);
+            $total_size += (int) ($stat['size'] ?? 0);
+            if ($total_size > 50 * 1024 * 1024) {
+                $zip->close();
+                return false;
+            }
+        }
         for ($i = 0; $i < $zip->numFiles; $i++) {
             $raw_name  = $zip->getNameIndex($i);
             $safe_name = $is_allowed_entry($raw_name);
@@ -2427,13 +2516,13 @@ function safe_unzip_theme_config($zip_path, $target_dir)
             $dest = $real_target . $safe_name;
             if ('/' === substr($safe_name, -1)) {
                 if (!is_dir($dest)) {
-                    mkdir($dest, 0777, true);
+                    mkdir($dest, 0755, true);
                 }
                 continue;
             }
             $dest_dir = dirname($dest);
             if (!is_dir($dest_dir)) {
-                mkdir($dest_dir, 0777, true);
+                mkdir($dest_dir, 0755, true);
             }
             $real_dest_dir = realpath($dest_dir);
             if (false === $real_dest_dir) {
@@ -2442,6 +2531,10 @@ function safe_unzip_theme_config($zip_path, $target_dir)
             $real_dest_dir = rtrim(str_replace('\\', '/', $real_dest_dir), '/') . '/';
             if (0 !== strpos($real_dest_dir, $real_target)) {
                 continue;
+            }
+            // 目的地若為既存 symlink，先移除避免寫到目標目錄外
+            if (is_link($dest)) {
+                unlink($dest);
             }
             $stream = $zip->getStream($raw_name);
             if (false !== $stream) {
@@ -2456,25 +2549,8 @@ function safe_unzip_theme_config($zip_path, $target_dir)
         return true;
     }
 
-    require_once '../class/dunzip2/dUnzip2.inc.php';
-    $zip  = new \dUnzip2($zip_path);
-    $list = $zip->getList();
-    if (is_array($list)) {
-        foreach (array_keys($list) as $raw_name) {
-            $safe_name = $is_allowed_entry($raw_name);
-            if ('' === $safe_name || '/' === substr($safe_name, -1)) {
-                continue;
-            }
-            $dest = $real_target . $safe_name;
-            $dest_dir = dirname($dest);
-            if (!is_dir($dest_dir)) {
-                mkdir($dest_dir, 0777, true);
-            }
-            $zip->unzip($raw_name, $dest);
-        }
-    }
-    $zip->close();
-    return true;
+    // 無 ZipArchive 時不解壓（已移除舊 dUnzip2 備援）
+    return false;
 }
 
 // 匯入設定檔
@@ -2529,7 +2605,8 @@ function get_remote_file($theme_name, $module_name, $file_link, $update_sn, $mod
     $TadAmModuleConfig = Utility::getXoopsModuleConfig('tad_adm');
 
     $file_link = str_replace('[source]', $TadAmModuleConfig['source'], $file_link);
-    $new_file  = str_replace($TadAmModuleConfig['source'] . "/uploads/tad_modules/file/", XOOPS_ROOT_PATH . "/uploads/tad_themes/$theme_name/setup/", $file_link);
+    // 下載檔一律落在 setup/<設定名>/ 下並只取檔名，避免 URL 路徑含 ../ 寫到目錄外
+    $new_file = XOOPS_ROOT_PATH . "/uploads/tad_themes/$theme_name/setup/{$module_name}/" . basename((string) parse_url($file_link, PHP_URL_PATH));
 
     Utility::mk_dir(XOOPS_ROOT_PATH . "/uploads/tad_themes/$theme_name/setup/");
     Utility::mk_dir(XOOPS_ROOT_PATH . "/uploads/tad_themes/$theme_name/setup/{$module_name}/");
@@ -2699,7 +2776,6 @@ function copyemz($file1, $file2, $update_sn = '', &$error = '')
             }
         }
         if (PHP_VERSION_ID < 80000) {
-            curl_close($ch);
         }
 
         $ch = curl_init();
@@ -2717,7 +2793,6 @@ function copyemz($file1, $file2, $update_sn = '', &$error = '')
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
         $count = curl_exec($ch);
         if (PHP_VERSION_ID < 80000) {
-            curl_close($ch);
         }
     } elseif (function_exists('file_get_contents')) {
         $context = stream_context_create([
@@ -2829,25 +2904,42 @@ function delete_theme_config($theme_name, $theme_config_name, $theme_id)
 // 下載指定設定檔
 function download_zip($theme_name, $theme_config_name, $theme_id)
 {
-
     list($theme_name, $theme_config_name) = chk_theme_config_names($theme_name, $theme_config_name);
 
-    $FromDir =XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/setup/{$theme_config_name}";
-    $zipname = XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/setup/{$theme_name}-{$theme_config_name}.zip";
-    // 名稱可能含空白或中文，網址需編碼
-    $zipurl = XOOPS_URL . '/uploads/tad_themes/' . rawurlencode($theme_name) . '/setup/' . rawurlencode("{$theme_name}-{$theme_config_name}.zip");
-
-    if (file_exists($zipname)) {
-        unlink($zipname);
-    }
-
-    $zipDirectory = new ZipDirectory();
-    if ($zipDirectory->zipDirectory($FromDir, $zipname)) {
-        header("Location: $zipurl");
+    $FromDir = XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/setup/{$theme_config_name}";
+    if (!is_dir($FromDir)) {
+        redirect_header($_SERVER['PHP_SELF'] . '?theme_id=' . (int) $theme_id, 3, sprintf(_MA_TADTHEMES_DL_FAIL, $theme_config_name));
         exit;
     }
 
-    redirect_header($_SERVER['PHP_SELF'] . '?theme_id=' . (int) $theme_id, 3, '壓縮失敗！');
+    // 暫存 zip 使用隨機檔名，串流下載後立即刪除，不留下可猜測的公開檔案
+    try {
+        $zipname = XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/setup/.download-" . bin2hex(random_bytes(16)) . '.zip';
+    } catch (\Exception $e) {
+        $zipname = XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/setup/.download-" . uniqid('', true) . '.zip';
+    }
+
+    $zipDirectory = new ZipDirectory();
+    if (!$zipDirectory->zipDirectory($FromDir, $zipname) || !is_file($zipname)) {
+        if (is_file($zipname)) {
+            unlink($zipname);
+        }
+        redirect_header($_SERVER['PHP_SELF'] . '?theme_id=' . (int) $theme_id, 3, sprintf(_MA_TADTHEMES_DL_FAIL, $theme_config_name));
+        exit;
+    }
+
+    $download_name = "{$theme_name}-{$theme_config_name}.zip";
+    $fallback_name = preg_replace('/[^A-Za-z0-9._-]/', '_', $download_name);
+    if (ob_get_level()) {
+        ob_end_clean();
+    }
+    header('Content-Type: application/zip');
+    header('Content-Length: ' . filesize($zipname));
+    header("Content-Disposition: attachment; filename=\"{$fallback_name}\"; filename*=UTF-8''" . rawurlencode($download_name));
+    header('X-Content-Type-Options: nosniff');
+    readfile($zipname);
+    unlink($zipname);
+    exit;
 }
 
 function copy_data($from_theme, $from_theme_id, $to_theme, $to_theme_id, $col_name = '')
