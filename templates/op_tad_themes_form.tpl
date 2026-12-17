@@ -13,13 +13,15 @@
         $("#save_theme_config").sticky({topSpacing:0 , zIndex: 150});
         // 記住目前分頁，儲存跳回後還原，避免每次回到基本版面
         var tabKey = 'tad_themes_tab_<{$theme_name|default:''|escape:'javascript'}>';
-        $('#themeTab .resp-tabs-list > li').on('click', function(){
+        // 只記外層頁籤，避免內層垂直頁籤（#bt_tabs）的索引覆蓋外層分頁
+        var $outerTabs = $('#themeTab > .resp-tabs-list > li');
+        $outerTabs.on('click', function(){
             try { localStorage.setItem(tabKey, $(this).index()); } catch(e) {}
         });
         try {
             var savedTab = parseInt(localStorage.getItem(tabKey), 10);
             if (!isNaN(savedTab) && savedTab > 0) {
-                var $tab = $('#themeTab .resp-tabs-list > li').eq(savedTab);
+                var $tab = $outerTabs.eq(savedTab);
                 if ($tab.length) { setTimeout(function(){ $tab.trigger('click'); }, 100); }
             }
         } catch(e) {}
@@ -68,8 +70,11 @@
                     try { localStorage.setItem(draftKey, JSON.stringify(collect())); } catch(e) {}
                 }, 500);
             });
+            // 送出時不刪草稿（此時伺服器尚未驗證 token），改存入最新內容；
+            // 儲存成功後重新載入時表單與草稿一致，會由下方比對自動清除。
             $form.on('submit', function(){
-                try { localStorage.removeItem(draftKey); } catch(e) {}
+                clearTimeout(timer);
+                try { localStorage.setItem(draftKey, JSON.stringify(collect())); } catch(e) {}
             });
             try {
                 var raw = localStorage.getItem(draftKey);
