@@ -771,6 +771,10 @@ class Tools
                     }
 
                     $value_html_content = ('post' === $mode && Request::hasVar($name . '_html_content', 'POST')) ? Request::getText($name . '_html_content', '', 'POST') : ($config['html_content'] ?? '');
+                    // 修復雙重跳脫期間存入的 &lt;div&gt; 形式（僅在完全沒有原始 < 時解碼一次）
+                    if (false === strpos($value_html_content, '<') && preg_match('/&lt;[a-zA-Z]/', $value_html_content)) {
+                        $value_html_content = html_entity_decode($value_html_content, ENT_QUOTES, 'UTF-8');
+                    }
                     $value_fa_content   = ('post' === $mode && Request::hasVar($name . '_fa_content', 'POST')) ? Request::getText($name . '_fa_content', '', 'POST') : ($config['fa_content'] ?? '');
                     $value_menu_content = ('post' === $mode && Request::hasVar($name . '_menu_content', 'POST')) ? Request::getText($name . '_menu_content', '', 'POST') : ($config['menu_content'] ?? '');
                     // 將 config2_xxx 中，有啥寫啥

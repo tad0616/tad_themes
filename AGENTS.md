@@ -1,67 +1,200 @@
-# tad_themes 開發指引
+# AGENTS.md — Tad Themes 模組
 
-## 模組概述
+給在本模組工作的 AI 程式代理(Codex、Claude Code 等)看的工作守則。
+一律使用**繁體中文(台灣用語)**回覆;程式碼註解用繁體中文,變數、函式、類別名稱用英文。
 
-- 用途：Tad Themes 佈景管理模組。管理 tad_themes 相容佈景（如 school2022）的基本版面、背景圖、logo 區、導覽列、滑動圖片、區塊外觀與自訂區，設定存入資料表後匯出為佈景 `config.php`／`config2_*.php`（寫入 `uploads/tad_themes/<佈景名>/`）供佈景與 tadtools 讀取渲染；另含下拉選單管理、文字轉圖片（font2pic）、風格檔匯出／匯入／套用／遠端下載。本模組沒有前台入口頁。
-- 重要入口與目錄：
-  - `admin/main.php`：佈景設定主流程（單一表單多分頁，以 `$op` 切換儲存、匯出／匯入、套用、複製、預設佈景）。
-  - `admin/dropdown.php`：下拉選單管理（拖曳排序、POST + Token）。
-  - `admin/font2pic.php`：文字轉圖片工具。
-  - `class/Tools.php`：共用靜態方法（路徑安全、save_blocks、save_config2、auto_import_theme、檔案匯入），被後台與升級程式大量呼叫。
-  - `class/Update.php`：資料表建立與升級遷移（`include/onUpdate.php` 只呼叫 `Update::run_all_updates()`）。
-  - `blocks/`：滑動圖片、頂部選單、垂直選單等 4 個區塊（XOOPS 區塊 API 規定為全域函式）。
-  - `templates/sub_theme_config_*.tpl`、`sub_custom_zone.tpl`、`sub_thumbs.tpl`：設定分頁樣板；`templates/js/contrast_aaa.js`：對比度提示。
-  - `preloads/core.php`：註冊 PSR-4 autoloader（`preloads/autoloader.php`，命名空間 `XoopsModules\Tad_themes`）。
-  - `sql/mysql.sql`：6 張資料表（tad_themes、tad_themes_blocks、tad_themes_files_center、tad_themes_menu、tad_themes_config2、tad_themes_data_center）。
+---
 
-## 上層 XOOPS 開發指引
+## 1. 模組概況
 
-- 網站層共用規範：`../../CLAUDE.md`（相對於本檔，模組位於 `modules/tad_themes/` 時）。已在 context 中就不重讀；否則在修改程式／樣板／資料表或安排測試前先讀。
-- 讀不到時明確回報；與本檔規則衝突時先指出，不自行取捨。
-
-## 開工前讀什麼
-
-| 任務主題 | 先讀文件 |
+| 項目 | 值 |
 |---|---|
-| 佈景設定欄位與儲存流程 | `admin/main.php` 的 `tad_themes_form()`、`update_tad_themes()`、`export_config()`／`export_config2()` |
-| 佈景自訂設定（config2） | `admin/main.php` 的 `mk_config2()`、`class/Tools.php` 的 `save_config2()` 與 `$config2_files_arr`；欄位定義來自佈景的 `config2_*.php`，不在本 repo |
-| 對比度提示 | `templates/js/contrast_aaa.js`、`templates/sub_theme_config_form.tpl` |
-| 資料表升級 | `class/Update.php`、`include/onUpdate.php` |
-| 版本與釋出紀錄 | `xoops_version.php`、`README` 開頭 |
+| 模組目錄 | `modules/tad_themes/`(網站根目錄 `C:\Users\tad\tn\UniServerZ\www`) |
+| 命名空間 | `XoopsModules\Tad_themes`(PSR-4,`class/` 由 `preloads/core.php` → `preloads/autoloader.php` 自動載入) |
+| 版本 | 見 `xoops_version.php` 的 `$modversion['version']`,須與 `README` 最上方版本一致 |
+| 相容範圍 | XOOPS 2.5.11 以上與 2.7.x 同一份程式碼;PHP 8.3 / 8.4 / 8.5;Smarty 3 / 4 / 5 |
+| 依賴 | `modules/tadtools/`(Utility、TadUpFiles 等)、`themes/` 下各佈景的 `config.php`、`config2_*.php` |
 
-## 編碼慣例
+### 目錄結構
 
-- 模組核心欄位（基本版面／背景圖／logo／導覽列／滑動圖片／區塊外觀）由本模組定義與儲存；內容區、頁尾、頂／中／底自訂區、額外設定來自佈景 `config2_*.php`，本模組只做通用渲染與儲存。修復時先區分模組責任與佈景責任，屬佈景的問題註明後交佈景 repo，不越權修改。
-- `Tools::$config2_files_arr` 對應設定分頁與模板，新增分頁時兩邊要一致。
-- 儲存設定後要呼叫 `Tools::del_theme_json()` 清掉 `XOOPS_VAR_PATH/data/{佈景名稱}_setup.json`，並以 `Tools::update_tadtools_setup()` 同步 tadtools 佈景設定，佈景才會讀到新值。
-- 上傳檔（logo、背景、區塊標題背景等）一律透過 `Tools::getTadUpFilesObj($type, $theme_set)` 取得 TadUpFiles 物件，不自行處理上傳路徑。
-- 匯出的 `config.php`／`config2_*.php` 會被佈景直接 require，匯出值一律 `var_export()`，不可用 addslashes；自訂區 HTML／CSS／JS 為管理員原始內容、原樣儲存輸出，屬設計，須保留警示。
-- 匯入／套用風格檔等於執行對方 PHP，介面須有信任警示與 confirm。zip／config2 不接受 html／htm／svg 素材；解壓統一 ZipArchive（白名單＋大小／項目上限＋symlink 防護），舊 dunzip2 已移除。風格 zip 下載串流後刪除，不留公開檔。
-- 後台 main／dropdown／font2pic 一律限系統管理員，狀態變更操作須 POST + XOOPS Token；token 逾時顯示專屬訊息，不可與權限不足混用。
-- 開啟設定頁（GET）不可有副作用：遠端風格清單與 `theme_set_allowed` 擴充只在 `main.php?refresh_styles=1` 明確觸發。
-- 後台主表單有 localStorage 草稿（`tad_themes_draft_<佈景名>`，排除 token／password／file，送出後清除）；儲存後以 localStorage 記分頁索引保留原分頁。
-- 對比度提示以 AAA 7:1 為門檻，動態掃描 `*_contrast` span 配對，config2 欄位以 `data-contrast-bg` 指定對方欄位（無則 fallback `setupContrastRatioPairs()` 清單）；transparent／無法判讀不顯示數值，不要假裝白色。舊 `contrast_ratio.js` 已刪除，不要復活。
-- 選單區塊前台依 `status=1` 與 `read_group` 過濾（空值＝全部可讀，訪客群組 3）；後台選單編輯清單不過濾。區塊選單須兼顧無障礙（連結標題、aria 屬性）。
-- 資料表為 InnoDB／utf8mb4_unicode_ci，既有站由 `Update.php` 遷移（已是目標狀態跳過）。enum 欄位（logo_center／theme_enable）綁定須用字串 '0'／'1'，整數綁定會被當 enum 索引截斷。更新不可覆寫手動 cb_width，只補空白。
-- `use_pin` 等 8 個偏好模組內無讀取，可能由佈景／tadtools 讀取，確認前不要移除。
-- TF_* 佈景常數由模組語系檔以 `defined()` 檢查提供預設值，佈景已定義時不覆寫。
-- **無障礙修正 API**：程式中凡有呼叫 `Wcag::amend()` 者，一律改用 `AccessibilityFixer::of()`；新增程式也不得再使用 `Wcag::amend()`。改寫時一併確認 `use` 匯入與命名空間正確，並核對參數與回傳值的用法與原呼叫相符。
+```text
+*.php(根目錄)     header.php、function.php(本模組沒有前台入口頁)
+admin/             後台:main.php(佈景設定主頁,以 $op 切換動作)、dropdown.php(下拉選單)、
+                   font2pic.php(文字轉圖)、menu.php、about.php;admin/header.php 處理權限
+blocks/            4 個區塊函式:tad_themes_responsive_slider、tad_themes_top_menu、
+                   vertical_bootstrap_menu、vertical_menu(XOOPS 區塊 API 規定為全域函式)
+class/             Tools.php(共用靜態方法)、Update.php(資料表升級)、Helper.php、ZipDirectory.php、
+                   bootstrap-select/(後台 main.php 頁尾載入,beta 版待 jQuery 4 實測)
+include/           onInstall.php、onUpdate.php、onUninstall.php
+templates/         後台模板:tad_themes_adm_*.tpl 為主頁、sub_theme_config_*.tpl 為各設定分頁
+templates/blocks/  區塊模板
+language/          tchinese_utf8/、english/(含各自的 changelog.txt 與 help/)
+sql/               mysql.sql
+```
 
-## 邊界
+### 資料表
 
-- 不修改佈景 repo（如 school2022 的 `config.php`／`config2_*.php` 定義與前台渲染）；導覽列 fixed／sticky 等前台效果由佈景／tadtools 渲染，本模組只儲存 `navbar_pos` 等值。
-- 不刪除使用者上傳的佈景圖片與風格檔（`uploads/tad_themes/`）。
-- `language/*/changelog.txt` 只收錄已釋出版本，開發中項目只寫 `README`。
+`tad_themes`(佈景主設定)、`tad_themes_blocks`(區塊外觀)、`tad_themes_config2`(佈景額外設定)、
+`tad_themes_menu`(導覽選單)、`tad_themes_files_center`(上傳檔案)、`tad_themes_data_center`。
 
-## 驗證
+### 模組特有重點
 
-- PHP 檔修改後逐檔 `php -l`（8.3 與 8.5 各一次）；樣板修改後實際渲染 `http://localhost/modules/tad_themes/admin/main.php`，確認分頁、顏色欄位與對比度提示正常，並到前台確認佈景外觀確實套用。
-- 儲存流程驗證須含：基本版面儲存後匯出 `config.php` 內容正確、config2 儲存後匯出正確、風格檔匯出／套用可還原。
+- 本模組管理 `themes/` 下的佈景設定。各佈景的可設定項目由佈景自己的 `config.php`、
+  `config2_*.php` 決定;`Tools::$config2_files_arr` 對應設定分頁與模板,新增分頁時兩邊要一致。
+- 儲存設定後要清掉 `XOOPS_VAR_PATH/data/{佈景名稱}_setup.json`(`Tools::del_theme_json()`),
+  佈景才會讀到新設定;也會透過 `Tools::update_tadtools_setup()` 同步 tadtools 的佈景設定。
+- 上傳檔(logo、背景、區塊標題背景等)一律透過 `Tools::getTadUpFilesObj($type, $theme_set)` 取得
+  TadUpFiles 物件,不要自行處理上傳路徑。
+- `class/Tools.php` 被後台與升級程式大量呼叫,修改公開方法前先查完整呼叫端。
+- 區塊選單(`templates/blocks/vertical_bootstrap_menu.tpl` 等)要兼顧無障礙(連結標題、aria 屬性)。
+- 後台主表單有 localStorage 草稿(`tad_themes_draft_<佈景名>`,排除 token/password/file,送出清除);
+  token 逾時顯示專屬訊息,不可與權限不足混用。儲存後保留原分頁(localStorage 記分頁索引)。
+- 對比度提示由模組 `templates/js/contrast_aaa.js` 計算(AAA 7:1、通過/未通過文字、aria-live),
+  動態掃描 `*_contrast` span 配對,config2 欄位以 `data-contrast-bg` 指定對方欄位;
+  transparent/無法判讀不顯示數值,不要假裝白色。舊 `contrast_ratio.js` 已刪除,不要復活。
+- 後台 main/dropdown/font2pic 一律限系統管理員;匯入/套用風格檔等於執行對方 PHP,
+  介面須有信任警示與 confirm;自訂區 HTML/CSS/JS 原樣輸出屬設計,須保留警示。
+- 選單區塊前台依 `status=1` 與 `read_group` 過濾(空值=全部可讀,訪客群組 3);
+  後台選單編輯清單不過濾。導覽列 fixed/sticky 渲染在佈景,模組只存 `navbar_pos`。
+- 開啟設定頁(GET)不可有副作用:遠端風格清單與 `theme_set_allowed` 擴充只在
+  `main.php?refresh_styles=1` 明確觸發;風格 zip 下載串流後刪除,不留公開檔。
+- zip/config2 不接受 html/htm/svg 素材;解壓統一 ZipArchive(白名單+大小/項目上限+symlink 防護),
+  舊 dunzip2 已移除。匯出 config/config2 一律 `var_export()`,不可用 addslashes。
+- 資料表為 InnoDB/utf8mb4_unicode_ci;既有站由 Update.php 遷移(已是目標狀態跳過),
+  部署前備份、避尖峰。enum 欄位(logo_center/theme_enable)綁定須用字串 '0'/'1',
+  整數綁定會被當 enum 索引截斷。更新不可覆寫手動 cb_width,只補空白。
+- `use_pin` 等 8 個偏好模組內無讀取,可能由佈景/tadtools 讀取,確認前不要移除。
+- TF_* 佈景常數由模組語系檔以 defined 檢查提供預設值,佈景已定義時不覆寫。
 
-## 瀏覽網站
+---
 
-需要瀏覽或操作網頁時使用 ego-browser skill。需要登入時記下 TaskSpace ID，呼叫 `handOff()` 後停下（不呼叫 `finish()`），等我回覆「已登入」或「登入完成」再接回同一個 TaskSpace。
+## 2. 找程式碼的方式
 
-## 修補追蹤與交接
+本模組有 `.codegraph/` 索引。要理解或定位程式碼時,先用 CodeGraph
+(`codegraph_explore` 或 `codegraph explore "<符號或問題>"`),再視需要讀檔或 grep。
+不要一次讀取整個大型檔案(如 `admin/main.php`、`class/Tools.php`),先定位再讀相關片段。
 
-若模組根目錄有 `MODULE-CHECK.md`，接手稽核或修補前先讀問題清單與最近一筆紀錄（最新在最上方），再依問題編號核對原始碼及驗證結果。「已修正但未驗證」不等於結案。追蹤檔不是開發指引，也不構成修改授權。
+---
+
+## 3. 開發慣例
+
+### 資料存取
+- 原生 SQL:表名用 `$xoopsDB->prefix('table')`,字串用 `$xoopsDB->quoteString()`,數值用 `(int)`;
+  既有程式多使用 tadtools 的 `Utility::query($sql, $types, $params)` 參數化查詢,沿用即可。
+- 優先使用 `XoopsObject` / `XoopsPersistableObjectHandler`,不要在業務邏輯中到處手寫 SQL。
+
+### 輸入與輸出安全
+- 讀取參數用 `Xmf\Request`,不要直接用 `$_GET` / `$_POST` / `$_REQUEST`。
+- 表單送出驗證 token(`$GLOBALS['xoopsSecurity']->check()`),表單內產生 `getTokenHTML()`。
+- 輸出到 HTML 一律跳脫,模板用 `|escape`;確定是安全 HTML 才不跳脫。
+- 檔案上傳、匯入設定檔、匯入 zip 時檢查副檔名與 MIME,不可信任使用者提供的檔名;
+  處理佈景名稱等路徑參數時要防止路徑穿越(`../`)。
+
+### 檔案開頭
+- `class/`、`include/` 內不可直接存取的檔案開頭加:
+  `defined('XOOPS_ROOT_PATH') || exit('Restricted access');`
+- 入口頁面依 XOOPS 慣例載入 `header.php`;後台頁面需要權限檢查。
+
+### 模板與語言
+- 介面文字放進 `language/` 常數檔,新增常數時**同時**補 `tchinese_utf8` 與 `english`。
+- 語言檔與 PHP 檔使用 UTF-8(無 BOM)。
+- 模板不放複雜邏輯,資料在 PHP 準備好再 `$xoopsTpl->assign()`。
+- 使用 Bootstrap 5 class;修改既有模板時若看到 `pull-right`、`data-toggle`、`panel`、
+  `glyphicon` 等舊寫法,先提醒,不要擅自全面改寫。
+
+### 共用工具
+- 需要表單、上傳、顏色選擇、日期等功能時,先到 `modules/tadtools/` 找現成函式或類別,
+  閱讀實際原始碼確認名稱與參數後再用;不要複製 tadtools 程式碼到本模組。
+
+### 資料表異動
+1. 更新 `sql/mysql.sql`
+2. 在 `class/Update.php` 新增或擴充對應的私有方法(用 `_column_exists()`、`_key_exists()`、
+   `_table_exists()` 先檢查,再 `ALTER TABLE`),並納入 `run_all_updates()`;
+   `include/onUpdate.php` 只呼叫 `Update::run_all_updates()`
+3. 提高 `xoops_version.php` 的版本號(並同步 README,見第 6 節)
+- 不要刪除既有欄位,除非使用者明確要求。
+
+---
+
+## 4. 版本相容規則
+
+### XOOPS 2.5.x / 2.7.x
+- 不得只針對單一版本寫程式;需要分支時用 `XOOPS_VERSION` + `version_compare()`,集中放在共用函式。
+- 使用新 API 前確認 2.5.x 也有;非共通功能用 `function_exists()` / `class_exists()` / `method_exists()` 檢查。
+- 不要修改 XOOPS 核心(網站根目錄的 `/class/`、`/include/`、`/kernel/`、`/modules/system/`)。
+
+### PHP 8.3 ~ 8.5
+- 宣告所有類別屬性,不建立動態屬性。
+- 預設 null 的參數寫成 `?string $x = null`。
+- 不用反引號執行 shell、`${var}` 插值、`utf8_encode()` / `utf8_decode()`、`E_STRICT`、
+  `trigger_error(..., E_USER_ERROR)`、`(integer)` / `(boolean)` / `(double)`。
+- 不用 `null` 當陣列索引;字串函式傳入前先確認不是 null;讀陣列 key 前先確認存在。
+
+### Smarty 3 / 4 / 5
+- 禁用 `{php}`;只用 Smarty 內建修飾器,不要把任意 PHP 函式當修飾器。
+- 用 `$xoopsTpl->assign()`,不用 `assign_by_ref()` / `register_*`;外掛用 `registerPlugin()`。
+- 模板內 CSS/JS 大括號包在 `{literal}...{/literal}`,或放獨立檔案。
+- 可能不存在的變數加 `|default:''`。
+- 巢狀 `{foreach}` 內外層的 `item` 名稱不可重複。
+- 不使用 `\Smarty\Smarty` 等 Smarty 5 命名空間類別。
+
+---
+
+## 5. 驗證
+
+```powershell
+# 單檔語法檢查(改完 PHP 檔必跑,8.3 與 8.5 各一次)
+C:\Users\tad\tn\UniServerZ\core\php83\php.exe -l path\to\file.php
+C:\Users\tad\tn\UniServerZ\core\php85\php.exe -l path\to\file.php
+
+# 整個模組
+Get-ChildItem . -Recurse -Filter *.php | ForEach-Object { C:\Users\tad\tn\UniServerZ\core\php83\php.exe -l $_.FullName }
+```
+
+- 終端機為 Windows PowerShell 5.1,指令請用 PowerShell 語法。
+- 本機後台網址 `http://localhost/modules/tad_themes/admin/main.php`;改完功能要實際開頁面、
+  查資料庫,並到前台確認佈景外觀確實套用,不能只看語法檢查通過。
+- 修改模板後,在 XOOPS 2.5.x 與 2.7.x 各載入一次頁面,確認沒有 Smarty 錯誤或警告。
+- 完成時說明如何手動驗證(開哪個頁面、點什麼)。
+- 不要在正式站上測試。
+
+---
+
+## 6. README 與更新記錄
+
+- 功能有調整(新增功能、修正問題、升級套件、安全性修正、支援新版 XOOPS/PHP)時,
+  在模組根目錄 `README`(無副檔名)最上方記錄;純重構、改註解、調縮排不用記。
+- `language/tchinese_utf8/changelog.txt` 與 `language/english/changelog.txt` 目前只收錄已釋出版本，
+  開發中(尚未釋出)的項目只寫在 `README`;正式釋出時再由使用者決定是否同步。
+- 格式沿用既有內容:
+
+  ```text
+  Tad Themes 8.7 (尚未釋出)
+  ====================================
+  1.新增某某功能
+  2.修正某某問題
+  ```
+
+- 標題有「(尚未釋出)」的版本,新項目直接加入;標題已有釋出日期的版本,
+  **先詢問使用者是否開新版號**,不要自行升版。
+- 版本號與 `xoops_version.php` 一致,升版時兩邊一起改。
+- 每項一行、繁體中文、不寫技術細節;編號為 `1.`(句點後不加空格)。
+- 保留 README 原本的 UTF-8 編碼與 CRLF 換行。
+- 任務結束時說明是否有更新 README。
+
+---
+
+## 7. 工作規則與禁止事項
+
+- 修改前先讀相關程式,不憑印象猜函式與類別;沿用既有命名與寫法,不擅自重構。
+- 一次只做被要求的事,範圍外的問題用文字提醒。
+- 大範圍修改前先說明計畫。
+- 目錄由 NextCloud 同步:不要建立 `.bak`、`.old`、`test.php` 或大量暫存檔,不新增未被要求的文件。
+- 不要讀取、顯示或提交 `mainfile.php`、`.env` 內的密碼;不要修改或提交 `xoops_data/`、`uploads/`、快取。
+- 不要執行刪除資料表或清空資料的操作。
+- 不要直接修改 `themes/` 下的佈景檔案,除非使用者明確要求。
+
+### Git
+- commit 訊息用繁體中文,簡短說明做了什麼。
+- commit 前確認 diff 不含上述敏感檔案。
+- 不要自動 `git push`、`git push --force`、`git reset --hard`;只有使用者要求時才 commit。
