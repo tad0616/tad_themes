@@ -42,6 +42,7 @@ class Tools
         'config2_logo'    => ['label' => _MA_TADTHEMES_LOGO_IMG, 'tpl' => 'sub_theme_config_4', 'type' => 'config', 'key' => '4'],
         'config2_nav'     => ['label' => _MA_TADTHEMES_NAVBAR, 'tpl' => 'sub_theme_config_6', 'type' => 'config', 'key' => '6'],
         'config2_slide'   => ['label' => _MA_TAD_THEMES_HEAD, 'tpl' => 'sub_theme_config_3', 'type' => 'config', 'key' => '3'],
+        'config2_hero'    => ['label' => _MA_TADTHEMES_HERO, 'tpl' => 'sub_theme_config_custom', 'type' => 'config2'],
         'config2_content' => ['label' => _MA_TADTHEMES_CONTENT, 'tpl' => 'sub_theme_config_custom', 'type' => 'config2'],
         'config2_block'   => ['label' => _MA_TADTHEMES_BLOCK_TITLE, 'tpl' => 'sub_theme_config_5', 'type' => 'config', 'key' => '5'],
         'config2_footer'  => ['label' => _MA_TADTHEMES_FOOTER, 'tpl' => 'sub_theme_config_custom', 'type' => 'config2'],
@@ -354,6 +355,8 @@ class Tools
         //匯入額外設定值
         $config2_files = array_keys(Tools::$config2_files_arr);
         self::save_config2($theme_id, $config2_files, $mode);
+        // Hero 滑動圖清單以實際匯入的滑動圖為準重新同步（舊風格檔無此值時亦可補齊）
+        self::sync_hero_slide_images($theme_id, $theme_name);
         $sql    = 'SELECT `name`, `value` FROM `' . $xoopsDB->prefix('tad_themes_config2') . "` WHERE `theme_id`=? AND (`type`='bg_file' OR `type`='file')";
         $result = Utility::query($sql, 'i', [(int) $theme_id]) or Utility::web_error($sql, __FILE__, __LINE__);
 
@@ -801,6 +804,54 @@ class Tools
                 }
             }
         }
+    }
+
+    // 取得滑動圖片檔名清單（依後台排序 sort、再依 files_sn），僅回傳安全的圖片檔名
+    public static function get_slide_images($theme_id = '')
+    {
+        global $xoopsDB;
+        $images = [];
+        if (empty($theme_id)) {
+            return $images;
+        }
+        $sql    = 'SELECT `file_name` FROM `' . $xoopsDB->prefix('tad_themes_files_center') . "` WHERE `col_name` = 'slide' AND `col_sn` = ? ORDER BY `sort` ASC, `files_sn` ASC";
+        $result = Utility::query($sql, 'i', [(int) $theme_id]) or Utility::web_error($sql, __FILE__, __LINE__);
+        while ($row = $xoopsDB->fetchRow($result)) {
+            $file_name = basename((string) ($row[0] ?? ''));
+            if ('' !== $file_name && preg_match('/\.(png|jpe?g|gif|webp)$/i', $file_name)) {
+                $images[] = $file_name;
+            }
+        }
+
+        return $images;
+    }
+
+    // 將滑動圖第一張與清單寫入 config2 設定值（hero_slide_img／hero_slide_images），
+    // 供佈景 Hero 直接讀取、不需查資料庫；佈景未提供 config2_hero.php 時不寫入
+    public static function sync_hero_slide_images($theme_id = '', $theme_name = '')
+    {
+        global $xoopsDB, $xoopsConfig;
+        if (empty($theme_id)) {
+            return [];
+        }
+        if ('' === (string) $theme_name) {
+            $theme_name = $xoopsConfig['theme_set'] ?? '';
+        }
+        $theme_name = self::safe_theme_name($theme_name);
+        if ('' === $theme_name || !is_file(XOOPS_ROOT_PATH . "/themes/{$theme_name}/config2_hero.php")) {
+            return [];
+        }
+        $images = self::get_slide_images($theme_id);
+        $values = [
+            'hero_slide_img'    => $images[0] ?? '',
+            'hero_slide_images' => json_encode($images, 256),
+        ];
+        foreach ($values as $name => $value) {
+            $sql = 'REPLACE INTO `' . $xoopsDB->prefix('tad_themes_config2') . '` (`theme_id`, `name`, `type`, `value`) VALUES (?, ?, ?, ?)';
+            Utility::query($sql, 'isss', [(int) $theme_id, $name, 'text', (string) $value]) or Utility::web_error($sql, __FILE__, __LINE__);
+        }
+
+        return $images;
     }
 
     //更新佈景的某個設定值

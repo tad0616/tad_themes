@@ -679,6 +679,10 @@ function mk_config2($theme_id = '', $theme_name = '', $config2_file = '')
             if (isset($config2_dbv[$config_name])) {
                 $value = ($config['type'] == 'checkbox' or $config['type'] == 'custom_zone') ? json_decode($config2_dbv[$config_name], true) : (string) ($config2_dbv[$config_name]);
 
+            } elseif (in_array($config['type'], ['yesno', 'radio', 'select', 'selectpicker', 'color', 'text', 'textarea', 'file', 'bg_file', 'padding_margin'], true)) {
+                // 資料庫尚無此設定（如佈景新增欄位、舊站升級）時以欄位預設值顯示，
+                // 避免 yesno 預設否的欄位在表單被誤顯示為是、儲存時被意外啟用
+                $value = is_scalar($config['default'] ?? '') ? (string) $config['default'] : '';
             } else {
                 $value = '';
             }
@@ -702,9 +706,9 @@ function mk_config2($theme_id = '', $theme_name = '', $config2_file = '')
 
             if ('bg_file' === $config['type']) {
                 // Utility::dd($config);
-                $config2[$k]['repeat']   = isset($config2_dbv[$config_name . '_repeat']) ? (string) ($config2_dbv[$config_name . '_repeat']) : '';
-                $config2[$k]['position'] = isset($config2_dbv[$config_name . '_position']) ? (string) ($config2_dbv[$config_name . '_position']) : '';
-                $config2[$k]['size']     = isset($config2_dbv[$config_name . '_size']) ? (string) ($config2_dbv[$config_name . '_size']) : '';
+                $config2[$k]['repeat']   = isset($config2_dbv[$config_name . '_repeat']) ? (string) ($config2_dbv[$config_name . '_repeat']) : (string) ($config['repeat'] ?? '');
+                $config2[$k]['position'] = isset($config2_dbv[$config_name . '_position']) ? (string) ($config2_dbv[$config_name . '_position']) : (string) ($config['position'] ?? '');
+                $config2[$k]['size']     = isset($config2_dbv[$config_name . '_size']) ? (string) ($config2_dbv[$config_name . '_size']) : (string) ($config['size'] ?? '');
             } elseif ('custom_zone' === $config['type']) {
                 $block = json_decode(str_replace(["\r", "\n"], "", $config2_dbv[$config_name . '_block'] ?? ''), true);
 
@@ -742,8 +746,8 @@ function mk_config2($theme_id = '', $theme_name = '', $config2_file = '')
                 $config2[$k]['type']              = 'custom_zone';
                 $pass_arr[]                       = $config_name . '_content';
             } elseif ('padding_margin' === $config['type']) {
-                $config2[$k]['mt'] = isset($config2_dbv[$config_name . '_mt']) ? (string) ($config2_dbv[$config_name . '_mt']) : '';
-                $config2[$k]['mb'] = isset($config2_dbv[$config_name . '_mb']) ? (string) ($config2_dbv[$config_name . '_mb']) : '';
+                $config2[$k]['mt'] = isset($config2_dbv[$config_name . '_mt']) ? (string) ($config2_dbv[$config_name . '_mt']) : (string) ($config['mt'] ?? '');
+                $config2[$k]['mb'] = isset($config2_dbv[$config_name . '_mb']) ? (string) ($config2_dbv[$config_name . '_mb']) : (string) ($config['mb'] ?? '');
             }
         }
 
@@ -1421,6 +1425,9 @@ function update_tad_themes($theme_id = '', $theme_name = '')
     //儲存額外設定值
     Tools::save_config2($theme_id, $config2_post, 'post');
 
+    // Hero 使用滑動圖時，將第一張與清單同步寫入設定值供佈景讀取
+    Tools::sync_hero_slide_images($theme_id, $theme_name);
+
     // 匯出主設定檔
     export_config($theme_id, $theme_config_name, true);
 
@@ -1692,9 +1699,13 @@ function get_blocks_values($theme_id = '', $block_position = '')
     return $values;
 }
 
-// 將用到的圖片複製到設定目錄
+// 將用到的圖片複製到設定目錄（風格檔打包）；成功時記錄清單供匯出訊息列出
 function copy_image($from_theme_name, $to_theme_name, $theme_config_name, $type, $filename)
 {
+    $filename = basename((string) $filename);
+    if ('' === $filename || !preg_match('/\.(png|jpe?g|gif|webp|ico|bmp)$/i', $filename)) {
+        return false;
+    }
     $theme_image_path        = XOOPS_ROOT_PATH . "/uploads/tad_themes/{$from_theme_name}/{$type}";
     $theme_config_image_path = XOOPS_ROOT_PATH . "/uploads/tad_themes/{$to_theme_name}/setup/{$theme_config_name}/{$type}";
     Utility::mk_dir($theme_config_image_path);
@@ -1702,11 +1713,21 @@ function copy_image($from_theme_name, $to_theme_name, $theme_config_name, $type,
 
     $from   = "{$theme_image_path}/{$filename}";
     $target = "{$theme_config_image_path}/{$filename}";
-    copy($from, $target);
+    if (!is_file($from) || !copy($from, $target)) {
+        return false;
+    }
 
     $from   = "{$theme_image_path}/thumbs/{$filename}";
     $target = "{$theme_config_image_path}/thumbs/{$filename}";
-    copy($from, $target);
+    if (is_file($from)) {
+        copy($from, $target);
+    }
+    if (!isset($GLOBALS['tad_themes_style_images']) || !is_array($GLOBALS['tad_themes_style_images'])) {
+        $GLOBALS['tad_themes_style_images'] = [];
+    }
+    $GLOBALS['tad_themes_style_images'][] = "{$type}/{$filename}";
+
+    return true;
 }
 
 // 匯出主設定檔
@@ -2269,6 +2290,30 @@ function export_config2($theme_id = '', $config2_file = 'config2', $main_theme =
         //     Utility::dd($theme_config);
         // }
 
+        // Hero：匯出時把滑動圖第一張與清單一併寫入設定值，佈景不需查資料庫；
+        // 此二項為系統值，不在佈景欄位定義中，後台表單不會顯示，套用風格時會存回資料庫
+        if ('config2_hero' === $config2_file) {
+            $slide_images = Tools::get_slide_images($theme_id);
+            $hero_system_values = [
+                'hero_slide_img'    => $slide_images[0] ?? '',
+                'hero_slide_images' => json_encode($slide_images, 256),
+            ];
+            foreach ($hero_system_values as $system_name => $system_value) {
+                if (in_array($system_name, $all_col, true)) {
+                    continue;
+                }
+                $theme_config[] = [
+                    'name'    => $system_name,
+                    'text'    => $system_name,
+                    'desc'    => $system_name,
+                    'type'    => 'text',
+                    'default' => $system_value,
+                ];
+                $default_v[$system_name] = $system_value;
+                $all_col[]               = $system_name;
+            }
+        }
+
         if ($theme_config_name == '' && $main_theme == false) {
             header('Content-type: text/php');
             header("Content-Disposition: attachment; filename={$config2_file}.php");
@@ -2416,13 +2461,22 @@ function save_config($theme_id = '', $theme_config_name = '')
         require XOOPS_ROOT_PATH . "/themes/{$theme_name}/language/tchinese_utf8/main.php";
     }
 
-    // 匯出主設定檔
+    // 匯出主設定檔（圖片打包清單由 copy_image() 累積，含所有 config2 上傳圖）
+    $GLOBALS['tad_themes_style_images'] = [];
     $msg = export_config($theme_id, $theme_config_name);
 
     // 匯出額外設定
     $config2_files = array_keys(Tools::$config2_files_arr);
     foreach ($config2_files as $config2_file) {
         $msg .= export_config2($theme_id, $config2_file, false, $theme_config_name, $theme_name, $theme_name);
+    }
+
+    $style_images = array_values(array_unique((array) ($GLOBALS['tad_themes_style_images'] ?? [])));
+    sort($style_images);
+    if ($style_images) {
+        $msg .= '<div>' . sprintf(_MA_TADTHEMES_STYLE_IMAGES, htmlspecialchars(implode('、', $style_images), ENT_QUOTES, 'UTF-8')) . '</div>';
+    } else {
+        $msg .= '<div>' . _MA_TADTHEMES_STYLE_IMAGES_NONE . '</div>';
     }
 
     return $msg;
