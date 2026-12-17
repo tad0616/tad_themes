@@ -154,10 +154,12 @@
         <button type="button" id="tt_draft_restore" class="btn btn-sm btn-primary ms-2"><{$smarty.const._MA_TADTHEMES_DRAFT_RESTORE}></button>
         <button type="button" id="tt_draft_discard" class="btn btn-sm btn-outline-secondary ms-1"><{$smarty.const._MA_TADTHEMES_DRAFT_DISCARD}></button>
     </div>
-    <form action="main.php" method="post" id="myForm" enctype="multipart/form-data" role="form" >
-        <{$xoops_token}>
-        <div class="row g-4">
-            <div class="col-lg-8">
+    <!-- 主表單只包左欄；右欄的儲存鈕與隱藏欄位以 form="myForm" 歸屬主表單，
+         讓右欄可以放「管理佈景設定檔」（內含自己的表單，不能巢狀在主表單內） -->
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <form action="main.php" method="post" id="myForm" enctype="multipart/form-data" role="form" >
+                <{$xoops_token}>
                 <div class="tt-page-header">
                     <h1 class="tt-page-title">
                         <{$theme_name|default:''}><{$smarty.const._MA_TAD_THEMES_FORM}>
@@ -239,7 +241,8 @@
                         <{/foreach}>
                     </div>
                 </div>
-            </div>
+            </form>
+        </div>
 
             <div class="col-lg-4">
                 <!--預覽-->
@@ -258,14 +261,14 @@
 
                 <div id="save_theme_config" class="text-center d-grid gap-2">
                     <!--中左區塊寬度-->
-                    <input type="hidden" name="clb_width" value="<{$clb_width|default:''|escape:'html'}>" id="clb_width" >
+                    <input type="hidden" name="clb_width" value="<{$clb_width|default:''|escape:'html'}>" id="clb_width" form="myForm">
                     <!--中右區塊寬度-->
-                    <input type="hidden" name="crb_width" value="<{$crb_width|default:''|escape:'html'}>" id="crb_width" >
-                    <input type="hidden" name="theme_id" value="<{$theme_id|default:''|escape:'html'}>">
-                    <input type="hidden" name="theme_name" value="<{$theme_name|default:''|escape:'html'}>">
+                    <input type="hidden" name="crb_width" value="<{$crb_width|default:''|escape:'html'}>" id="crb_width" form="myForm">
+                    <input type="hidden" name="theme_id" value="<{$theme_id|default:''|escape:'html'}>" form="myForm">
+                    <input type="hidden" name="theme_name" value="<{$theme_name|default:''|escape:'html'}>" form="myForm">
 
                     <!--佈景圖片寬度-->
-                    <button type="submit" name="op" value="<{$op|default:''|escape:'html'}>" class="btn btn-primary btn-lg btn-save-main">
+                    <button type="submit" name="op" value="<{$op|default:''|escape:'html'}>" class="btn btn-primary btn-lg btn-save-main" form="myForm">
                         <i class="fa fa-save" aria-hidden="true"></i> <{$smarty.const._TAD_SAVE}>
                     </button>
                 </div>
@@ -276,10 +279,9 @@
                     </div>
                 <{/if}>
 
+                <div class="tt-surface tt-manager-side">
+                    <{include file="$xoops_rootpath/modules/tad_themes/templates/sub_theme_config_form.tpl"}>
+                </div>
             </div>
-        </div>
-    </form>
-    <div class="tt-surface">
-        <{include file="$xoops_rootpath/modules/tad_themes/templates/sub_theme_config_form.tpl"}>
     </div>
 </div>

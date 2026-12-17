@@ -251,8 +251,8 @@ define('_MA_TADTHEMES_IMPORT_TRUST_WARNING', 'Warning: a style package contains 
 define('_MA_TADTHEMES_IMPORT_TRUST_CONFIRM', 'Import this style? It contains PHP configuration files, so importing runs code supplied by its source. Make sure the source is fully trusted.');
 define('_MA_TADTHEMES_APPLY_TRUST_CONFIRM', 'Apply this style? Applying loads its PHP configuration files. Make sure the source is fully trusted.');
 define('_MA_TADTHEMES_CUSTOM_HTML_WARNING', 'Note: HTML/CSS/JavaScript entered here is stored and output to the front end as-is. Do not paste code from untrusted sources.');
-define('_MA_TADTHEMES_CONTRAST_PASS_AAA', 'Passes AAA');
-define('_MA_TADTHEMES_CONTRAST_FAIL_AAA', 'Fails AAA');
+define('_MA_TADTHEMES_CONTRAST_PASS_AAA', 'AAA');
+define('_MA_TADTHEMES_CONTRAST_PASS_AA', 'AA');
 
 // Default theme language constants: do not override values defined by the theme
 defined('TF_GOOGLE_TRANSLATE') || define('TF_GOOGLE_TRANSLATE', 'Google Translate');

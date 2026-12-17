@@ -654,7 +654,7 @@ function mk_config2($theme_id = '', $theme_name = '', $config2_file = '')
     global $xoopsTpl, $xoopsConfig;
     $pass_arr = [];
     if (file_exists(XOOPS_ROOT_PATH . "/themes/{$theme_name}/{$config2_file}.php")) {
-        $myts = \MyTextSanitizer::getInstance();
+        // 值一律原樣交給模板，由模板 |escape 跳脫（PHP 端再跳脫會造成 &quot; 雙重編碼）
         if (file_exists(XOOPS_ROOT_PATH . "/themes/{$theme_name}/language/{$xoopsConfig['language']}/main.php")) {
             require_once XOOPS_ROOT_PATH . "/themes/{$theme_name}/language/{$xoopsConfig['language']}/main.php";
         }
@@ -668,7 +668,7 @@ function mk_config2($theme_id = '', $theme_name = '', $config2_file = '')
             $TadUpFiles_config2 = Tools::getTadUpFilesObj('config2');
             $config_name        = $config['name'];
             if (isset($config2_dbv[$config_name])) {
-                $value = ($config['type'] == 'checkbox' or $config['type'] == 'custom_zone') ? json_decode($config2_dbv[$config_name], true) : $myts->htmlSpecialChars($config2_dbv[$config_name]);
+                $value = ($config['type'] == 'checkbox' or $config['type'] == 'custom_zone') ? json_decode($config2_dbv[$config_name], true) : (string) ($config2_dbv[$config_name]);
 
             } else {
                 $value = '';
@@ -693,17 +693,17 @@ function mk_config2($theme_id = '', $theme_name = '', $config2_file = '')
 
             if ('bg_file' === $config['type']) {
                 // Utility::dd($config);
-                $config2[$k]['repeat']   = isset($config2_dbv[$config_name . '_repeat']) ? $myts->htmlSpecialChars($config2_dbv[$config_name . '_repeat']) : '';
-                $config2[$k]['position'] = isset($config2_dbv[$config_name . '_position']) ? $myts->htmlSpecialChars($config2_dbv[$config_name . '_position']) : '';
-                $config2[$k]['size']     = isset($config2_dbv[$config_name . '_size']) ? $myts->htmlSpecialChars($config2_dbv[$config_name . '_size']) : '';
+                $config2[$k]['repeat']   = isset($config2_dbv[$config_name . '_repeat']) ? (string) ($config2_dbv[$config_name . '_repeat']) : '';
+                $config2[$k]['position'] = isset($config2_dbv[$config_name . '_position']) ? (string) ($config2_dbv[$config_name . '_position']) : '';
+                $config2[$k]['size']     = isset($config2_dbv[$config_name . '_size']) ? (string) ($config2_dbv[$config_name . '_size']) : '';
             } elseif ('custom_zone' === $config['type']) {
                 $block = json_decode(str_replace(["\r", "\n"], "", $config2_dbv[$config_name . '_block'] ?? ''), true);
 
                 // $config2[$k]['bid'] = get_bid($block);
                 $config2[$k]['bid']          = $block['bid'] ?? '';
-                $config2[$k]['html_content'] = isset($config2_dbv[$config_name . '_html_content']) ? $myts->htmlSpecialChars($config2_dbv[$config_name . '_html_content']) : '';
-                $config2[$k]['fa_content']   = isset($config2_dbv[$config_name . '_fa_content']) ? $myts->htmlSpecialChars($config2_dbv[$config_name . '_fa_content']) : '';
-                $config2[$k]['menu_content'] = isset($config2_dbv[$config_name . '_menu_content']) ? $myts->htmlSpecialChars($config2_dbv[$config_name . '_menu_content']) : '';
+                $config2[$k]['html_content'] = isset($config2_dbv[$config_name . '_html_content']) ? (string) ($config2_dbv[$config_name . '_html_content']) : '';
+                $config2[$k]['fa_content']   = isset($config2_dbv[$config_name . '_fa_content']) ? (string) ($config2_dbv[$config_name . '_fa_content']) : '';
+                $config2[$k]['menu_content'] = isset($config2_dbv[$config_name . '_menu_content']) ? (string) ($config2_dbv[$config_name . '_menu_content']) : '';
 
                 $config2[$k]['html_content_desc'] = isset($config['html_content_desc']) ? $config['html_content_desc'] : '';
                 $config2[$k]['fa_content_desc']   = isset($config['fa_content_desc']) ? $config['fa_content_desc'] : '';
@@ -718,13 +718,13 @@ function mk_config2($theme_id = '', $theme_name = '', $config2_file = '')
                 $config2[$k]['bid'] = $block['bid'] ?? '';
 
                 if (in_array('html', $value)) {
-                    $config2[$k]['html_content'] = isset($config2_dbv[$config_name . '_content']) ? $myts->htmlSpecialChars($config2_dbv[$config_name . '_content']) : '';
+                    $config2[$k]['html_content'] = isset($config2_dbv[$config_name . '_content']) ? (string) ($config2_dbv[$config_name . '_content']) : '';
                 }
                 if (in_array('fa-icon', $value)) {
-                    $config2[$k]['fa_content'] = isset($config2_dbv[$config_name . '_content']) ? $myts->htmlSpecialChars($config2_dbv[$config_name . '_content']) : '';
+                    $config2[$k]['fa_content'] = isset($config2_dbv[$config_name . '_content']) ? (string) ($config2_dbv[$config_name . '_content']) : '';
                 }
                 if (in_array('menu', $value)) {
-                    $config2[$k]['menu_content'] = isset($config2_dbv[$config_name . '_content']) ? $myts->htmlSpecialChars($config2_dbv[$config_name . '_content']) : '';
+                    $config2[$k]['menu_content'] = isset($config2_dbv[$config_name . '_content']) ? (string) ($config2_dbv[$config_name . '_content']) : '';
                 }
 
                 $config2[$k]['html_content_desc'] = isset($config['html_content_desc']) ? $config['html_content_desc'] : '';
@@ -733,8 +733,8 @@ function mk_config2($theme_id = '', $theme_name = '', $config2_file = '')
                 $config2[$k]['type']              = 'custom_zone';
                 $pass_arr[]                       = $config_name . '_content';
             } elseif ('padding_margin' === $config['type']) {
-                $config2[$k]['mt'] = isset($config2_dbv[$config_name . '_mt']) ? $myts->htmlSpecialChars($config2_dbv[$config_name . '_mt']) : '';
-                $config2[$k]['mb'] = isset($config2_dbv[$config_name . '_mb']) ? $myts->htmlSpecialChars($config2_dbv[$config_name . '_mb']) : '';
+                $config2[$k]['mt'] = isset($config2_dbv[$config_name . '_mt']) ? (string) ($config2_dbv[$config_name . '_mt']) : '';
+                $config2[$k]['mb'] = isset($config2_dbv[$config_name . '_mb']) ? (string) ($config2_dbv[$config_name . '_mb']) : '';
             }
         }
 

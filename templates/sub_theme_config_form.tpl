@@ -111,8 +111,8 @@ document.addEventListener('click', function (event) {
 
 <script>
 window.TadThemesContrastText = {
-    pass: '<{$smarty.const._MA_TADTHEMES_CONTRAST_PASS_AAA|escape:'javascript'}>',
-    fail: '<{$smarty.const._MA_TADTHEMES_CONTRAST_FAIL_AAA|escape:'javascript'}>',
+    aaa: '<{$smarty.const._MA_TADTHEMES_CONTRAST_PASS_AAA|escape:'javascript'}>',
+    aa: '<{$smarty.const._MA_TADTHEMES_CONTRAST_PASS_AA|escape:'javascript'}>',
     ratio: '<{$smarty.const._MA_TADTHEMES_CONTRAST_RATIO|escape:'javascript'}>'
 };
 </script>

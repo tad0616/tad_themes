@@ -253,8 +253,8 @@ define('_MA_TADTHEMES_IMPORT_TRUST_WARNING', '警告：風格檔內含設定程�
 define('_MA_TADTHEMES_IMPORT_TRUST_CONFIRM', '確定要匯入此風格檔嗎？風格檔內含設定程式檔，匯入等於執行來源提供的 PHP 程式，請確認來源完全可信。');
 define('_MA_TADTHEMES_APPLY_TRUST_CONFIRM', '確定要套用此風格嗎？套用會載入該風格的設定程式檔，請確認來源完全可信。');
 define('_MA_TADTHEMES_CUSTOM_HTML_WARNING', '注意：此區 HTML／CSS／JavaScript 會原樣儲存並輸出至前台，請勿貼入不可信來源的程式碼。');
-define('_MA_TADTHEMES_CONTRAST_PASS_AAA', '通過 AAA');
-define('_MA_TADTHEMES_CONTRAST_FAIL_AAA', '未通過 AAA');
+define('_MA_TADTHEMES_CONTRAST_PASS_AAA', '符合 AAA');
+define('_MA_TADTHEMES_CONTRAST_PASS_AA', '符合 AA');
 
 // 佈景語系常數預設值：佈景已自行定義時不覆寫
 defined('TF_GOOGLE_TRANSLATE') || define('TF_GOOGLE_TRANSLATE', 'Google 翻譯');

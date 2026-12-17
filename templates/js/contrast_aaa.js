@@ -16,6 +16,7 @@
     'use strict';
 
     var AAA_RATIO = 7;
+    var AA_RATIO = 4.5;
     var fallbackPairs = {}; // displayId -> {color1, color2}
     var bound = false;
 
@@ -122,11 +123,19 @@
             displayEl.removeAttribute('title');
             return;
         }
-        var pass = ratio >= AAA_RATIO;
-        displayEl.textContent = ratio.toFixed(2) + ':1 ' + (pass ? text('pass', 'Passes AAA') : text('fail', 'Fails AAA'));
-        displayEl.style.color = pass ? '#14532d' : '#b91c1c';
+        var ratioText = ratio.toFixed(2) + ':1';
+        if (ratio >= AAA_RATIO) {
+            displayEl.textContent = ratioText + ' ' + text('aaa', 'AAA');
+            displayEl.style.color = '#14532d';
+        } else if (ratio >= AA_RATIO) {
+            displayEl.textContent = ratioText + ' ' + text('aa', 'AA');
+            displayEl.style.color = '#0c4a6e';
+        } else {
+            displayEl.textContent = ratioText;
+            displayEl.style.color = '#b91c1c';
+        }
         displayEl.style.fontWeight = '600';
-        displayEl.title = text('ratio', 'Contrast ratio') + ' ' + ratio.toFixed(2) + ':1 (AAA >= 7:1)';
+        displayEl.title = text('ratio', 'Contrast ratio') + ' ' + ratioText + ' (AA >= 4.5:1, AAA >= 7:1)';
     }
 
     // 與 tadtools 簽名相容：ContrastRatio(顯示元素id, 對方欄位id, 本身欄位id)

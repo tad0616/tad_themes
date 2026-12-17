@@ -195,9 +195,12 @@ class Tools
             return;
         }
 
-        // 佈景 config.php 未定義的欄位給空預設，避免未定義變數警告
+        // 佈景 config.php 未定義的欄位給空預設，避免未定義變數警告；
+        // 已由 config.php 定義的值（如 $theme_kind）不可覆蓋
         foreach (['theme_type', 'theme_width', 'lb_width', 'cb_width', 'rb_width', 'clb_width', 'crb_width', 'base_color', 'lb_color', 'cb_color', 'rb_color', 'margin_top', 'margin_bottom', 'bg_img', 'bg_color', 'bg_repeat', 'bg_size', 'bg_attachment', 'bg_position', 'logo_img', 'logo_position', 'navlogo_img', 'logo_top', 'logo_right', 'logo_bottom', 'logo_left', 'logo_center', 'theme_enable', 'slide_width', 'slide_height', 'font_size', 'font_color', 'link_color', 'hover_color', 'theme_kind', 'navbar_pos', 'navbar_bg_top', 'navbar_bg_bottom', 'navbar_hover', 'navbar_color', 'navbar_color_hover', 'navbar_icon', 'navbar_img', 'navbar_py', 'navbar_px'] as $default_key) {
-            $$default_key = '';
+            if (!isset($$default_key)) {
+                $$default_key = '';
+            }
         }
         foreach ($config_enable as $k => $v) {
             $$k = $v['default'] ?? '';
