@@ -266,3 +266,8 @@ defined('TF_HTML') || define('TF_HTML', 'HTML 自訂內容');
 defined('TF_FA_ICON') || define('TF_FA_ICON', '圖示連結');
 defined('TF_MENU') || define('TF_MENU', '選單');
 define('_MA_TADTHEMES_REFRESH_STYLES', '重新整理遠端風格清單');
+define('_MA_TADTHEMES_CONFIG_FILTER_PLACEHOLDER', '搜尋風格名稱或日期…');
+define('_MA_TADTHEMES_CONFIG_FILTER_CLEAR', '清除搜尋');
+define('_MA_TADTHEMES_CONFIG_FILTER_TOTAL', '共 %d 組風格');
+define('_MA_TADTHEMES_CONFIG_FILTER_MATCHED', '顯示 %1$d / %2$d 組');
+define('_MA_TADTHEMES_CONFIG_FILTER_EMPTY', '找不到符合條件的風格檔');

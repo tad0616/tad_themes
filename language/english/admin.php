@@ -264,3 +264,8 @@ defined('TF_HTML') || define('TF_HTML', 'Custom HTML');
 defined('TF_FA_ICON') || define('TF_FA_ICON', 'Icon links');
 defined('TF_MENU') || define('TF_MENU', 'Menu');
 define('_MA_TADTHEMES_REFRESH_STYLES', 'Refresh remote style list');
+define('_MA_TADTHEMES_CONFIG_FILTER_PLACEHOLDER', 'Filter styles by name or date...');
+define('_MA_TADTHEMES_CONFIG_FILTER_CLEAR', 'Clear filter');
+define('_MA_TADTHEMES_CONFIG_FILTER_TOTAL', '%d styles');
+define('_MA_TADTHEMES_CONFIG_FILTER_MATCHED', 'Showing %1$d of %2$d');
+define('_MA_TADTHEMES_CONFIG_FILTER_EMPTY', 'No matching style files found');

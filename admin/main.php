@@ -519,6 +519,15 @@ function tad_themes_form($mode = '')
             closedir($dh);
         }
     }
+    // 依修改時間由新到舊排序（缺少 config.php 的空目錄排最後）
+    uksort($theme_config_list, function ($a, $b) {
+        $ta = strtotime($a) ?: 0;
+        $tb = strtotime($b) ?: 0;
+        if ($ta === $tb) {
+            return strcmp($b, $a);
+        }
+        return $tb <=> $ta;
+    });
 
     // 找出區塊
     $blocks = [];

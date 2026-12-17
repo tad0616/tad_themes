@@ -1,3 +1,32 @@
+Tad Themes 8.9 (Released 2026-12-17)
+====================================
+1. Show a dedicated message on token timeout instead of a misleading permission error, and give a clear message when non-administrators access the settings page
+2. Fixed duplicate onchange attributes and aria-live on contrast hints; renamed navbar position options and added fixed/sticky behavior notes
+3. Fixed hardcoded school2019 path and label/id in background image selection; prevented deleting images in use and explained the difference between "None" and "Delete"
+4. Added input validation on save (color formats, menu whitelists, block and config2 field guards) and added template output escaping
+5. Hardened path security (theme name validation, ownership check on delete, fixed remote download directory, archive extraction limits, and symlink protection)
+6. Preserved the active tab after saving, added confirmation before applying block appearance to all positions, and stopped exposing full server paths in export messages
+7. Improved accessibility (label associations, form nesting, keyboard focus dropdown for top menu, nav landmark and rel attributes for vertical menu)
+8. Removed deprecated curl_close() for PHP 8.5, fixed undefined index warnings, and added safeguards to config export
+9. Migrated tables to InnoDB and utf8mb4 with automatic migration on upgrade (please back up before updating)
+10. Aligned fresh-install and upgrade table definitions, added a composite index on menus, and widened color columns
+11. Prevented module updates from overwriting manual width settings and properly reported upgrade failures
+12. Filtered menu blocks by active status and readable groups on the frontend
+13. Added local draft auto-saving to the settings form so unsaved changes can be restored after token timeout or accidental closure
+14. Updated contrast hints to show WCAG AAA (7:1) or AA (4.5:1) badges (ratio only if below AA) with dynamically generated color pairs
+15. Added trust warnings for style imports and custom HTML, and unified admin access to system administrators
+16. Stopped automatically expanding allowed themes or fetching remote style lists on GET requests, and switched style packages to safe streaming downloads
+17. Disallowed HTML files in imported assets and added SVG sanitization
+18. Switched SQL queries to prepared statements and migrated input handling toward Xmf\Request
+19. Removed unused contrast JS and legacy dZip library
+20. Fixed draft loss when submitting after token timeout and fixed returning to the wrong tab after clicking inner block-appearance tabs
+21. Moved "Theme Profile Manager" below the right-column Save button and fixed invisible text on the "Refresh remote style list" button
+22. Fixed an issue where applying a style cleared theme_kind, causing preview and layout calculation errors
+23. Fixed quotes and special characters in extra settings fields displaying as &quot;
+24. Fixed an issue where applying a style only partially updated extra settings on the first attempt
+25. Added live keyword search, item count, and a fixed-height scrollable container to the right-column style profile list
+26. Sorted the style profile list from newest to oldest by modification time
+
 Tad Themes 8.8 (Released 2026-12-14)
 ====================================
 1. Fixed an issue where vertical menu blocks could throw a missing Tools class error

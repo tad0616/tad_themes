@@ -49,47 +49,116 @@
 </div>
 
 <{if $theme_config_list|default:false}>
-    <table class="tt-table">
-        <caption class="visually-hidden"><{$smarty.const._MA_TADTHEMES_MANAGER}></caption>
-        <tbody>
-            <{foreach from=$theme_config_list key=date item=title}>
-                <tr>
-                    <td>
-                        <div class="tt-config-item-name"><{$title|default:''|escape:'html'}></div>
-                        <div class="tt-config-item-date"><{$date|default:''}></div>
-                    </td>
-                    <td>
-                        <div class="tt-config-actions">
-                            <form method="post" action="main.php" onsubmit="return confirm('<{$smarty.const._MA_TADTHEMES_APPLY_TRUST_CONFIRM|escape:'javascript'}>');">
-                                <{$xoops_token}>
-                                <input type="hidden" name="op" value="apply_config">
-                                <input type="hidden" name="theme_config_name" value="<{$title|default:''|escape:'html'}>">
-                                <input type="hidden" name="theme_id" value="<{$theme_id|default:''|escape:'html'}>">
-                                <input type="hidden" name="theme_name" value="<{$theme_name|default:''|escape:'html'}>">
-                                <button type="submit" class="btn btn-sm btn-info"><{$smarty.const._MA_TADTHEMES_APPLY}></button>
-                            </form>
-                            <form method="post" action="main.php">
-                                <{$xoops_token}>
-                                <input type="hidden" name="op" value="download_zip">
-                                <input type="hidden" name="theme_config_name" value="<{$title|default:''|escape:'html'}>">
-                                <input type="hidden" name="theme_id" value="<{$theme_id|default:''|escape:'html'}>">
-                                <input type="hidden" name="theme_name" value="<{$theme_name|default:''|escape:'html'}>">
-                                <button type="submit" class="btn btn-sm btn-success"><{$smarty.const._MA_TADTHEMES_DOWNLOAD}></button>
-                            </form>
-                            <form method="post" action="main.php">
-                                <{$xoops_token}>
-                                <input type="hidden" name="op" value="delete_theme_config">
-                                <input type="hidden" name="theme_config_name" value="<{$title|default:''|escape:'html'}>">
-                                <input type="hidden" name="theme_id" value="<{$theme_id|default:''|escape:'html'}>">
-                                <input type="hidden" name="theme_name" value="<{$theme_name|default:''|escape:'html'}>">
-                                <button type="submit" class="btn btn-sm btn-danger delete-theme-config"><i class="fa fa-trash" aria-hidden="true"></i> <{$smarty.const._TAD_DEL}></button>
-                            </form>
-                        </div>
-                    </td>
-                </tr>
-            <{/foreach}>
-        </tbody>
-    </table>
+    <div class="tt-config-filter-bar"
+         data-total-tpl="<{$smarty.const._MA_TADTHEMES_CONFIG_FILTER_TOTAL|escape:'html'}>"
+         data-matched-tpl="<{$smarty.const._MA_TADTHEMES_CONFIG_FILTER_MATCHED|escape:'html'}>">
+        <div class="input-group">
+            <input type="search" id="tt_config_filter" class="form-control" placeholder="<{$smarty.const._MA_TADTHEMES_CONFIG_FILTER_PLACEHOLDER|escape:'html'}>" aria-label="<{$smarty.const._MA_TADTHEMES_CONFIG_FILTER_PLACEHOLDER|escape:'html'}>">
+            <button type="button" id="tt_config_filter_clear" class="btn btn-outline-secondary d-none" aria-label="<{$smarty.const._MA_TADTHEMES_CONFIG_FILTER_CLEAR|escape:'html'}>" title="<{$smarty.const._MA_TADTHEMES_CONFIG_FILTER_CLEAR|escape:'html'}>">
+                <i class="fa fa-times" aria-hidden="true"></i>
+            </button>
+        </div>
+        <div id="tt_config_filter_count" class="tt-config-filter-meta" role="status" aria-live="polite"></div>
+    </div>
+
+    <div class="tt-config-list-scroll" tabindex="0" aria-label="<{$smarty.const._MA_TADTHEMES_MANAGER|escape:'html'}>">
+        <table class="tt-table" id="tt_config_table">
+            <caption class="visually-hidden"><{$smarty.const._MA_TADTHEMES_MANAGER}></caption>
+            <tbody>
+                <{foreach from=$theme_config_list key=date item=title}>
+                    <tr class="tt-config-row" data-config-search="<{$title|default:''|escape:'html'}> <{$date|default:''|escape:'html'}>">
+                        <td>
+                            <div class="tt-config-item-name"><{$title|default:''|escape:'html'}></div>
+                            <div class="tt-config-item-date"><{$date|default:''}></div>
+                        </td>
+                        <td>
+                            <div class="tt-config-actions">
+                                <form method="post" action="main.php" onsubmit="return confirm('<{$smarty.const._MA_TADTHEMES_APPLY_TRUST_CONFIRM|escape:'javascript'}>');">
+                                    <{$xoops_token}>
+                                    <input type="hidden" name="op" value="apply_config">
+                                    <input type="hidden" name="theme_config_name" value="<{$title|default:''|escape:'html'}>">
+                                    <input type="hidden" name="theme_id" value="<{$theme_id|default:''|escape:'html'}>">
+                                    <input type="hidden" name="theme_name" value="<{$theme_name|default:''|escape:'html'}>">
+                                    <button type="submit" class="btn btn-sm btn-info"><{$smarty.const._MA_TADTHEMES_APPLY}></button>
+                                </form>
+                                <form method="post" action="main.php">
+                                    <{$xoops_token}>
+                                    <input type="hidden" name="op" value="download_zip">
+                                    <input type="hidden" name="theme_config_name" value="<{$title|default:''|escape:'html'}>">
+                                    <input type="hidden" name="theme_id" value="<{$theme_id|default:''|escape:'html'}>">
+                                    <input type="hidden" name="theme_name" value="<{$theme_name|default:''|escape:'html'}>">
+                                    <button type="submit" class="btn btn-sm btn-success"><{$smarty.const._MA_TADTHEMES_DOWNLOAD}></button>
+                                </form>
+                                <form method="post" action="main.php">
+                                    <{$xoops_token}>
+                                    <input type="hidden" name="op" value="delete_theme_config">
+                                    <input type="hidden" name="theme_config_name" value="<{$title|default:''|escape:'html'}>">
+                                    <input type="hidden" name="theme_id" value="<{$theme_id|default:''|escape:'html'}>">
+                                    <input type="hidden" name="theme_name" value="<{$theme_name|default:''|escape:'html'}>">
+                                    <button type="submit" class="btn btn-sm btn-danger delete-theme-config"><i class="fa fa-trash" aria-hidden="true"></i> <{$smarty.const._TAD_DEL}></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                <{/foreach}>
+            </tbody>
+        </table>
+        <div id="tt_config_filter_empty" class="tt-config-empty d-none" role="status"><{$smarty.const._MA_TADTHEMES_CONFIG_FILTER_EMPTY}></div>
+    </div>
+
+    <script>
+    <{literal}>
+    (function () {
+        var bar = document.querySelector('.tt-config-filter-bar');
+        var input = document.getElementById('tt_config_filter');
+        var clearBtn = document.getElementById('tt_config_filter_clear');
+        var countEl = document.getElementById('tt_config_filter_count');
+        var emptyEl = document.getElementById('tt_config_filter_empty');
+        var rows = Array.prototype.slice.call(document.querySelectorAll('#tt_config_table tbody tr.tt-config-row'));
+        if (!bar || !input || !countEl) {
+            return;
+        }
+        var total = rows.length;
+        var totalTpl = bar.getAttribute('data-total-tpl') || '%d';
+        var matchedTpl = bar.getAttribute('data-matched-tpl') || '%1$d / %2$d';
+
+        function applyFilter() {
+            var keyword = (input.value || '').trim().toLowerCase();
+            var visible = 0;
+            rows.forEach(function (row) {
+                var text = (row.getAttribute('data-config-search') || '').toLowerCase();
+                var matched = !keyword || text.indexOf(keyword) !== -1;
+                row.classList.toggle('d-none', !matched);
+                if (matched) {
+                    visible++;
+                }
+            });
+
+            if (clearBtn) {
+                clearBtn.classList.toggle('d-none', !keyword);
+            }
+            if (emptyEl) {
+                emptyEl.classList.toggle('d-none', visible > 0);
+            }
+            if (keyword) {
+                countEl.textContent = matchedTpl.replace('%1$d', String(visible)).replace('%2$d', String(total));
+            } else {
+                countEl.textContent = totalTpl.replace('%d', String(total));
+            }
+        }
+
+        input.addEventListener('input', applyFilter);
+        if (clearBtn) {
+            clearBtn.addEventListener('click', function () {
+                input.value = '';
+                applyFilter();
+                input.focus();
+            });
+        }
+        applyFilter();
+    })();
+    <{/literal}>
+    </script>
 <{/if}>
 
 <script>
