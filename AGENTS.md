@@ -13,7 +13,7 @@
 | 命名空間 | `XoopsModules\Tad_themes`(PSR-4,`class/` 由 `preloads/core.php` → `preloads/autoloader.php` 自動載入) |
 | 版本 | 見 `xoops_version.php` 的 `$modversion['version']`,須與 `README` 最上方版本一致 |
 | 相容範圍 | XOOPS 2.5.11 以上與 2.7.x 同一份程式碼;PHP 8.3 / 8.4 / 8.5;Smarty 3 / 4 / 5 |
-| 依賴 | `modules/tadtools/`(Utility、TadUpFiles 等)、`themes/` 下各佈景的 `config.php`、`config2_*.php` |
+| 依賴 | `modules/tadtools/`(Utility、TadFiles 等,需 4.1.3 以上)、`themes/` 下各佈景的 `config.php`、`config2_*.php` |
 
 ### 目錄結構
 
@@ -43,8 +43,8 @@ sql/               mysql.sql
   `config2_*.php` 決定;`Tools::$config2_files_arr` 對應設定分頁與模板,新增分頁時兩邊要一致。
 - 儲存設定後要清掉 `XOOPS_VAR_PATH/data/{佈景名稱}_setup.json`(`Tools::del_theme_json()`),
   佈景才會讀到新設定;也會透過 `Tools::update_tadtools_setup()` 同步 tadtools 的佈景設定。
-- 上傳檔(logo、背景、區塊標題背景等)一律透過 `Tools::getTadUpFilesObj($type, $theme_set)` 取得
-  TadUpFiles 物件,不要自行處理上傳路徑。
+- 上傳檔(logo、背景、區塊標題背景等)一律透過 `Tools::theme_files($type, $theme_set)` 取得
+  TadFiles 物件,不要自行處理上傳路徑;`Tools::getTadUpFilesObj()` 只保留給 `school` 等外部模組使用。
 - `class/Tools.php` 被後台與升級程式大量呼叫,修改公開方法前先查完整呼叫端。
 - 區塊選單(`templates/blocks/vertical_bootstrap_menu.tpl` 等)要兼顧無障礙(連結標題、aria 屬性)。
 - 後台主表單有 localStorage 草稿(`tad_themes_draft_<佈景名>`,排除 token/password/file,送出清除);
