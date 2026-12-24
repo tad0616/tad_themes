@@ -1,3 +1,9 @@
+Tad Themes 9.0 (Released 2026-12-24)
+====================================
+1. Theme images now use the new attachment tool, which requires TadTools 4.1.3 or later
+2. Slider images can now be reordered with buttons as well as by dragging
+3. If an image does not meet the requirements, the other images and settings are still saved, and a message identifies the problem file
+
 Tad Themes 8.9 (Released 2026-12-17)
 ====================================
 1. Show a dedicated message on token timeout instead of a misleading permission error, and give a clear message when non-administrators access the settings page
