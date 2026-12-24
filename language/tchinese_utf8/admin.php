@@ -274,3 +274,4 @@ define('_MA_TADTHEMES_CONFIG_FILTER_CLEAR', '清除搜尋');
 define('_MA_TADTHEMES_CONFIG_FILTER_TOTAL', '共 %d 組風格');
 define('_MA_TADTHEMES_CONFIG_FILTER_MATCHED', '顯示 %1$d / %2$d 組');
 define('_MA_TADTHEMES_CONFIG_FILTER_EMPTY', '找不到符合條件的風格檔');
+define('_MA_TADTHEMES_NEED_TADTOOLS', '此功能需要 TadTools 4.1.3 以上版本，請先升級 TadTools 模組。');

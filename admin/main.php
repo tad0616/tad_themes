@@ -105,6 +105,7 @@ switch ($op) {
             exit;
         }
         $theme_id = insert_tad_themes();
+        Tools::show_upload_errors('main.php');
         header('Location: main.php');
         exit;
 
@@ -116,6 +117,7 @@ switch ($op) {
         }
         update_tad_themes($theme_id, $theme_name);
         Tools::del_theme_json($theme_name);
+        Tools::show_upload_errors('main.php');
         header('Location: main.php');
         exit;
 
@@ -413,30 +415,25 @@ function tad_themes_form($mode = '')
     $FormValidator = new FormValidator('#myForm', true);
     $FormValidator->render();
 
-    $TadUpFilesBg = Tools::getTadUpFilesObj('bg', $theme_name);
-    $xoopsTpl->assign('upform_bg', $TadUpFilesBg->upform(false, 'bg', null, false));
+    // 圖檔已另外列出供選擇的欄位，上傳欄位不再顯示既有檔案（edit: 'none'）
+    $bg_files = Tools::theme_files('bg', $theme_name)->item('bg', $theme_id);
+    $xoopsTpl->assign('upform_bg', $bg_files->form('bg', edit: 'none'));
+    $xoopsTpl->assign('all_bg', $bg_files->legacyForSmarty());
 
-    $TadUpFilesBg->set_col('bg', $theme_id);
-    $xoopsTpl->assign('all_bg', $TadUpFilesBg->get_file_for_smarty());
+    $slide_files = Tools::theme_files('slide', $theme_name)->item('slide', $theme_id);
+    $xoopsTpl->assign('upform_slide', $slide_files->form('slide'));
 
-    $TadUpFilesSlide = Tools::getTadUpFilesObj('slide', $theme_name);
-    $TadUpFilesSlide->set_col('slide', $theme_id);
-    $xoopsTpl->assign('upform_slide', $TadUpFilesSlide->upform(true, 'slide', null, true));
+    $logo_files = Tools::theme_files('logo', $theme_name)->item('logo', $theme_id);
+    $xoopsTpl->assign('all_logo', $logo_files->legacyForSmarty());
+    $xoopsTpl->assign('upform_logo', $logo_files->form('logo', edit: 'none'));
 
-    $TadUpFilesLogo = Tools::getTadUpFilesObj('logo', $theme_name);
-    $TadUpFilesLogo->set_col('logo', $theme_id);
-    $xoopsTpl->assign('all_logo', $TadUpFilesLogo->get_file_for_smarty());
-    $xoopsTpl->assign('upform_logo', $TadUpFilesLogo->upform(true, 'logo', null, false));
+    $navlogo_files = Tools::theme_files('navlogo', $theme_name)->item('navlogo', $theme_id);
+    $xoopsTpl->assign('all_navlogo', $navlogo_files->legacyForSmarty());
+    $xoopsTpl->assign('upform_navlogo', $navlogo_files->form('navlogo', edit: 'none'));
 
-    $TadUpFilesNavLogo = Tools::getTadUpFilesObj('navlogo', $theme_name);
-    $TadUpFilesNavLogo->set_col('navlogo', $theme_id);
-    $xoopsTpl->assign('all_navlogo', $TadUpFilesNavLogo->get_file_for_smarty());
-    $xoopsTpl->assign('upform_navlogo', $TadUpFilesNavLogo->upform(false, 'navlogo', null, false));
-
-    $TadUpFilesNavBg = Tools::getTadUpFilesObj('nav_bg', $theme_name);
-    $TadUpFilesNavBg->set_col('navbar_img', $theme_id);
-    $xoopsTpl->assign('all_navbar_img', $TadUpFilesNavBg->get_file_for_smarty());
-    $xoopsTpl->assign('upform_navbar_img', $TadUpFilesNavBg->upform(false, 'navbar_img', null, false));
+    $navbar_files = Tools::theme_files('nav_bg', $theme_name)->item('navbar_img', $theme_id);
+    $xoopsTpl->assign('all_navbar_img', $navbar_files->legacyForSmarty());
+    $xoopsTpl->assign('upform_navbar_img', $navbar_files->form('navbar_img', edit: 'none'));
 
     $xoopsTpl->assign('op', $op);
 
@@ -674,8 +671,7 @@ function mk_config2($theme_id = '', $theme_name = '', $config2_file = '')
         $config2_dbv = get_config2_dbv($theme_id);
 
         foreach ($theme_config as $k => $config) {
-            $TadUpFiles_config2 = Tools::getTadUpFilesObj('config2');
-            $config_name        = $config['name'];
+            $config_name = $config['name'];
             if (isset($config2_dbv[$config_name])) {
                 $value = ($config['type'] == 'checkbox' or $config['type'] == 'custom_zone') ? json_decode($config2_dbv[$config_name], true) : (string) ($config2_dbv[$config_name]);
 
@@ -699,9 +695,9 @@ function mk_config2($theme_id = '', $theme_name = '', $config2_file = '')
 
             if ('file' === $config['type'] or 'bg_file' === $config['type']) {
                 Tools::import_img($config['default'], "config2_{$config_name}", $theme_id, '');
-                $TadUpFiles_config2->set_col("config2_{$config_name}", $theme_id);
-                $config2[$k]['form'] = $TadUpFiles_config2->upform(false, "config2_{$config_name}", null, false);
-                $config2[$k]['list'] = $TadUpFiles_config2->get_file_for_smarty();
+                $config_files        = Tools::theme_files('config2')->item("config2_{$config_name}", $theme_id);
+                $config2[$k]['form'] = $config_files->form("config2_{$config_name}", edit: 'none');
+                $config2[$k]['list'] = $config_files->legacyForSmarty();
             }
 
             if ('bg_file' === $config['type']) {
@@ -1196,21 +1192,11 @@ function insert_tad_themes()
 
     $TadDataCenter->set_col('theme_id', $theme_id);
     $TadDataCenter->saveData();
-    $TadUpFilesSlide = Tools::getTadUpFilesObj('slide', $theme_name);
-    $TadUpFilesSlide->set_col('slide', $theme_id);
-    $TadUpFilesSlide->upload_file('slide', 1920, null, null, '', true);
-    $TadUpFilesBg = Tools::getTadUpFilesObj('bg', $theme_name);
-    $TadUpFilesBg->set_col('bg', $theme_id);
-    $TadUpFilesBg->upload_file('bg', 2048, null, null, '', true);
-    $TadUpFilesLogo = Tools::getTadUpFilesObj('logo', $theme_name);
-    $TadUpFilesLogo->set_col('logo', $theme_id);
-    $TadUpFilesLogo->upload_file('logo', 2048, null, null, '', true);
-    $TadUpFilesNavLogo = Tools::getTadUpFilesObj('navlogo', $theme_name);
-    $TadUpFilesNavLogo->set_col('navlogo', $theme_id);
-    $TadUpFilesNavLogo->upload_file('navlogo', null, null, null, '', true);
-    $TadUpFilesNavBg = Tools::getTadUpFilesObj('nav_bg', $theme_name);
-    $TadUpFilesNavBg->set_col('navbar_img', $theme_id);
-    $TadUpFilesNavBg->upload_file('navbar_img', null, null, null, '', true);
+    Tools::save_theme_files('slide', $theme_name, 'slide', $theme_id);
+    Tools::save_theme_files('bg', $theme_name, 'bg', $theme_id, 2048);
+    Tools::save_theme_files('logo', $theme_name, 'logo', $theme_id, 2048);
+    Tools::save_theme_files('navlogo', $theme_name, 'navlogo', $theme_id);
+    Tools::save_theme_files('nav_bg', $theme_name, 'navbar_img', $theme_id);
     //儲存區塊設定
     Tools::save_blocks($theme_id);
 
@@ -1390,31 +1376,21 @@ function update_tad_themes($theme_id = '', $theme_name = '')
 
     Utility::mk_dir(XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}");
 
-    $TadUpFilesSlide = Tools::getTadUpFilesObj('slide', $theme_name);
-    $TadUpFilesSlide->set_col('slide', $theme_id);
-    $TadUpFilesSlide->upload_file('slide', 1920, null, null, '', true);
+    Tools::save_theme_files('slide', $theme_name, 'slide', $theme_id);
 
-    $TadUpFilesBg = Tools::getTadUpFilesObj('bg', $theme_name);
-    $TadUpFilesBg->set_col('bg', $theme_id);
-    $bg_img = $TadUpFilesBg->upload_file('bg', 2048, null, null, '', true);
+    $bg_img = Tools::save_theme_files('bg', $theme_name, 'bg', $theme_id, 2048);
     if ($bg_img) {
         update_theme('bg_img', $bg_img, $theme_id);
     }
-    $TadUpFilesLogo = Tools::getTadUpFilesObj('logo', $theme_name);
-    $TadUpFilesLogo->set_col('logo', $theme_id);
-    $logo_img = $TadUpFilesLogo->upload_file('logo', 2048, null, null, '', true);
+    $logo_img = Tools::save_theme_files('logo', $theme_name, 'logo', $theme_id, 2048);
     if ($logo_img) {
         update_theme('logo_img', $logo_img, $theme_id);
     }
-    $TadUpFilesNavLogo = Tools::getTadUpFilesObj('navlogo', $theme_name);
-    $TadUpFilesNavLogo->set_col('navlogo', $theme_id);
-    $navlogo_img = $TadUpFilesNavLogo->upload_file('navlogo', null, null, null, '', true);
+    $navlogo_img = Tools::save_theme_files('navlogo', $theme_name, 'navlogo', $theme_id);
     if ($navlogo_img) {
         update_theme('navlogo_img', $navlogo_img, $theme_id);
     }
-    $TadUpFilesNavBg = Tools::getTadUpFilesObj('nav_bg', $theme_name);
-    $TadUpFilesNavBg->set_col('navbar_img', $theme_id);
-    $navbar_img = $TadUpFilesNavBg->upload_file('navbar_img', null, null, null, '', true);
+    $navbar_img = Tools::save_theme_files('nav_bg', $theme_name, 'navbar_img', $theme_id);
     if ($navbar_img) {
         update_theme('navbar_img', $navbar_img, $theme_id);
     }
@@ -1532,55 +1508,41 @@ function delete_tad_themes($theme_id = '')
     // Utility::mk_dir(XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}_bak");
 
     Utility::delete_directory(XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/slide/thumbs");
-    $TadUpFilesSlide = Tools::getTadUpFilesObj('slide', $theme_name);
-    $TadUpFilesSlide->set_col('slide', $theme_id);
-    $TadUpFilesSlide->del_files();
+    Tools::theme_files('slide', $theme_name)->item('slide', $theme_id)->deleteAll();
     Utility::delete_directory(XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/slide");
 
     Utility::delete_directory(XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/bg/thumbs");
-    $TadUpFilesBg = Tools::getTadUpFilesObj('bg', $theme_name);
-    $TadUpFilesBg->set_col('bg', $theme_id);
-    $TadUpFilesBg->del_files();
+    Tools::theme_files('bg', $theme_name)->item('bg', $theme_id)->deleteAll();
     Utility::delete_directory(XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/bg");
 
     Utility::delete_directory(XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/logo/thumbs");
-    $TadUpFilesLogo = Tools::getTadUpFilesObj('logo', $theme_name);
-    $TadUpFilesLogo->set_col('logo', $theme_id);
-    $TadUpFilesLogo->del_files();
+    Tools::theme_files('logo', $theme_name)->item('logo', $theme_id)->deleteAll();
     Utility::delete_directory(XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/logo");
 
     Utility::delete_directory(XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/navlogo/thumbs");
-    $TadUpFilesNavLogo = Tools::getTadUpFilesObj('navlogo', $theme_name);
-    $TadUpFilesNavLogo->set_col('navlogo', $theme_id);
-    $TadUpFilesNavLogo->del_files();
+    Tools::theme_files('navlogo', $theme_name)->item('navlogo', $theme_id)->deleteAll();
     Utility::delete_directory(XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/navlogo");
 
     Utility::delete_directory(XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/nav_bg/thumbs");
-    $TadUpFilesNavBg = Tools::getTadUpFilesObj('nav_bg', $theme_name);
-    $TadUpFilesNavBg->set_col('nav_bg', $theme_id);
-    $TadUpFilesNavBg->del_files();
+    Tools::theme_files('nav_bg', $theme_name)->item('nav_bg', $theme_id)->deleteAll();
     Utility::delete_directory(XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/navbar_img");
 
-    $TadUpFilesBt_bg = Tools::getTadUpFilesObj("bt_bg", $theme_name);
     Utility::delete_directory(XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/bt_bg/thumbs");
-    $TadUpFilesBt_bg = Tools::getTadUpFilesObj('bt_bg', $theme_name);
-    $TadUpFilesBt_bg->set_col('bt_bg', $theme_id);
-    $TadUpFilesBt_bg->del_files();
+    Tools::theme_files('bt_bg', $theme_name)->item('bt_bg', $theme_id)->deleteAll();
     Utility::delete_directory(XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/bt_bg");
 
     Tools::del_theme_json($theme_name);
 
-    $TadUpFilesBt_bg = Tools::getTadUpFilesObj("bt_bg", $theme_name);
+    $bt_bg_files = Tools::theme_files('bt_bg', $theme_name);
     foreach (Tools::$block_position_title as $position => $title) {
         Utility::delete_directory(XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/bt_bg_{$position}/thumbs");
-        $TadUpFilesBt_bg->set_col("bt_bg_{$position}", $theme_id);
-        $TadUpFilesBt_bg->del_files();
+        $bt_bg_files->item("bt_bg_{$position}", $theme_id)->deleteAll();
         Utility::delete_directory(XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/bt_bg_{$position}");
     }
 
     //額外佈景設定
     Utility::delete_directory(XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/config2/thumbs");
-    $TadUpFiles_config2 = Tools::getTadUpFilesObj('config2');
+    $config_files = Tools::theme_files('config2');
 
     if (file_exists(XOOPS_ROOT_PATH . "/themes/{$theme_name}/language/{$xoopsConfig['language']}/main.php")) {
         require XOOPS_ROOT_PATH . "/themes/{$theme_name}/language/{$xoopsConfig['language']}/main.php";
@@ -1599,8 +1561,7 @@ function delete_tad_themes($theme_id = '')
         if (!empty($theme_config)) {
             foreach ($theme_config as $k => $config) {
                 if ('file' === $config['type']) {
-                    $TadUpFiles_config2->set_col("config2_{$config['name']}", $theme_id);
-                    $TadUpFiles_config2->del_files();
+                    $config_files->item("config2_{$config['name']}", $theme_id)->deleteAll();
                 }
             }
         }
@@ -1669,9 +1630,8 @@ function get_blocks_values($theme_id = '', $block_position = '')
         $mydb[$block_position] = $all;
     }
 
-    $TadUpFilesBt_bg = Tools::getTadUpFilesObj("bt_bg", $theme_name);
-    $TadUpFilesBt_bg->set_col("bt_bg", 0);
-    $def_bt_bg = $TadUpFilesBt_bg->get_file();
+    $bt_bg_files = Tools::theme_files('bt_bg', $theme_name);
+    $def_bt_bg   = $bt_bg_files->item('bt_bg', 0)->legacyForSmarty();
 
     $i      = 0;
     $values = [];
@@ -1684,15 +1644,12 @@ function get_blocks_values($theme_id = '', $block_position = '')
         }
         $values[$i]['title'] = $title;
 
-        $TadUpFilesBt_bg = Tools::getTadUpFilesObj("bt_bg", $theme_name);
-
-        $TadUpFilesBt_bg->set_col("bt_bg_{$position}", $theme_id);
-        $values[$i]['all_bt_bg'] = $TadUpFilesBt_bg->get_file();
+        $position_files          = $bt_bg_files->item("bt_bg_{$position}", $theme_id);
+        $values[$i]['all_bt_bg'] = $position_files->legacyForSmarty();
         if (empty($values[$i]['all_bt_bg'])) {
-            // $TadUpFilesBt_bg->set_col("bt_bg", $theme_id);
             $values[$i]['all_bt_bg'] = $def_bt_bg;
         }
-        $values[$i]['upform_bt_bg'] = $TadUpFilesBt_bg->upform(false, "bt_bg_{$position}", null, false);
+        $values[$i]['upform_bt_bg'] = $position_files->form("bt_bg_{$position}", edit: 'none');
         $i++;
     }
 

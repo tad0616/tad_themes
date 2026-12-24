@@ -6,7 +6,11 @@ defined('XOOPS_ROOT_PATH') || exit('Restricted access');
 
 use Xmf\Request;
 use XoopsModules\Tadtools\TadDataCenter;
+use XoopsModules\Tadtools\TadFiles;
+use XoopsModules\Tadtools\TadFiles\TadFilesException;
+use XoopsModules\Tadtools\TadFiles\UploadException;
 use XoopsModules\Tadtools\TadUpFiles;
+use XoopsModules\Tadtools\TadUpFilesMime;
 use XoopsModules\Tadtools\Utility;
 
 /*
@@ -393,8 +397,70 @@ class Tools
         Utility::full_copy($source, $target);
     }
 
+    // 上傳時未通過檢查的原因，等其他設定都存好後由 show_upload_errors() 顯示
+    private static $upload_errors = [];
+
+    /**
+     * 本模組的附件物件；目錄參數見 TadFiles::module()
+     *
+     * @return TadFiles
+     */
+    public static function tad_files($subdir, $file_dir = '/file', $image_dir = '/image', $thumb_dir = '/image/.thumbs')
+    {
+        if (!class_exists(TadFiles::class)) {
+            xoops_loadLanguage('admin', 'tad_themes');
+            redirect_header(XOOPS_URL . '/', 5, _MA_TADTHEMES_NEED_TADTOOLS);
+        }
+
+        return TadFiles::module('tad_themes', $subdir, $file_dir, $image_dir, $thumb_dir);
+    }
+
+    /**
+     * 佈景圖檔的附件物件：圖檔在 uploads/tad_themes/{佈景}/{類型}，縮圖在其下的 thumbs
+     *
+     * @param string $type 圖檔類型（'bt_bg', 'config2', 'slide', 'bg', 'logo', 'navlogo', 'nav_bg'等）
+     * @param string $theme_set 佈景名稱，如果為空則使用目前佈景
+     * @return TadFiles
+     */
+    public static function theme_files($type = 'bt_bg', $theme_set = '')
+    {
+        global $xoopsConfig;
+        if (empty($theme_set)) {
+            $theme_set = $xoopsConfig['theme_set'];
+        }
+
+        return self::tad_files("/{$theme_set}/{$type}", '', '', '/thumbs');
+    }
+
+    /**
+     * 儲存表單上傳的佈景圖檔，並刪除勾選的圖檔；欄位名稱同 $name
+     *
+     * @param string $allow 允許的副檔名，如 'png;jpg'，空字串為預設清單
+     * @return string 最後一個上傳檔案的檔名，沒有上傳時為空字串
+     */
+    public static function save_theme_files($type, $theme_set, $name, $theme_id, $max_width = 1920, $allow = '')
+    {
+        $item = self::theme_files($type, $theme_set)->item($name, $theme_id);
+        try {
+            return $item->saveForm($name, maxWidth: $max_width, description: '', allow: $allow ?: TadUpFilesMime::DEFAULT_ALLOW_EXTS)->lastFileName();
+        } catch (TadFilesException $e) {
+            self::$upload_errors[] = $e->getMessage();
+
+            return $e instanceof UploadException ? $e->result->lastFileName() : '';
+        }
+    }
+
+    // 有圖檔未通過檢查時顯示原因；其他圖檔與設定都已儲存
+    public static function show_upload_errors($url)
+    {
+        if (!empty(self::$upload_errors)) {
+            redirect_header($url, 5, implode('<br>', array_map('htmlspecialchars', self::$upload_errors)));
+        }
+    }
+
     /**
      * 創建TadUpFiles對象，用於處理各種類型的文件上傳
+     * 本模組已改用 theme_files()，此方法保留給其他模組（如 school）使用
      *
      * @param string $type 文件類型（'bt_bg', 'config2', 'slide', 'bg', 'logo', 'navlogo', 'nav_bg'等）
      * @param string $theme_set 主題名稱，如果為空則使用當前主題
@@ -508,10 +574,7 @@ class Tools
             $sql = 'REPLACE INTO `' . $xoopsDB->prefix('tad_themes_blocks') . '` (`theme_id`, `block_position`, `block_config`, `bt_text`, `bt_text_padding`, `bt_text_size`, `bt_bg_color`, `bt_bg_img`, `bt_bg_repeat`, `bt_radius`, `block_style`, `block_title_style`, `block_content_style`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
             Utility::query($sql, 'issssssssssss', [$theme_id, $position, $block_config, $bt_text, $bt_text_padding, $bt_text_size, $bt_bg_color, $bt_bg_img, $bt_bg_repeat, $bt_radius, $block_style, $block_title_style, $block_content_style]) or Utility::web_error($sql, __FILE__, __LINE__);
 
-            $TadUpFilesBt_bg = self::getTadUpFilesObj("bt_bg", $theme_name);
-            // die(var_dump($TadUpFilesBt_bg));
-            $TadUpFilesBt_bg->set_col("bt_bg_{$position}", $theme_id);
-            $bt_bg_img = $TadUpFilesBt_bg->upload_file("bt_bg_{$position}", null, null, null, '', true);
+            $bt_bg_img = self::save_theme_files('bt_bg', $theme_name, "bt_bg_{$position}", $theme_id);
             if ($bt_bg_img) {
                 $sql = 'UPDATE `' . $xoopsDB->prefix('tad_themes_blocks') . '`
             SET `bt_bg_img` = ?
@@ -524,6 +587,9 @@ class Tools
             }
 
         }
+
+        // 沒有自訂背景圖的位置會列出共用的預設圖，表單也可以勾選刪除
+        self::theme_files('bt_bg', $theme_name)->item('bt_bg', 0)->deleteChecked();
     }
 
     // 「套用到全部位置」時，同步 config2_block 以位置命名的欄位
@@ -626,18 +692,24 @@ class Tools
         }
     }
 
-    //匯入圖檔
+    // 匯入圖檔，傳回檔名；無法匯入時傳回空字串，不影響其他圖檔
     public static function import_file($file_name = '', $col_name = '', $col_sn = '', $main_width = '', $thumb_width = '240', $only_import2db = true)
     {
         if ('bt_bg' === substr($col_name, 0, 5)) {
             $col_name = 'bt_bg';
         }
-        $TadUpFiles = self::getTadUpFilesObj($col_name);
-        if (is_object($TadUpFiles)) {
-            $TadUpFiles->set_col($col_name, $col_sn);
-            $TadUpFiles->import_one_file($file_name, null, $main_width, $thumb_width, '', false, false, false, false, $only_import2db);
-        } else {
-            die("Need TadUpFiles Object for {$col_name}!");
+
+        try {
+            return self::theme_files($col_name)->item($col_name, $col_sn)->import(
+                $file_name,
+                mode: $only_import2db ? 'record' : 'copy',
+                maxWidth: (int) $main_width,
+                thumbWidth: (int) $thumb_width,
+                description: '',
+                keepName: true
+            )->fileName;
+        } catch (TadFilesException $e) {
+            return '';
         }
     }
 
@@ -676,7 +748,6 @@ class Tools
         if (file_exists(XOOPS_ROOT_PATH . "/themes/{$theme_name}/language/{$xoopsConfig['language']}/main.php")) {
             require XOOPS_ROOT_PATH . "/themes/{$theme_name}/language/{$xoopsConfig['language']}/main.php";
         }
-        $TadUpFiles_config2 = self::getTadUpFilesObj('config2');
 
         //額外佈景設定
 
@@ -739,8 +810,7 @@ class Tools
                 // 若是上傳的欄位，需將圖片也上傳或匯入
                 if ('file' === $config['type'] or 'bg_file' === $config['type']) {
                     // 上傳
-                    $TadUpFiles_config2->set_col("config2_{$config['name']}", $theme_id);
-                    $filename = $TadUpFiles_config2->upload_file("config2_{$config['name']}", null, null, null, '', true, false, 'file_name', 'png;jpg;gif;webp');
+                    $filename = self::save_theme_files('config2', $theme_name, "config2_{$config['name']}", $theme_id, allow: 'png;jpg;gif;webp');
                     if ($filename) {
                         self::update_theme_config2($config['name'], $filename, $theme_id);
                     }

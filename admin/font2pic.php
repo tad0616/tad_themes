@@ -3,7 +3,6 @@ use Xmf\Request;
 use XoopsModules\Tadtools\FormValidator;
 use XoopsModules\Tadtools\MColorPicker;
 use XoopsModules\Tadtools\SweetAlert2;
-use XoopsModules\Tadtools\TadUpFiles;
 use XoopsModules\Tadtools\Utility;
 use XoopsModules\Tad_themes\Tools;
 /*-----------引入檔案區--------------*/
@@ -16,8 +15,7 @@ if (!$sys_adm) {
     exit;
 }
 
-$TadUpFontFiles = new TadUpFiles('tad_themes', '/fonts');
-$TadUpFontFiles->set_col('logo_fonts', 0);
+$font_files = Tools::tad_files('/fonts')->item('logo_fonts', 0);
 
 /*-----------執行動作判斷區----------*/
 $op            = Request::getString('op');
@@ -90,7 +88,7 @@ switch ($op) {
         exit;
 
     case 'save_font':
-        $TadUpFontFiles->upload_file('font', null, null, $files_sn, null, true, false, 'file_name', 'ttf;otf;ttc');
+        $font_files->saveFormOrRedirect('font', replace: $files_sn, allow: 'ttf;otf;ttc');
         header('Location: font2pic.php');
         exit;
 
@@ -119,7 +117,7 @@ require_once __DIR__ . '/footer.php';
 /*-----------function區--------------*/
 function tad_themes_logo_form()
 {
-    global $TadUpFontFiles, $xoopsTpl;
+    global $font_files, $xoopsTpl;
 
     if (isset($_SESSION['font_config'])) {
         $fc = json_decode($_SESSION['font_config'], true);
@@ -172,10 +170,10 @@ function tad_themes_logo_form()
     $shadow_size = isset($fc['shadow_size']) ? $fc['shadow_size'] : '3';
     $xoopsTpl->assign('shadow_size', $shadow_size);
 
-    $fontUpForm = $TadUpFontFiles->upform(true, 'font', '', true, '.ttf,.otf,.ttc');
+    $fontUpForm = $font_files->form('font', accept: '.ttf,.otf,.ttc');
     $xoopsTpl->assign('fontUpForm', $fontUpForm);
 
-    $fonts = $TadUpFontFiles->get_file();
+    $fonts = $font_files->legacy();
     $xoopsTpl->assign('fonts', $fonts);
 
     $margin_top = isset($fc['margin_top']) ? $fc['margin_top'] : '0';
@@ -274,12 +272,13 @@ function save_to_logo($name = '', $theme_id = '')
     if (empty($theme_id)) {
         $theme_id = Tools::get_theme_id($xoopsConfig['theme_set']);
     }
-    Tools::import_file(XOOPS_ROOT_PATH . "/uploads/tmp_logo/{$name}.png", 'logo', $theme_id, null, null, false);
-
-    $sql = 'UPDATE `' . $xoopsDB->prefix('tad_themes') . '`
+    $logo_img = Tools::import_file(XOOPS_ROOT_PATH . "/uploads/tmp_logo/{$name}.png", 'logo', $theme_id, null, null, false);
+    if ('' !== $logo_img) {
+        $sql = 'UPDATE `' . $xoopsDB->prefix('tad_themes') . '`
         SET `logo_img` = ?
         WHERE `theme_id` = ?';
-    Utility::query($sql, 'si', ["{$name}.png", $theme_id]);
+        Utility::query($sql, 'si', [$logo_img, $theme_id]);
+    }
 
     delete_dirfile(XOOPS_ROOT_PATH . '/uploads/tmp_logo');
 }

@@ -272,3 +272,4 @@ define('_MA_TADTHEMES_CONFIG_FILTER_CLEAR', 'Clear filter');
 define('_MA_TADTHEMES_CONFIG_FILTER_TOTAL', '%d styles');
 define('_MA_TADTHEMES_CONFIG_FILTER_MATCHED', 'Showing %1$d of %2$d');
 define('_MA_TADTHEMES_CONFIG_FILTER_EMPTY', 'No matching style files found');
+define('_MA_TADTHEMES_NEED_TADTOOLS', 'This feature requires TadTools 4.1.3 or later. Please upgrade the TadTools module first.');
