@@ -405,6 +405,12 @@ class Tools
     public static function tad_files($subdir, $file_dir = '/file', $image_dir = '/image', $thumb_dir = '/image/.thumbs')
     {
         if (!class_exists(TadFiles::class)) {
+            $autoloader = XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php';
+            if (is_file($autoloader)) {
+                require $autoloader;
+            }
+        }
+        if (!class_exists(TadFiles::class)) {
             xoops_loadLanguage('admin', 'tad_themes');
             redirect_header(XOOPS_URL . '/', 5, _MA_TADTHEMES_NEED_TADTOOLS);
         }

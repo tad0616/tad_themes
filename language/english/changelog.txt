@@ -1,3 +1,7 @@
+Tad Themes 9.1.1 (Released 2026-12-27)
+====================================
+1. Fixed an issue where the module falsely prompted to upgrade TadTools even when a newer version was already installed
+
 Tad Themes 9.1 (Released 2026-12-27)
 ====================================
 1. Theme style packages now use a data-only JSON format (style.json); exporting and applying a style no longer generates or runs multiple PHP settings files
