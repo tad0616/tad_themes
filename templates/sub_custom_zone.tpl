@@ -10,7 +10,7 @@
                     <span class="input-group-text">
                         <input id="<{$conf_name|default:''|escape:'html'}>_google_translate" class="form-check-input me-2" type="checkbox" name="<{$conf_name|default:''|escape:'html'}>[]" value="google_translate" <{if is_array($config.value) && in_array('google_translate', $config.value)}>checked<{/if}>>
                         <label for="<{$conf_name|default:''|escape:'html'}>_google_translate">
-                        <{$smarty.const.TF_GOOGLE_TRANSLATE}>
+                        <{$smarty.const._TF_GOOGLE_TRANSLATE}>
                         </label>
                     </span>
                 </div>
@@ -23,7 +23,7 @@
                     <span class="input-group-text">
                         <input id="<{$conf_name|default:''|escape:'html'}>_search" class="form-check-input me-2" type="checkbox" name="<{$conf_name|default:''|escape:'html'}>[]" value="search" <{if is_array($config.value) && in_array("search", $config.value)}>checked<{/if}>>
                         <label for="<{$conf_name|default:''|escape:'html'}>_search">
-                        <{$smarty.const.TF_SEARCH}>
+                        <{$smarty.const._TF_SEARCH}>
                         </label>
                     </span>
                 </div>
@@ -36,7 +36,7 @@
                     <span class="input-group-text">
                         <input id="<{$conf_name|default:''|escape:'html'}>_login" class="form-check-input me-2" type="checkbox" name="<{$conf_name|default:''|escape:'html'}>[]" value="login" <{if is_array($config.value) && in_array("login", $config.value)}>checked<{/if}>>
                         <label for="<{$conf_name|default:''|escape:'html'}>_login">
-                        <{$smarty.const.TF_LOGIN}>
+                        <{$smarty.const._TF_LOGIN}>
                         </label>
                     </span>
                 </div>
@@ -49,7 +49,7 @@
                     <span class="input-group-text">
                         <input id="<{$conf_name|default:''|escape:'html'}>_navbar" class="form-check-input me-2" type="checkbox" name="<{$conf_name|default:''|escape:'html'}>[]" value="navbar" <{if is_array($config.value) && in_array("navbar", $config.value)}>checked<{/if}>>
                         <label for="<{$conf_name|default:''|escape:'html'}>_navbar">
-                        <{$smarty.const.TF_NAVBAR}>
+                        <{$smarty.const._TF_NAVBAR}>
                         </label>
                     </span>
                 </div>
@@ -68,7 +68,7 @@
                     <span class="input-group-text">
                         <input id="<{$conf_name|default:''|escape:'html'}>_block" class="form-check-input me-2" type="checkbox" name="<{$conf_name|default:''|escape:'html'}>[]" value="block" <{if is_array($config.value) && in_array("block", $config.value)}>checked<{/if}>>
                         <label for="<{$conf_name|default:''|escape:'html'}>_block">
-                        <{$smarty.const.TF_BLOCK}>
+                        <{$smarty.const._TF_BLOCK}>
                         </label>
                     </span>
                 </div>
@@ -110,7 +110,7 @@
                     <span class="input-group-text">
                         <input id="<{$conf_name|default:''|escape:'html'}>_html" class="form-check-input me-2" type="checkbox" name="<{$conf_name|default:''|escape:'html'}>[]" value="html" <{if is_array($config.value) && in_array("html", $config.value)}>checked<{/if}>>
                         <label for="<{$conf_name|default:''|escape:'html'}>_html">
-                        <{$smarty.const.TF_HTML}>
+                        <{$smarty.const._TF_HTML}>
                         </label>
                     </span>
                 </div>
@@ -124,7 +124,7 @@
                     <span class="input-group-text">
                         <input id="<{$conf_name|default:''|escape:'html'}>_fa-icon" class="form-check-input me-2" type="checkbox" name="<{$conf_name|default:''|escape:'html'}>[]" value="fa-icon" <{if is_array($config.value) && in_array("fa-icon", $config.value)}>checked<{/if}>>
                         <label for="<{$conf_name|default:''|escape:'html'}>_fa-icon">
-                        <{$smarty.const.TF_FA_ICON}>
+                        <{$smarty.const._TF_FA_ICON}>
                         </label>
                     </span>
                 </div>
@@ -138,7 +138,7 @@
                     <span class="input-group-text">
                         <input id="<{$conf_name|default:''|escape:'html'}>_menu" class="form-check-input me-2" type="checkbox" name="<{$conf_name|default:''|escape:'html'}>[]" value="menu" <{if is_array($config.value) && in_array("menu", $config.value)}>checked<{/if}>>
                         <label for="<{$conf_name|default:''|escape:'html'}>_menu">
-                        <{$smarty.const.TF_MENU}>
+                        <{$smarty.const._TF_MENU}>
                         </label>
                     </span>
                 </div>

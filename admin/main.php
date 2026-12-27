@@ -7,6 +7,8 @@ use XoopsModules\Tadtools\MColorPicker;
 use XoopsModules\Tadtools\SweetAlert2;
 use XoopsModules\Tadtools\Utility;
 use XoopsModules\Tad_adm\DunZip2;
+use XoopsModules\Tad_themes\ConfigLoader;
+use XoopsModules\Tad_themes\StyleArchive;
 use XoopsModules\Tad_themes\Tools;
 use XoopsModules\Tad_themes\ZipDirectory;
 /*-----------引入檔案區-------------- */
@@ -213,6 +215,20 @@ switch ($op) {
         header("location: {$_SERVER['PHP_SELF']}");
         exit;
 
+    //匯出目前設定的 style.json 供下載檢視
+    case 'export_style_json':
+        export_style_json($theme_id);
+        exit;
+
+    //將舊版 PHP 風格檔原地轉換為純 JSON 格式
+    case 'convert_style_json':
+        if ("POST" !== $_SERVER['REQUEST_METHOD'] || !isset($GLOBALS['xoopsSecurity']) || !$GLOBALS['xoopsSecurity']->check()) {
+            redirect_header($_SERVER['PHP_SELF'], 3, _MA_TADTHEMES_TOKEN_EXPIRED);
+            exit;
+        }
+        convert_style_json($theme_name, $theme_config_name);
+        break;
+
     //線上觀看設定檔
     case 'export_config':
         export_config($theme_id);
@@ -315,12 +331,15 @@ function tad_themes_form($mode = '')
     $config_enable['設定項目'] = array('enable', 'min', 'max', 'require', 'default'); //各設定項細節
      */
 
-    if (file_exists(XOOPS_ROOT_PATH . "/themes/{$theme_name}/config.php")) {
-        require XOOPS_ROOT_PATH . "/themes/{$theme_name}/config.php";
-    }
-    if (file_exists(XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/config.php")) {
-        require XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/config.php";
-    }
+    $loaded_config     = ConfigLoader::loadThemeConfig($theme_name, true);
+    $theme_change      = $loaded_config['theme_change'];
+    $theme_kind        = $loaded_config['theme_kind'];
+    $theme_kind_arr    = $loaded_config['theme_kind_arr'];
+    $menu_var_kind     = $loaded_config['menu_var_kind'];
+    $theme_color       = $loaded_config['theme_color'];
+    $theme_set_allowed = $loaded_config['theme_set_allowed'];
+    $config_tabs       = $loaded_config['config_tabs'];
+    $config_enable     = $loaded_config['config_enable'];
 
     if (empty($config_enable)) {
         redirect_header('index.php', 3, sprintf(_MA_TAD_THEMES_NOT_TAD_THEME, $theme_name, "themes/{$theme_name}/config.php"));
@@ -497,34 +516,37 @@ function tad_themes_form($mode = '')
     $xoopsTpl->assign('navbar_font_size_input', $TadDataCenter->getForm('return', 'input', 'navbar_font_size', 'text', $navbar_font_size, null, ['class' => 'form-control']));
     $xoopsTpl->assign('navbar_font_size_hidden', $TadDataCenter->getForm('return', 'input', 'navbar_font_size', 'hidden', $navbar_font_size, null, ['class' => 'form-control']));
 
-    // 儲存設定表單
+    // 儲存設定表單（支援 style.json 與舊版 config.php，改用清單陣列避免同秒時間覆蓋）
     $dir = XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/setup/";
 
-    $theme_config_list = [];
+    $theme_config_items = [];
     if (is_dir($dir)) {
         if ($dh = opendir($dir)) {
             while (($file = readdir($dh)) !== false) {
-                if (filetype($dir . $file) == 'dir' and substr($file, 0, 1) != '.') {
-                    if (file_exists($dir . $file . '/config.php')) {
-                        $time = date('Y-m-d H:i:s', filemtime($dir . $file . '/config.php'));
-                    } else {
-                        $time = "$file is empty";
-                    }
-                    $theme_config_list[$time] = $file;
+                $full_path = $dir . $file;
+                if (is_dir($full_path) && substr($file, 0, 1) !== '.') {
+                    $format = ConfigLoader::detectStyleFormat($full_path);
+                    $mtime  = ConfigLoader::getStyleMtime($full_path);
+                    $time   = $mtime > 0 ? date('Y-m-d H:i:s', $mtime) : "$file is empty";
+                    $theme_config_items[] = [
+                        'name'   => $file,
+                        'time'   => $time,
+                        'mtime'  => $mtime,
+                        'format' => $format,
+                    ];
                 }
             }
             closedir($dh);
         }
     }
-    // 依修改時間由新到舊排序（缺少 config.php 的空目錄排最後）
-    uksort($theme_config_list, function ($a, $b) {
-        $ta = strtotime($a) ?: 0;
-        $tb = strtotime($b) ?: 0;
-        if ($ta === $tb) {
-            return strcmp($b, $a);
+    // 依修改時間由新到舊排序（缺少設定檔的空目錄排最後）
+    usort($theme_config_items, static function (array $a, array $b): int {
+        if ($a['mtime'] === $b['mtime']) {
+            return strcmp($b['name'], $a['name']);
         }
-        return $tb <=> $ta;
+        return $b['mtime'] <=> $a['mtime'];
     });
+    $theme_config_list = array_column($theme_config_items, 'name');
 
     // 找出區塊
     $blocks = [];
@@ -576,6 +598,7 @@ function tad_themes_form($mode = '')
 
     DataList::render();
     $xoopsTpl->assign('theme_config_list', $theme_config_list);
+    $xoopsTpl->assign('theme_config_items', $theme_config_items);
 
     // delete_theme_config 改成以 POST 處理，前端已改用表單提交
 
@@ -658,14 +681,11 @@ function tad_themes_form($mode = '')
 function mk_config2($theme_id = '', $theme_name = '', $config2_file = '')
 {
     global $xoopsTpl, $xoopsConfig;
-    $pass_arr = [];
-    if (file_exists(XOOPS_ROOT_PATH . "/themes/{$theme_name}/{$config2_file}.php")) {
+    $pass_arr     = [];
+    $config2      = [];
+    $theme_config = ConfigLoader::loadConfig2Schema($theme_name, $config2_file);
+    if (!empty($theme_config)) {
         // 值一律原樣交給模板，由模板 |escape 跳脫（PHP 端再跳脫會造成 &quot; 雙重編碼）
-        if (file_exists(XOOPS_ROOT_PATH . "/themes/{$theme_name}/language/{$xoopsConfig['language']}/main.php")) {
-            require_once XOOPS_ROOT_PATH . "/themes/{$theme_name}/language/{$xoopsConfig['language']}/main.php";
-        }
-
-        require_once XOOPS_ROOT_PATH . "/themes/{$theme_name}/{$config2_file}.php";
 
         // 取得該佈景所有額外設定值
         $config2_dbv = get_config2_dbv($theme_id);
@@ -753,7 +773,7 @@ function mk_config2($theme_id = '', $theme_name = '', $config2_file = '')
         $xoopsTpl->assign($config2_file, $config2);
         return [$config2, $pass_arr];
     } else {
-        return;
+        return [[], []];
     }
 }
 
@@ -1404,16 +1424,9 @@ function update_tad_themes($theme_id = '', $theme_name = '')
     // Hero 使用滑動圖時，將第一張與清單同步寫入設定值供佈景讀取
     Tools::sync_hero_slide_images($theme_id, $theme_name);
 
-    // 匯出主設定檔
-    export_config($theme_id, $theme_config_name, true);
-
-    // 找出區塊
-    // $blocks        = get_all_blocks();
-    $config2_files = array_keys(Tools::$config2_files_arr);
-    // 匯出額外設定
-    foreach ($config2_files as $config2_file) {
-        export_config2($theme_id, $config2_file, true, $theme_config_name, $theme_name, $theme_name);
-    }
+    // 寫出單一純資料 style.json 作為目前佈景設定快照（不再產生多支 PHP 設定檔）
+    $style_data = StyleArchive::buildFromDatabase((int) $theme_id, $theme_name, $theme_name);
+    StyleArchive::writeStyleJson(XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/" . ConfigLoader::STYLE_JSON_FILE, $style_data);
 
     return $theme_id;
 }
@@ -1456,7 +1469,7 @@ function get_tad_themes($theme_id = '')
             return;
         }
 
-        if (!file_exists(XOOPS_ROOT_PATH . "/themes/{$xoopsConfig['theme_set']}/config.php")) {
+        if (!ConfigLoader::hasThemeConfig((string) $xoopsConfig['theme_set'])) {
             return;
         }
         $where  = 'WHERE `theme_name` = ?';
@@ -1474,9 +1487,10 @@ function get_tad_themes($theme_id = '')
     if (!is_array($data)) {
         $data = [];
     }
-    $TadDataCenter->set_col('theme_id', $theme_id);
-    $data['navbar_px'] = $TadDataCenter->getData('navbar_px', 0);
-    $data['navbar_py'] = $TadDataCenter->getData('navbar_py', 0);
+    $TadDataCenter->set_col('theme_id', (int) ($data['theme_id'] ?? $theme_id));
+    $data['navbar_px']        = $TadDataCenter->getData('navbar_px', 0);
+    $data['navbar_py']        = $TadDataCenter->getData('navbar_py', 0);
+    $data['navbar_font_size'] = $TadDataCenter->getData('navbar_font_size', 0);
     return $data;
 }
 
@@ -1544,32 +1558,26 @@ function delete_tad_themes($theme_id = '')
     Utility::delete_directory(XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/config2/thumbs");
     $config_files = Tools::theme_files('config2');
 
-    if (file_exists(XOOPS_ROOT_PATH . "/themes/{$theme_name}/language/{$xoopsConfig['language']}/main.php")) {
-        require XOOPS_ROOT_PATH . "/themes/{$theme_name}/language/{$xoopsConfig['language']}/main.php";
-    }
-
     $config2_files = array_keys(Tools::$config2_files_arr);
     foreach ($config2_files as $config2) {
-        if (file_exists(XOOPS_ROOT_PATH . "/themes/{$theme_name}/{$config2}.php")) {
-            require XOOPS_ROOT_PATH . "/themes/{$theme_name}/{$config2}.php";
-        }
-
-        if (file_exists(XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/{$config2}.php")) {
-            require XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/{$config2}.php";
-        }
-
+        $theme_config = ConfigLoader::loadConfig2Schema($theme_name, $config2);
         if (!empty($theme_config)) {
-            foreach ($theme_config as $k => $config) {
-                if ('file' === $config['type']) {
+            foreach ($theme_config as $config) {
+                if ('file' === ($config['type'] ?? '') && !empty($config['name'])) {
                     $config_files->item("config2_{$config['name']}", $theme_id)->deleteAll();
                 }
             }
         }
 
-        if (file_exists(XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/{$config2}.php")) {
-            if (!unlink(XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/{$config2}.php")) {
-                die("{$config2}.php 刪除失敗，請檢查權限");
-            }
+        $legacy_php = XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/{$config2}.php";
+        if (is_file($legacy_php) && !unlink($legacy_php)) {
+            die("{$config2}.php 刪除失敗，請檢查權限");
+        }
+    }
+    foreach ([ConfigLoader::STYLE_JSON_FILE, 'config.php'] as $root_cfg) {
+        $root_cfg_path = XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/{$root_cfg}";
+        if (is_file($root_cfg_path)) {
+            @unlink($root_cfg_path);
         }
     }
     Utility::delete_directory(XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/config2");
@@ -1600,16 +1608,8 @@ function get_blocks_values($theme_id = '', $block_position = '')
     global $xoopsDB, $xoopsConfig;
 
     $theme_name    = $xoopsConfig['theme_set'];
-    $config_enable = [];
-
-    // 不可用 require_once：tad_themes_form() 已 require 過同一檔，會讀不到 $config_enable
-    if (file_exists(XOOPS_ROOT_PATH . "/themes/{$theme_name}/config.php")) {
-        require XOOPS_ROOT_PATH . "/themes/{$theme_name}/config.php";
-    }
-
-    if (file_exists(XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/config.php")) {
-        require XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/config.php";
-    }
+    $loaded_config = ConfigLoader::loadThemeConfig($theme_name, true);
+    $config_enable = $loaded_config['config_enable'];
 
     // $bt_bg_img = !empty($bt_bg_img) ? XOOPS_URL . "/uploads/tad_themes/{$theme_name}/bt_bg/{$bt_bg_img}" : '';
 
@@ -1693,26 +1693,15 @@ function export_config($theme_id = '', $theme_config_name = '', $main_theme = fa
     global $xoopsConfig, $xoopsDB;
     $to_theme_name = $to_theme_name ? $to_theme_name : $xoopsConfig['theme_set'];
     $myts          = \MyTextSanitizer::getInstance();
-    // 佈景 config.php 缺漏定義時的預設，避免未定義變數警告
-    $org_config_tabs   = [];
-    $org_config_enable = [];
-    $theme_change      = 0;
-    $theme_kind        = 'bootstrap5';
-    $theme_kind_arr    = 'bootstrap5';
-    $menu_var_kind     = 'all';
-    $theme_color       = '';
-    $theme_set_allowed = 1;
-    $config_tabs       = [];
-    $config_enable     = [];
-    if (file_exists(XOOPS_ROOT_PATH . "/uploads/tad_themes/{$to_theme_name}/config.php")) {
-        require XOOPS_ROOT_PATH . "/uploads/tad_themes/{$to_theme_name}/config.php";
-        $org_config_tabs   = $config_tabs;
-        $org_config_enable = $config_enable;
-    } elseif (file_exists(XOOPS_ROOT_PATH . "/themes/{$to_theme_name}/config.php")) {
-        require XOOPS_ROOT_PATH . "/themes/{$to_theme_name}/config.php";
-        $org_config_tabs   = $config_tabs;
-        $org_config_enable = $config_enable;
-    }
+    $loaded_base       = ConfigLoader::loadThemeConfig($to_theme_name, true);
+    $theme_change      = $loaded_base['theme_change'];
+    $theme_kind        = $loaded_base['theme_kind'];
+    $theme_kind_arr    = $loaded_base['theme_kind_arr'];
+    $menu_var_kind     = $loaded_base['menu_var_kind'];
+    $theme_color       = $loaded_base['theme_color'];
+    $theme_set_allowed = $loaded_base['theme_set_allowed'];
+    $org_config_tabs   = $loaded_base['config_tabs'];
+    $org_config_enable = $loaded_base['config_enable'];
 
     $force               = is_array($force) ? $force : [];
     $force_config_tabs   = isset($force['config_tabs']) && is_array($force['config_tabs']) ? $force['config_tabs'] : [];
@@ -2181,12 +2170,8 @@ function export_config2($theme_id = '', $config2_file = 'config2', $main_theme =
 
     $config2_file_arr = array_keys(Tools::$config2_files_arr);
 
-    if (in_array($config2_file, $config2_file_arr) && file_exists(XOOPS_ROOT_PATH . "/themes/{$theme_name}/{$config2_file}.php")) {
-        // 設定檔會用到佈景語系常數（TF_xxx），PHP 8 未定義常數會直接中止
-        if (file_exists(XOOPS_ROOT_PATH . "/themes/{$theme_name}/language/{$xoopsConfig['language']}/main.php")) {
-            require_once XOOPS_ROOT_PATH . "/themes/{$theme_name}/language/{$xoopsConfig['language']}/main.php";
-        }
-        require XOOPS_ROOT_PATH . "/themes/{$theme_name}/{$config2_file}.php";
+    if (in_array($config2_file, $config2_file_arr) && ConfigLoader::hasConfig2Schema($theme_name, $config2_file)) {
+        $theme_config = ConfigLoader::loadConfig2Schema($theme_name, $config2_file);
         if (empty($theme_config)) {
             return;
         }
@@ -2311,7 +2296,7 @@ function export_config2($theme_id = '', $config2_file = 'config2', $main_theme =
                         $key_part = is_int($k) ? '' : var_export((string) $k, true) . ' => ';
                         if (is_array($v)) {
                             $values[] = $key_part . var_export($v, true);
-                        } elseif (is_string($v) && preg_match('/^TF_\w+$/', $v) && !is_int($k)) {
+                        } elseif (is_string($v) && preg_match('/^_?TF_\w+$/', $v) && !is_int($k)) {
                             // 佈景語系常數名稱（已驗格式）才裸輸出
                             $values[] = $key_part . $v;
                         } elseif (is_string($v) && strpos($v, XOOPS_URL) !== false) {
@@ -2328,7 +2313,7 @@ function export_config2($theme_id = '', $config2_file = 'config2', $main_theme =
                 if ($label == 'name' || $label == 'type') {
                     $all_content .= "\$theme_config[\$i]['$label'] = " . var_export((string) $value, true) . ";\n";
                 } elseif ($label == 'text' || $label == 'desc') {
-                    if (preg_match('/^TF_\w+$/', (string) $value)) {
+                    if (preg_match('/^_?TF_\w+$/', (string) $value)) {
                         // 佈景語系常數直接輸出常數名稱
                         $all_content .= "\$theme_config[\$i]['$label'] = $value;\n";
                     } else {
@@ -2394,7 +2379,41 @@ function config2_export_checkbox($value)
     return '[' . implode(', ', $items) . ']';
 }
 
-// 儲存設定
+// 下載目前設定的純資料 style.json（供檢視或備份）
+function export_style_json($theme_id = '')
+{
+    global $xoopsConfig;
+    $theme_id   = (int) $theme_id;
+    $theme_name = Tools::safe_theme_name((string) $xoopsConfig['theme_set']);
+    if ($theme_id <= 0 || '' === $theme_name) {
+        redirect_header($_SERVER['PHP_SELF'], 3, _MA_TADTHEMES_INVALID_NAME);
+        exit;
+    }
+    $style_data = StyleArchive::buildFromDatabase($theme_id, $theme_name, $theme_name);
+    header('Content-Type: application/json; charset=utf-8');
+    header('Content-Disposition: attachment; filename="style.json"');
+    echo json_encode($style_data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . "\n";
+    exit;
+}
+
+// 將既有舊版 PHP 風格目錄原地轉換為純 JSON 風格檔
+function convert_style_json($theme_name = '', $theme_config_name = '')
+{
+    list($theme_name, $theme_config_name) = chk_theme_config_names($theme_name, $theme_config_name);
+    $dir = XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/setup/{$theme_config_name}";
+    if (!is_dir($dir) || 'php' !== ConfigLoader::detectStyleFormat($dir)) {
+        redirect_header($_SERVER['PHP_SELF'], 3, sprintf(_MA_TADTHEMES_CONVERT_FAIL, htmlspecialchars($theme_config_name, ENT_QUOTES, 'UTF-8')));
+        exit;
+    }
+    if (StyleArchive::convertLegacyDirectoryInPlace($dir, $theme_name)) {
+        redirect_header($_SERVER['PHP_SELF'], 3, sprintf(_MA_TADTHEMES_CONVERT_OK, htmlspecialchars($theme_config_name, ENT_QUOTES, 'UTF-8')));
+    } else {
+        redirect_header($_SERVER['PHP_SELF'], 3, sprintf(_MA_TADTHEMES_CONVERT_FAIL, htmlspecialchars($theme_config_name, ENT_QUOTES, 'UTF-8')));
+    }
+    exit;
+}
+
+// 儲存設定（匯出為單一純資料 style.json 與對應圖片素材）
 function save_config($theme_id = '', $theme_config_name = '')
 {
     global $xoopsConfig;
@@ -2407,25 +2426,22 @@ function save_config($theme_id = '', $theme_config_name = '')
 
     Utility::mk_dir(XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}");
     Utility::mk_dir(XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/setup");
-    if ($theme_config_name) {
-        $theme_config_image_path = XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/setup/{$theme_config_name}";
-        Utility::delete_directory($theme_config_image_path);
-        Utility::mk_dir($theme_config_image_path);
-    }
+    $theme_config_image_path = XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/setup/{$theme_config_name}";
+    Utility::delete_directory($theme_config_image_path);
+    Utility::mk_dir($theme_config_image_path);
 
-    // 載入佈景語系
-    if (file_exists(XOOPS_ROOT_PATH . "/themes/{$theme_name}/language/tchinese_utf8/main.php")) {
-        require XOOPS_ROOT_PATH . "/themes/{$theme_name}/language/tchinese_utf8/main.php";
-    }
-
-    // 匯出主設定檔（圖片打包清單由 copy_image() 累積，含所有 config2 上傳圖）
+    // 圖片打包清單由 copy_image() 累積，含所有主設定、滑動圖、區塊背景與 config2 上傳圖
     $GLOBALS['tad_themes_style_images'] = [];
-    $msg = export_config($theme_id, $theme_config_name);
+    $copy_asset = static function (string $type, string $filename) use ($theme_name, $theme_config_name): bool {
+        return copy_image($theme_name, $theme_name, $theme_config_name, $type, $filename);
+    };
 
-    // 匯出額外設定
-    $config2_files = array_keys(Tools::$config2_files_arr);
-    foreach ($config2_files as $config2_file) {
-        $msg .= export_config2($theme_id, $config2_file, false, $theme_config_name, $theme_name, $theme_name);
+    $style_data = StyleArchive::buildFromDatabase((int) $theme_id, $theme_name, $theme_name, $copy_asset);
+    $style_file = $theme_config_image_path . '/' . ConfigLoader::STYLE_JSON_FILE;
+    if (StyleArchive::writeStyleJson($style_file, $style_data)) {
+        $msg = '<div>' . sprintf(_MA_TADTHEMES_CONFIG_PATH, basename($style_file)) . '</div>';
+    } else {
+        $msg = '<div>' . sprintf(_MA_TADTHEMES_CONFIG_PATH_ERROR, basename($style_file)) . '</div>';
     }
 
     $style_images = array_values(array_unique((array) ($GLOBALS['tad_themes_style_images'] ?? [])));
@@ -2437,29 +2453,40 @@ function save_config($theme_id = '', $theme_config_name = '')
     }
 
     return $msg;
-
 }
 
-// 匯入或套用設定檔
+// 匯入或套用設定檔（優先 style.json，保留舊版 PHP 風格檔相容）
 function apply_config($theme_id, $theme_name, $theme_config_name)
 {
-    // 先驗證名稱再刪除現有設定，避免名稱不合法時資料已被清除
+    // 先驗證名稱與風格目錄有效性再刪除現有設定，避免名稱不合法或空目錄時資料已被清除
     list($theme_name, $theme_config_name) = chk_theme_config_names($theme_name, $theme_config_name);
-    if (!is_dir(XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/setup/{$theme_config_name}")) {
+    $source = XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/setup/{$theme_config_name}";
+    if (!is_dir($source)) {
         redirect_header($_SERVER['PHP_SELF'] . '?mode=apply', 3, _MA_TADTHEMES_INVALID_NAME);
         exit;
     }
+    $format = ConfigLoader::detectStyleFormat($source);
+    if ('empty' === $format) {
+        redirect_header($_SERVER['PHP_SELF'] . '?mode=apply', 3, sprintf(_MA_TADTHEMES_STYLE_EMPTY, htmlspecialchars($theme_config_name, ENT_QUOTES, 'UTF-8')));
+        exit;
+    }
     delete_tad_themes($theme_id);
-    $source = XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/setup/{$theme_config_name}";
     $target = XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}";
     Utility::mk_dir($target);
-    Utility::full_copy($source, $target);
-    // 覆寫後立即清除設定檔快取，否則下一步自動匯入可能讀到前一個風格的 config2 值
-    Tools::invalidate_php_cache($target);
+    if ('json' === $format) {
+        // JSON 風格嚴格略過任何殘留 .php 檔
+        StyleArchive::copyStyleDirectory($source, $target, true);
+    } else {
+        StyleArchive::copyStyleDirectory($source, $target, false);
+        // 覆寫後立即清除設定檔快取，否則下一步自動匯入可能讀到前一個風格的 config2 值
+        Tools::invalidate_php_cache($target);
+    }
     redirect_header($_SERVER['PHP_SELF'] . '?mode=apply', 3, sprintf(_MA_TADTHEMES_APPLY_OK, $theme_config_name));
 }
 
-// 安全解壓縮佈景設定檔 zip（僅允許白名單內的設定檔與素材，防止任意 PHP 上傳與路徑穿越）
+// 安全解壓縮佈景設定檔 zip
+// - 若內含合法 style.json（JSON 風格包）：完全禁止解壓任何 .php 檔，並驗證 JSON 結構
+// - 若為舊版 PHP 風格包：僅允許白名單內的設定檔與素材，防止任意 PHP 上傳與路徑穿越
 function safe_unzip_theme_config($zip_path, $target_dir)
 {
     $target_dir = rtrim(str_replace('\\', '/', $target_dir), '/') . '/';
@@ -2472,18 +2499,45 @@ function safe_unzip_theme_config($zip_path, $target_dir)
     }
     $real_target = rtrim(str_replace('\\', '/', $real_target), '/') . '/';
 
-    // 允許的設定檔 PHP 白名單（對應 Tools::$config2_files_arr 與 config.php）
-    $allowed_php = ['config.php', 'config2.php'];
-    foreach (array_keys(Tools::$config2_files_arr) as $cfg_key) {
-        $allowed_php[] = $cfg_key . '.php';
-    }
-    $allowed_php = array_unique($allowed_php);
+    // 允許的舊版設定檔 PHP 白名單（對應 Tools::$config2_files_arr 與 config.php）
+    $allowed_php = array_map('strtolower', ConfigLoader::getAllowedLegacyPhpFiles());
 
     // 允許的非 PHP 素材副檔名白名單
     $allowed_ext = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'ico', 'bmp', 'json', 'css', 'txt', 'ttf', 'otf', 'ttc', 'woff', 'woff2'];
 
-    $is_allowed_entry = static function ($entry_name) use ($allowed_php, $allowed_ext) {
-        $entry_name = ltrim(str_replace('\\', '/', (string) $entry_name), '/');
+    if (!class_exists('\ZipArchive')) {
+        // 無 ZipArchive 時不解壓（已移除舊 dUnzip2 備援）
+        return false;
+    }
+
+    $zip = new \ZipArchive();
+    if (true !== $zip->open($zip_path)) {
+        return false;
+    }
+
+    // 防 zip bomb：項目數與解壓總量上限
+    if ($zip->numFiles > 500) {
+        $zip->close();
+        return false;
+    }
+    $total_size = 0;
+    for ($i = 0; $i < $zip->numFiles; $i++) {
+        $stat = $zip->statIndex($i);
+        $total_size += (int) ($stat['size'] ?? 0);
+        if ($total_size > 50 * 1024 * 1024) {
+            $zip->close();
+            return false;
+        }
+    }
+
+    // 先掃描條目結構，偵測是否為 JSON 風格包（含 style.json）以及是否包有單層同名外層目錄
+    $strip_prefix = '';
+    $has_top_json = false;
+    $nested_json_prefixes = [];
+    $all_first_segments   = [];
+
+    $clean_entry = static function (string $raw_name): string {
+        $entry_name = ltrim(str_replace('\\', '/', $raw_name), '/');
         if ('' === $entry_name || false !== strpos($entry_name, '..') || preg_match('/[\x00-\x1F\x7F]/', $entry_name)) {
             return '';
         }
@@ -2493,6 +2547,85 @@ function safe_unzip_theme_config($zip_path, $target_dir)
                 return '';
             }
         }
+        return $entry_name;
+    };
+
+    for ($i = 0; $i < $zip->numFiles; $i++) {
+        $safe = $clean_entry((string) $zip->getNameIndex($i));
+        if ('' === $safe || '/' === substr($safe, -1)) {
+            continue;
+        }
+        $parts = explode('/', $safe);
+        if (count($parts) === 1 && strtolower($parts[0]) === ConfigLoader::STYLE_JSON_FILE) {
+            $has_top_json = true;
+        } elseif (count($parts) === 2 && strtolower($parts[1]) === ConfigLoader::STYLE_JSON_FILE) {
+            $nested_json_prefixes[$parts[0] . '/'] = true;
+        }
+        $all_first_segments[$parts[0]] = true;
+    }
+
+    $is_json_style = false;
+    $style_entry_raw = null;
+    if ($has_top_json) {
+        $is_json_style = true;
+    } elseif (count($nested_json_prefixes) === 1 && count($all_first_segments) === 1) {
+        $strip_prefix  = (string) array_key_first($nested_json_prefixes);
+        $is_json_style = true;
+    }
+
+    // 若宣稱為 JSON 風格包，先驗證 style.json 本身可正確解析且符合結構，否則視為無效套件
+    if ($is_json_style) {
+        $valid_json_found = false;
+        for ($i = 0; $i < $zip->numFiles; $i++) {
+            $raw_name = (string) $zip->getNameIndex($i);
+            $safe     = $clean_entry($raw_name);
+            if ('' === $safe) {
+                continue;
+            }
+            $normalized = ('' !== $strip_prefix && 0 === strpos($safe, $strip_prefix))
+                ? substr($safe, strlen($strip_prefix))
+                : $safe;
+            if (strtolower($normalized) === ConfigLoader::STYLE_JSON_FILE) {
+                $stream = $zip->getStream($raw_name);
+                if (false !== $stream) {
+                    $content = stream_get_contents($stream);
+                    fclose($stream);
+                    if (false !== $content) {
+                        try {
+                            $decoded = json_decode($content, true, 64, JSON_THROW_ON_ERROR);
+                            if (is_array($decoded) && ConfigLoader::isValidStyleData($decoded)) {
+                                $valid_json_found = true;
+                                $style_entry_raw  = $raw_name;
+                            }
+                        } catch (\JsonException) {
+                            $valid_json_found = false;
+                        }
+                    }
+                }
+                break;
+            }
+        }
+        if (!$valid_json_found) {
+            $zip->close();
+            return false;
+        }
+    }
+
+    $is_allowed_entry = static function (string $entry_name) use ($allowed_php, $allowed_ext, $clean_entry, $strip_prefix, $is_json_style): string {
+        $entry_name = $clean_entry($entry_name);
+        if ('' === $entry_name) {
+            return '';
+        }
+        if ('' !== $strip_prefix) {
+            if (0 !== strpos($entry_name, $strip_prefix)) {
+                return '';
+            }
+            $entry_name = substr($entry_name, strlen($strip_prefix));
+            if ('' === $entry_name) {
+                return '';
+            }
+        }
+        $parts = explode('/', rtrim($entry_name, '/'));
         // 目錄項目
         if ('/' === substr($entry_name, -1)) {
             return $entry_name;
@@ -2500,7 +2633,11 @@ function safe_unzip_theme_config($zip_path, $target_dir)
         $basename = strtolower(basename($entry_name));
         $ext      = strtolower(pathinfo($basename, PATHINFO_EXTENSION));
         if ('php' === $ext) {
-            // 只允許已知設定檔名稱（且僅限頂層或單層子目錄）
+            // JSON 風格包一律禁止任何 .php 檔案
+            if ($is_json_style) {
+                return '';
+            }
+            // 舊版 PHP 風格包只允許已知設定檔名稱（且僅限頂層或單層子目錄）
             if (count($parts) <= 2 && in_array($basename, $allowed_php, true)) {
                 return $entry_name;
             }
@@ -2512,69 +2649,46 @@ function safe_unzip_theme_config($zip_path, $target_dir)
         return '';
     };
 
-    if (class_exists('\ZipArchive')) {
-        $zip = new \ZipArchive();
-        if (true !== $zip->open($zip_path)) {
-            return false;
+    for ($i = 0; $i < $zip->numFiles; $i++) {
+        $raw_name  = (string) $zip->getNameIndex($i);
+        $safe_name = $is_allowed_entry($raw_name);
+        if ('' === $safe_name) {
+            continue;
         }
-        // 防 zip bomb：項目數與解壓總量上限
-        if ($zip->numFiles > 500) {
-            $zip->close();
-            return false;
+        $dest = $real_target . $safe_name;
+        if ('/' === substr($safe_name, -1)) {
+            if (!is_dir($dest)) {
+                mkdir($dest, 0755, true);
+            }
+            continue;
         }
-        $total_size = 0;
-        for ($i = 0; $i < $zip->numFiles; $i++) {
-            $stat = $zip->statIndex($i);
-            $total_size += (int) ($stat['size'] ?? 0);
-            if ($total_size > 50 * 1024 * 1024) {
-                $zip->close();
-                return false;
-            }
+        $dest_dir = dirname($dest);
+        if (!is_dir($dest_dir)) {
+            mkdir($dest_dir, 0755, true);
         }
-        for ($i = 0; $i < $zip->numFiles; $i++) {
-            $raw_name  = $zip->getNameIndex($i);
-            $safe_name = $is_allowed_entry($raw_name);
-            if ('' === $safe_name) {
-                continue;
-            }
-            $dest = $real_target . $safe_name;
-            if ('/' === substr($safe_name, -1)) {
-                if (!is_dir($dest)) {
-                    mkdir($dest, 0755, true);
-                }
-                continue;
-            }
-            $dest_dir = dirname($dest);
-            if (!is_dir($dest_dir)) {
-                mkdir($dest_dir, 0755, true);
-            }
-            $real_dest_dir = realpath($dest_dir);
-            if (false === $real_dest_dir) {
-                continue;
-            }
-            $real_dest_dir = rtrim(str_replace('\\', '/', $real_dest_dir), '/') . '/';
-            if (0 !== strpos($real_dest_dir, $real_target)) {
-                continue;
-            }
-            // 目的地若為既存 symlink，先移除避免寫到目標目錄外
-            if (is_link($dest)) {
-                unlink($dest);
-            }
-            $stream = $zip->getStream($raw_name);
-            if (false !== $stream) {
-                $content = stream_get_contents($stream);
-                fclose($stream);
-                if (false !== $content) {
-                    file_put_contents($dest, $content);
-                }
+        $real_dest_dir = realpath($dest_dir);
+        if (false === $real_dest_dir) {
+            continue;
+        }
+        $real_dest_dir = rtrim(str_replace('\\', '/', $real_dest_dir), '/') . '/';
+        if (0 !== strpos($real_dest_dir, $real_target)) {
+            continue;
+        }
+        // 目的地若為既存 symlink，先移除避免寫到目標目錄外
+        if (is_link($dest)) {
+            unlink($dest);
+        }
+        $stream = $zip->getStream($raw_name);
+        if (false !== $stream) {
+            $content = stream_get_contents($stream);
+            fclose($stream);
+            if (false !== $content) {
+                file_put_contents($dest, $content);
             }
         }
-        $zip->close();
-        return true;
     }
-
-    // 無 ZipArchive 時不解壓（已移除舊 dUnzip2 備援）
-    return false;
+    $zip->close();
+    return true;
 }
 
 // 匯入設定檔

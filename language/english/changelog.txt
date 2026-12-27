@@ -1,3 +1,12 @@
+Tad Themes 9.1 (Released 2026-12-27)
+====================================
+1. Theme style packages now use a data-only JSON format (style.json); exporting and applying a style no longer generates or runs multiple PHP settings files
+2. The style list now shows a format label (JSON / legacy PHP) and offers a "Download style.json" button and a "Convert to JSON" button for legacy styles
+3. Hardened style archive imports: packages containing style.json have all PHP files blocked, and an outer folder with the same name is stripped automatically
+4. Added support for theme setting definitions in JSON (config.json, config2_*.json), while remaining compatible with legacy PHP settings files
+5. Added a command-line batch converter (cli/convert_styles_to_json.php) that converts legacy PHP style archives or folders to the data-only JSON format
+6. Theme constants now have a leading underscore (TF_* is now _TF_*, THEME_* is now _THEME_*)
+
 Tad Themes 9.0 (Released 2026-12-24)
 ====================================
 1. Theme images now use the new attachment tool, which requires TadTools 4.1.3 or later

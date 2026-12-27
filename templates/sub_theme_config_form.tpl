@@ -19,7 +19,10 @@
 
     <div class="alert alert-warning" role="alert"><{$smarty.const._MA_TADTHEMES_IMPORT_TRUST_WARNING}></div>
 
-    <div><a class="btn btn-outline-secondary btn-sm" href="main.php?refresh_styles=1"><{$smarty.const._MA_TADTHEMES_REFRESH_STYLES}></a></div>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-secondary btn-sm" href="main.php?refresh_styles=1"><{$smarty.const._MA_TADTHEMES_REFRESH_STYLES}></a>
+        <a class="btn btn-outline-dark btn-sm" href="main.php?op=export_style_json&amp;theme_id=<{$theme_id|default:''|escape:'html'}>"><i class="fa fa-download" aria-hidden="true"></i> <{$smarty.const._MA_TADTHEMES_EXPORT_STYLE_JSON}></a>
+    </div>
 
     <form method="post" action="main.php" id="import_style_form" onsubmit="return confirm('<{$smarty.const._MA_TADTHEMES_IMPORT_TRUST_CONFIRM|escape:'javascript'}>');">
         <{$xoops_token}>
@@ -48,7 +51,7 @@
     </form>
 </div>
 
-<{if $theme_config_list|default:false}>
+<{if $theme_config_items|default:false}>
     <div class="tt-config-filter-bar"
          data-total-tpl="<{$smarty.const._MA_TADTHEMES_CONFIG_FILTER_TOTAL|escape:'html'}>"
          data-matched-tpl="<{$smarty.const._MA_TADTHEMES_CONFIG_FILTER_MATCHED|escape:'html'}>">
@@ -65,26 +68,49 @@
         <table class="tt-table" id="tt_config_table">
             <caption class="visually-hidden"><{$smarty.const._MA_TADTHEMES_MANAGER}></caption>
             <tbody>
-                <{foreach from=$theme_config_list key=date item=title}>
-                    <tr class="tt-config-row" data-config-search="<{$title|default:''|escape:'html'}> <{$date|default:''|escape:'html'}>">
+                <{foreach from=$theme_config_items item=item}>
+                    <tr class="tt-config-row" data-config-search="<{$item.name|default:''|escape:'html'}> <{$item.time|default:''|escape:'html'}> <{$item.format|default:''|escape:'html'}>">
                         <td>
-                            <div class="tt-config-item-name"><{$title|default:''|escape:'html'}></div>
-                            <div class="tt-config-item-date"><{$date|default:''}></div>
+                            <div class="tt-config-item-name">
+                                <{$item.name|default:''|escape:'html'}>
+                                <{if $item.format == 'json'}>
+                                    <span class="badge ms-1" style="background-color:#14532d;color:#ffffff;"><{$smarty.const._MA_TADTHEMES_STYLE_FORMAT_JSON}></span>
+                                <{elseif $item.format == 'php'}>
+                                    <span class="badge bg-warning text-dark ms-1"><{$smarty.const._MA_TADTHEMES_STYLE_FORMAT_PHP}></span>
+                                <{else}>
+                                    <span class="badge bg-secondary text-white ms-1"><{$smarty.const._MA_TADTHEMES_STYLE_FORMAT_EMPTY}></span>
+                                <{/if}>
+                            </div>
+                            <div class="tt-config-item-date"><{$item.time|default:''|escape:'html'}></div>
                         </td>
                         <td>
                             <div class="tt-config-actions">
-                                <form method="post" action="main.php" onsubmit="return confirm('<{$smarty.const._MA_TADTHEMES_APPLY_TRUST_CONFIRM|escape:'javascript'}>');">
-                                    <{$xoops_token}>
-                                    <input type="hidden" name="op" value="apply_config">
-                                    <input type="hidden" name="theme_config_name" value="<{$title|default:''|escape:'html'}>">
-                                    <input type="hidden" name="theme_id" value="<{$theme_id|default:''|escape:'html'}>">
-                                    <input type="hidden" name="theme_name" value="<{$theme_name|default:''|escape:'html'}>">
-                                    <button type="submit" class="btn btn-sm btn-info"><{$smarty.const._MA_TADTHEMES_APPLY}></button>
-                                </form>
+                                <{if $item.format != 'empty'}>
+                                    <form method="post" action="main.php" onsubmit="return confirm('<{if $item.format == 'json'}><{$smarty.const._MA_TADTHEMES_APPLY_JSON_CONFIRM|escape:'javascript'}><{else}><{$smarty.const._MA_TADTHEMES_APPLY_TRUST_CONFIRM|escape:'javascript'}><{/if}>');">
+                                        <{$xoops_token}>
+                                        <input type="hidden" name="op" value="apply_config">
+                                        <input type="hidden" name="theme_config_name" value="<{$item.name|default:''|escape:'html'}>">
+                                        <input type="hidden" name="theme_id" value="<{$theme_id|default:''|escape:'html'}>">
+                                        <input type="hidden" name="theme_name" value="<{$theme_name|default:''|escape:'html'}>">
+                                        <button type="submit" class="btn btn-sm btn-info"><{$smarty.const._MA_TADTHEMES_APPLY}></button>
+                                    </form>
+                                <{else}>
+                                    <button type="button" class="btn btn-sm btn-secondary" disabled><{$smarty.const._MA_TADTHEMES_APPLY}></button>
+                                <{/if}>
+                                <{if $item.format == 'php'}>
+                                    <form method="post" action="main.php" onsubmit="return confirm('<{$smarty.const._MA_TADTHEMES_CONVERT_CONFIRM|escape:'javascript'}>');">
+                                        <{$xoops_token}>
+                                        <input type="hidden" name="op" value="convert_style_json">
+                                        <input type="hidden" name="theme_config_name" value="<{$item.name|default:''|escape:'html'}>">
+                                        <input type="hidden" name="theme_id" value="<{$theme_id|default:''|escape:'html'}>">
+                                        <input type="hidden" name="theme_name" value="<{$theme_name|default:''|escape:'html'}>">
+                                        <button type="submit" class="btn btn-sm btn-outline-primary"><{$smarty.const._MA_TADTHEMES_CONVERT_TO_JSON}></button>
+                                    </form>
+                                <{/if}>
                                 <form method="post" action="main.php">
                                     <{$xoops_token}>
                                     <input type="hidden" name="op" value="download_zip">
-                                    <input type="hidden" name="theme_config_name" value="<{$title|default:''|escape:'html'}>">
+                                    <input type="hidden" name="theme_config_name" value="<{$item.name|default:''|escape:'html'}>">
                                     <input type="hidden" name="theme_id" value="<{$theme_id|default:''|escape:'html'}>">
                                     <input type="hidden" name="theme_name" value="<{$theme_name|default:''|escape:'html'}>">
                                     <button type="submit" class="btn btn-sm btn-success"><{$smarty.const._MA_TADTHEMES_DOWNLOAD}></button>
@@ -92,7 +118,7 @@
                                 <form method="post" action="main.php">
                                     <{$xoops_token}>
                                     <input type="hidden" name="op" value="delete_theme_config">
-                                    <input type="hidden" name="theme_config_name" value="<{$title|default:''|escape:'html'}>">
+                                    <input type="hidden" name="theme_config_name" value="<{$item.name|default:''|escape:'html'}>">
                                     <input type="hidden" name="theme_id" value="<{$theme_id|default:''|escape:'html'}>">
                                     <input type="hidden" name="theme_name" value="<{$theme_name|default:''|escape:'html'}>">
                                     <button type="submit" class="btn btn-sm btn-danger delete-theme-config"><i class="fa fa-trash" aria-hidden="true"></i> <{$smarty.const._TAD_DEL}></button>
