@@ -13,7 +13,7 @@
 | 命名空間 | `XoopsModules\Tad_themes`(PSR-4,`class/` 由 `preloads/core.php` → `preloads/autoloader.php` 自動載入) |
 | 版本 | 見 `xoops_version.php` 的 `$modversion['version']`,須與 `README` 最上方版本一致 |
 | 相容範圍 | XOOPS 2.5.11 以上與 2.7.x 同一份程式碼;PHP 8.3 / 8.4 / 8.5;Smarty 3 / 4 / 5 |
-| 依賴 | `modules/tadtools/`(Utility、TadFiles 等,需 4.1.3 以上)、`themes/` 下各佈景的 `config.php`、`config2_*.php` |
+| 依賴 | `modules/tadtools/`(Utility、TadFiles 等,需 4.1.3 以上)、`themes/` 下各佈景的 `config.json`、`config2_*.json`(或舊版 `config.php`、`config2_*.php`) |
 
 ### 目錄結構
 
@@ -24,7 +24,9 @@ admin/             後台:main.php(佈景設定主頁,以 $op 切換動作)、dr
 blocks/            4 個區塊函式:tad_themes_responsive_slider、tad_themes_top_menu、
                    vertical_bootstrap_menu、vertical_menu(XOOPS 區塊 API 規定為全域函式)
 class/             Tools.php(共用靜態方法)、Update.php(資料表升級)、Helper.php、ZipDirectory.php、
+                   ConfigLoader.php(讀取佈景設定與 style.json)、StyleArchive.php(風格檔匯出與轉檔)、
                    bootstrap-select/(後台 main.php 頁尾載入,beta 版待 jQuery 4 實測)
+cli/               convert_styles_to_json.php(舊版 PHP 風格批次轉 JSON,僅限命令列執行)
 include/           onInstall.php、onUpdate.php、onUninstall.php
 templates/         後台模板:tad_themes_adm_*.tpl 為主頁、sub_theme_config_*.tpl 為各設定分頁
 templates/blocks/  區塊模板
@@ -39,8 +41,9 @@ sql/               mysql.sql
 
 ### 模組特有重點
 
-- 本模組管理 `themes/` 下的佈景設定。各佈景的可設定項目由佈景自己的 `config.php`、
-  `config2_*.php` 決定;`Tools::$config2_files_arr` 對應設定分頁與模板,新增分頁時兩邊要一致。
+- 本模組管理 `themes/` 下的佈景設定。各佈景的可設定項目由佈景自己的 `config.json`、
+  `config2_*.json` 決定,沒有 JSON 時才讀同名 `.php`;一律透過 `ConfigLoader` 讀取,不要自行 `require`。
+  `Tools::$config2_files_arr` 對應設定分頁與模板,新增分頁時兩邊要一致。
 - 儲存設定後要清掉 `XOOPS_VAR_PATH/data/{佈景名稱}_setup.json`(`Tools::del_theme_json()`),
   佈景才會讀到新設定;也會透過 `Tools::update_tadtools_setup()` 同步 tadtools 的佈景設定。
 - 上傳檔(logo、背景、區塊標題背景等)一律透過 `Tools::theme_files($type, $theme_set)` 取得
@@ -52,19 +55,23 @@ sql/               mysql.sql
 - 對比度提示由模組 `templates/js/contrast_aaa.js` 計算(AAA 7:1、通過/未通過文字、aria-live),
   動態掃描 `*_contrast` span 配對,config2 欄位以 `data-contrast-bg` 指定對方欄位;
   transparent/無法判讀不顯示數值,不要假裝白色。舊 `contrast_ratio.js` 已刪除,不要復活。
-- 後台 main/dropdown/font2pic 一律限系統管理員;匯入/套用風格檔等於執行對方 PHP,
-  介面須有信任警示與 confirm;自訂區 HTML/CSS/JS 原樣輸出屬設計,須保留警示。
+- 後台 main/dropdown/font2pic 一律限系統管理員;`style.json` 風格檔是純資料、不執行 PHP,
+  舊版 PHP 風格檔匯入/套用仍等於執行對方 PHP,介面須有信任警示與 confirm;自訂區 HTML/CSS/JS 原樣輸出屬設計,須保留警示。
 - 選單區塊前台依 `status=1` 與 `read_group` 過濾(空值=全部可讀,訪客群組 3);
   後台選單編輯清單不過濾。導覽列 fixed/sticky 渲染在佈景,模組只存 `navbar_pos`。
 - 開啟設定頁(GET)不可有副作用:遠端風格清單與 `theme_set_allowed` 擴充只在
   `main.php?refresh_styles=1` 明確觸發;風格 zip 下載串流後刪除,不留公開檔。
 - zip/config2 不接受 html/htm/svg 素材;解壓統一 ZipArchive(白名單+大小/項目上限+symlink 防護),
-  舊 dunzip2 已移除。匯出 config/config2 一律 `var_export()`,不可用 addslashes。
+  舊 dunzip2 已移除。含 `style.json` 的風格包一律封鎖所有 `.php`,舊版風格包只放行
+  `ConfigLoader::getAllowedLegacyPhpFiles()` 白名單,兩者都不可放寬。
+- 風格檔匯出一律用 `StyleArchive` 產生單一 `style.json`,不要再產生 PHP 風格檔;僅存的 PHP 匯出
+  (`export_config()`、`export_config2()`)輸出值一律 `var_export()`,不可用 addslashes。
 - 資料表為 InnoDB/utf8mb4_unicode_ci;既有站由 Update.php 遷移(已是目標狀態跳過),
   部署前備份、避尖峰。enum 欄位(logo_center/theme_enable)綁定須用字串 '0'/'1',
   整數綁定會被當 enum 索引截斷。更新不可覆寫手動 cb_width,只補空白。
 - `use_pin` 等 8 個偏好模組內無讀取,可能由佈景/tadtools 讀取,確認前不要移除。
-- TF_* 佈景常數由模組語系檔以 defined 檢查提供預設值,佈景已定義時不覆寫。
+- 佈景常數一律加前置底線(`_TF_*`、`_THEME_*`),部分 `_TF_*` 由模組語系檔以 defined 檢查提供預設值,
+  佈景已定義時不覆寫;讀取端仍須相容舊佈景的 `TF_*`、`THEME_*`。
 
 ---
 

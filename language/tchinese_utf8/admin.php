@@ -169,6 +169,7 @@ define('_MA_TADTHEMES_APPLY', '套用');
 define('_MA_TADTHEMES_MANAGER', '管理佈景設定檔');
 define('_MA_TADTHEMES_IMPORT_OK', '已成功匯入 %s，接著可套用之試試');
 define('_MA_TADTHEMES_IMPORT_FAIL', '匯入失敗，該設定檔僅支援 %s 佈景');
+define('_MA_TADTHEMES_IMPORT_ZIP_FAIL', '無法匯入「%s」：壓縮檔損毀或過大、style.json 格式不正確，或找不到 style.json／config.php');
 define('_MA_TADTHEMES_IMPORT_STYLE', '匯入遠端佈景風格檔');
 define('_MA_TADTHEMES_INVALID_NAME', '佈景或設定檔名稱不合法（不可包含 / \ : * ? " < > | 等符號，不可以「.」開頭或包含「..」）');
 

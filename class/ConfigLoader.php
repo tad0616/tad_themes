@@ -424,6 +424,7 @@ class ConfigLoader
             return [];
         }
         self::loadThemeLanguage($theme_name);
+        self::defineMissingThemeConstants($file);
 
         $theme_config = (static function (string $path): array {
             $theme_config = [];
@@ -433,6 +434,25 @@ class ConfigLoader
         })($file);
 
         return self::normalizeConfig2List($theme_config);
+    }
+
+    /**
+     * 補齊舊版設定檔用到、但目前佈景未定義的佈景常數，避免 PHP 8 未定義常數錯誤。
+     * TF_* 與 _TF_*（THEME_* 與 _THEME_*）互相對應，兩者皆無時以常數名稱代替。
+     */
+    private static function defineMissingThemeConstants(string $file): void
+    {
+        $content = file_get_contents($file);
+        if (false === $content || !preg_match_all('/\b_?(?:TF|THEME)_[A-Z0-9_]+\b/', $content, $matches)) {
+            return;
+        }
+        foreach (array_unique($matches[0]) as $name) {
+            if (defined($name)) {
+                continue;
+            }
+            $alias = '_' === $name[0] ? substr($name, 1) : '_' . $name;
+            define($name, defined($alias) ? constant($alias) : $name);
+        }
     }
 
     /**

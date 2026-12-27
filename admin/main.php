@@ -2487,6 +2487,7 @@ function apply_config($theme_id, $theme_name, $theme_config_name)
 // 安全解壓縮佈景設定檔 zip
 // - 若內含合法 style.json（JSON 風格包）：完全禁止解壓任何 .php 檔，並驗證 JSON 結構
 // - 若為舊版 PHP 風格包：僅允許白名單內的設定檔與素材，防止任意 PHP 上傳與路徑穿越
+// 回傳 true 代表已解出可套用的風格檔（根層有 style.json 或 config.php），否則回傳 false
 function safe_unzip_theme_config($zip_path, $target_dir)
 {
     $target_dir = rtrim(str_replace('\\', '/', $target_dir), '/') . '/';
@@ -2649,6 +2650,7 @@ function safe_unzip_theme_config($zip_path, $target_dir)
         return '';
     };
 
+    $has_style_file = false;
     for ($i = 0; $i < $zip->numFiles; $i++) {
         $raw_name  = (string) $zip->getNameIndex($i);
         $safe_name = $is_allowed_entry($raw_name);
@@ -2682,13 +2684,14 @@ function safe_unzip_theme_config($zip_path, $target_dir)
         if (false !== $stream) {
             $content = stream_get_contents($stream);
             fclose($stream);
-            if (false !== $content) {
-                file_put_contents($dest, $content);
+            if (false !== $content && false !== file_put_contents($dest, $content)
+                && in_array(strtolower($safe_name), [ConfigLoader::STYLE_JSON_FILE, 'config.php'], true)) {
+                $has_style_file = true;
             }
         }
     }
     $zip->close();
-    return true;
+    return $has_style_file;
 }
 
 // 匯入設定檔
@@ -2712,10 +2715,18 @@ function import_config($theme_id = '', $theme_name = '')
     }
     list($theme_name, $theme_config_name) = chk_theme_config_names($theme_name, substr($zip_name, strlen($theme_name) + 1));
     $target = XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/setup/$theme_config_name/";
+    $is_new_dir = !is_dir($target);
     Utility::mk_dir(XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/setup/");
     Utility::mk_dir($target);
 
-    safe_unzip_theme_config($tmp_name, $target);
+    if (!safe_unzip_theme_config($tmp_name, $target)) {
+        // 只清掉本次新建的目錄，既有同名風格保留
+        if ($is_new_dir) {
+            Utility::delete_directory(rtrim($target, '/'));
+        }
+        redirect_header($_SERVER['PHP_SELF'] . "?theme_name={$theme_name}&theme_id={$theme_id}", 5, sprintf(_MA_TADTHEMES_IMPORT_ZIP_FAIL, htmlspecialchars($theme_config_name, ENT_QUOTES, 'UTF-8')));
+        exit;
+    }
 
     redirect_header($_SERVER['PHP_SELF'] . "?theme_name={$theme_name}&theme_id={$theme_id}", 3, sprintf(_MA_TADTHEMES_IMPORT_OK, $theme_config_name));
 }
@@ -2732,7 +2743,16 @@ function import_style($theme_id = '', $theme_name = '', $style_param = '')
     list($module_name, $file_link, $update_sn, $module_sn) = $params;
     // $module_name 會成為 setup/ 下的目錄名稱，需一併驗證
     list($theme_name, $module_name) = chk_theme_config_names($theme_name, $module_name);
-    get_remote_file($theme_name, $module_name, $file_link, $update_sn, $module_sn);
+    $target     = XOOPS_ROOT_PATH . "/uploads/tad_themes/{$theme_name}/setup/{$module_name}";
+    $is_new_dir = !is_dir($target);
+    if (!get_remote_file($theme_name, $module_name, $file_link, $update_sn, $module_sn)) {
+        // 只清掉本次新建的目錄，既有同名風格保留
+        if ($is_new_dir) {
+            Utility::delete_directory($target);
+        }
+        redirect_header($_SERVER['PHP_SELF'] . "?theme_name={$theme_name}&theme_id={$theme_id}", 5, sprintf(_MA_TADTHEMES_IMPORT_ZIP_FAIL, htmlspecialchars($module_name, ENT_QUOTES, 'UTF-8')));
+        exit;
+    }
 
     redirect_header($_SERVER['PHP_SELF'] . "?theme_name={$theme_name}&theme_id={$theme_id}", 3, sprintf(_MA_TADTHEMES_IMPORT_OK, htmlspecialchars($module_name, ENT_QUOTES, 'UTF-8')));
 }
@@ -2757,10 +2777,12 @@ function get_remote_file($theme_name, $module_name, $file_link, $update_sn, $mod
         redirect_header($_SERVER['PHP_SELF'] . '?tad_adm_tpl=clean', 3, $message);
     }
 
-    safe_unzip_theme_config($new_file, XOOPS_ROOT_PATH . "/uploads/tad_themes/$theme_name/setup/{$module_name}/");
+    $is_ok = safe_unzip_theme_config($new_file, XOOPS_ROOT_PATH . "/uploads/tad_themes/$theme_name/setup/{$module_name}/");
     if (is_file($new_file)) {
         @unlink($new_file);
     }
+
+    return $is_ok;
 }
 
 function is_public_remote_host($host)
