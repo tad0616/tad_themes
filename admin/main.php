@@ -1730,6 +1730,9 @@ function export_config($theme_id = '', $theme_config_name = '', $main_theme = fa
     }
     $theme_change      = (int) $theme_change;
     $theme_set_allowed = (int) $theme_set_allowed;
+    for ($tab_i = 1; $tab_i <= 6; $tab_i++) {
+        $config_tabs[$tab_i] = (int) ($config_tabs[$tab_i] ?? 0);
+    }
     foreach ($force_config_tabs as $tab_i => $tab_value) {
         if (is_int($tab_i) && $tab_i >= 1 && $tab_i <= 6 && is_scalar($tab_value)) {
             $config_tabs[$tab_i] = (int) $tab_value;

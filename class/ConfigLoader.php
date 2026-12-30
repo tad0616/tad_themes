@@ -213,28 +213,34 @@ class ConfigLoader
             return $default;
         }
 
-        $loaded = (static function (string $path): array {
-            $theme_change      = 0;
-            $theme_kind        = 'bootstrap5';
-            $theme_kind_arr    = 'bootstrap5';
-            $menu_var_kind     = 'all';
-            $theme_color       = '';
-            $theme_set_allowed = 1;
-            $config_tabs       = [];
-            $config_enable     = [];
-            require $path;
+        try {
+            $loaded = (static function (string $path): array {
+                $theme_change      = 0;
+                $theme_kind        = 'bootstrap5';
+                $theme_kind_arr    = 'bootstrap5';
+                $menu_var_kind     = 'all';
+                $theme_color       = '';
+                $theme_set_allowed = 1;
+                $config_tabs       = [];
+                $config_enable     = [];
+                require $path;
 
-            return [
-                'theme_change'      => (int) $theme_change,
-                'theme_kind'        => (string) $theme_kind,
-                'theme_kind_arr'    => (string) $theme_kind_arr,
-                'menu_var_kind'     => (string) $menu_var_kind,
-                'theme_color'       => (string) $theme_color,
-                'theme_set_allowed' => (int) $theme_set_allowed,
-                'config_tabs'       => is_array($config_tabs) ? $config_tabs : [],
-                'config_enable'     => is_array($config_enable) ? $config_enable : [],
-            ];
-        })($file);
+                return [
+                    'theme_change'      => (int) $theme_change,
+                    'theme_kind'        => (string) $theme_kind,
+                    'theme_kind_arr'    => (string) $theme_kind_arr,
+                    'menu_var_kind'     => (string) $menu_var_kind,
+                    'theme_color'       => (string) $theme_color,
+                    'theme_set_allowed' => (int) $theme_set_allowed,
+                    'config_tabs'       => is_array($config_tabs) ? $config_tabs : [],
+                    'config_enable'     => is_array($config_enable) ? $config_enable : [],
+                ];
+            })($file);
+        } catch (\Throwable $e) {
+            error_log('tad_themes ConfigLoader: failed to load legacy theme config ' . $file . ': ' . $e->getMessage());
+
+            return $default;
+        }
 
         return $loaded;
     }
@@ -426,12 +432,18 @@ class ConfigLoader
         self::loadThemeLanguage($theme_name);
         self::defineMissingThemeConstants($file);
 
-        $theme_config = (static function (string $path): array {
-            $theme_config = [];
-            require $path;
+        try {
+            $theme_config = (static function (string $path): array {
+                $theme_config = [];
+                require $path;
 
-            return is_array($theme_config) ? $theme_config : [];
-        })($file);
+                return is_array($theme_config) ? $theme_config : [];
+            })($file);
+        } catch (\Throwable $e) {
+            error_log('tad_themes ConfigLoader: failed to load legacy config2 ' . $file . ': ' . $e->getMessage());
+
+            return [];
+        }
 
         return self::normalizeConfig2List($theme_config);
     }

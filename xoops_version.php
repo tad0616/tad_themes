@@ -5,7 +5,7 @@ global $xoopsConfig;
 
 //---模組基本資訊---//
 $modversion['name']        = _MI_TADTHEMES_NAME;
-$modversion['version']     = (($_SESSION['xoops_version'] ?? 0) >= 20511) ? '9.1.1-Stable' : '9.11';
+$modversion['version']     = (($_SESSION['xoops_version'] ?? 0) >= 20511) ? '9.1.2-Stable' : '9.12';
 $modversion['description'] = _MI_TADTHEMES_DESC;
 $modversion['author']      = 'tad (tad0616@gmail.com)';
 $modversion['credits']     = 'hirokofan (hirokofan@mail.cyc.edu.tw)';
