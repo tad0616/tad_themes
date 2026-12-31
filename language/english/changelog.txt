@@ -1,4 +1,4 @@
-Tad Themes 9.1.2 (Released 2026-12-31)
+Tad Themes 9.1.2 (Released 2027-01-01)
 ====================================
 1. Fixed the theme management page failing to open when a legacy theme settings file is corrupted
 2. Fixed a syntax error in exported legacy theme settings caused by missing tab settings
@@ -7,7 +7,8 @@ Tad Themes 9.1.2 (Released 2026-12-31)
 5. Fixed the menu editing window closing without any notice when saving failed, and prevented duplicate submissions
 6. Replaced the native browser confirmation for importing, applying and converting styles and restoring defaults with an in-page dialog, so automated browsers (AI) can operate it
 7. Switched the slider block to the TadSlide accessible carousel, removing the dependency on legacy ResponsiveSlides (requires TadTools 4.1.6 or later)
-8. Fixed settings often not being saved with a form-expired message after the theme settings page had been open for a while; if the login has expired, the input is kept and a notice is shown
+8. Fixed settings often not being saved with a form-expired message after the theme settings or text-to-image page had been open for a while; if the login has expired, the input is kept and a notice is shown
+9. Fixed block title background images being lost after applying a style; applied images now display correctly and stay selected
 
 Tad Themes 9.1.1 (Released 2026-12-28)
 ====================================
