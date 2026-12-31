@@ -1,4 +1,4 @@
-Tad Themes 9.1.2 (Released 2026-12-30)
+Tad Themes 9.1.2 (Released 2026-12-31)
 ====================================
 1. Fixed the theme management page failing to open when a legacy theme settings file is corrupted
 2. Fixed a syntax error in exported legacy theme settings caused by missing tab settings
