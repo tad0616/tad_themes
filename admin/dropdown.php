@@ -23,10 +23,17 @@ $menuid   = Request::getInt('menuid');
 $of_level = Request::getInt('of_level');
 $status   = Request::getInt('status', 1);
 
+// 編輯視窗以 AJAX 儲存，需回傳明確結果，視窗才能判斷是否真的存成功
+$is_ajax = 'xmlhttprequest' === strtolower(Request::getString('HTTP_X_REQUESTED_WITH', '', 'SERVER'));
+
 // 會異動資料的動作一律限 POST 並驗證 Token（使用後即作廢）
 $token_ops = ['update_tad_themes_menu', 'insert_tad_themes_menu', 'delete_tad_themes_menu', 'save_tree', 'import', 'import_edit', 'tad_themes_menu_status', 'del_pic'];
 if (in_array($op, $token_ops, true)) {
     if ('POST' !== $_SERVER['REQUEST_METHOD'] || !$GLOBALS['xoopsSecurity']->check()) {
+        if ($is_ajax) {
+            // 附上新 Token，讓使用者保留已填內容直接再存一次
+            menu_json_response(['ok' => false, 'message' => _MA_TADTHEMES_MENU_TOKEN_RENEWED, 'token' => menu_token()]);
+        }
         redirect_header('dropdown.php', 3, _MA_TADTHEMES_TOKEN_EXPIRED);
         exit;
     }
@@ -41,6 +48,19 @@ function menu_token()
     }
 
     return $token;
+}
+
+// 輸出 JSON 結果並結束（先清掉後台版面的輸出緩衝，避免混入 HTML）
+function menu_json_response(array $data)
+{
+    global $xoopsLogger;
+    $xoopsLogger->activated = false;
+    while (ob_get_level()) {
+        ob_end_clean();
+    }
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode($data, JSON_UNESCAPED_UNICODE);
+    exit;
 }
 
 // HTML 輸出跳脫
@@ -157,6 +177,9 @@ switch ($op) {
     case 'update_tad_themes_menu':
         update_tad_themes_menu($menuid);
         Tools::del_theme_json($xoopsConfig['theme_set']);
+        if ($is_ajax) {
+            menu_json_response(['ok' => true]);
+        }
         header('Location: dropdown.php#menuid_' . $menuid);
         exit;
 
@@ -164,6 +187,9 @@ switch ($op) {
     case 'insert_tad_themes_menu':
         $new_menuid = insert_tad_themes_menu();
         Tools::del_theme_json($xoopsConfig['theme_set']);
+        if ($is_ajax) {
+            menu_json_response(['ok' => true]);
+        }
         header('Location: dropdown.php#menuid_' . (int) $new_menuid);
         exit;
 
@@ -349,6 +375,7 @@ function tad_themes_menu_form($of_level = '0', $menuid = '', $mode = 'return')
                 <input type='file' name='banner_image' id='banner_image' accept='image/png,image/jpeg,image/gif,image/webp'>
             </div>
         </div>
+        <div id='save_error' class='alert alert-danger d-none' role='alert'></div>
         <div class='text-center'>
             <input type='hidden' name='menuid' value='{$menuid}'>
             <input type='hidden' name='status' value='{$status}'>
@@ -361,6 +388,7 @@ function tad_themes_menu_form($of_level = '0', $menuid = '', $mode = 'return')
     </form>';
 
     if ('die' === $mode) {
+        $save_fail_msg = json_encode(_MA_TADTHEMES_MENU_SAVE_FAIL, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
         header('HTTP/1.1 200 OK');
         $xoopsLogger->activated = false;
         $migrate                = Utility::add_migrate('return');
@@ -394,9 +422,24 @@ function tad_themes_menu_form($of_level = '0', $menuid = '', $mode = 'return')
                         showIconName: false
                     });
 
+                    var saving = false;
+
+                    // 儲存失敗：保留視窗與已填內容，顯示原因並恢復按鈕
+                    function showSaveError(message) {
+                        saving = false;
+                        $('#submit').prop('disabled', false);
+                        $('#save_error').text(message || {$save_fail_msg}).removeClass('d-none');
+                    }
+
                     $('#myForm').on('submit', function(e)
                         {
                         e.preventDefault();
+                        if (saving) {
+                            return;
+                        }
+                        saving = true;
+                        $('#submit').prop('disabled', true);
+                        $('#save_error').addClass('d-none').text('');
                         $.ajax({
                             type: 'POST',
                             url: 'dropdown.php',
@@ -404,7 +447,18 @@ function tad_themes_menu_form($of_level = '0', $menuid = '', $mode = 'return')
                             data: new FormData( this ),
                             processData: false,
                             contentType: false,
+                            dataType: 'json',
+                            error: function() {
+                                showSaveError();
+                            },
                             success: function(data) {
+                                if (!data || data.ok !== true) {
+                                    if (data && data.token) {
+                                        $('#myForm [name=XOOPS_TOKEN_REQUEST]').val(data.token);
+                                    }
+                                    showSaveError(data && data.message);
+                                    return;
+                                }
                                 if (parent.TadGLightbox) {
                                     parent.TadGLightbox.close();
                                 } else {

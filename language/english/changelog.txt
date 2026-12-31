@@ -4,6 +4,7 @@ Tad Themes 9.1.2 (Released 2026-12-31)
 2. Fixed a syntax error in exported legacy theme settings caused by missing tab settings
 3. Adjusted the style list layout by moving the action buttons to the right on the same row, so more styles are visible at once
 4. Fixed the form-expired message that appeared when downloading again or saving after downloading a style
+5. Fixed the menu editing window closing without any notice when saving failed, and prevented duplicate submissions
 
 Tad Themes 9.1.1 (Released 2026-12-28)
 ====================================

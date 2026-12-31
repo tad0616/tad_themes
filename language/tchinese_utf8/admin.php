@@ -242,6 +242,8 @@ define('_MA_TADTHEMES_CANT_DELETE', '無法刪除 %s');
 define('_MA_TADTHEMES_CANT_WRITE', '%s 無寫入權限');
 
 define('_MA_TADTHEMES_TOKEN_EXPIRED', '表單已逾時或權杖驗證失敗，填寫內容未儲存。請重新載入頁面後再儲存一次。');
+define('_MA_TADTHEMES_MENU_TOKEN_RENEWED', '表單已逾時，剛才的內容尚未儲存。填寫內容仍保留，請再按一次儲存。');
+define('_MA_TADTHEMES_MENU_SAVE_FAIL', '儲存失敗，內容尚未儲存。可能是已登出或連線中斷，請先複製填寫的內容，重新登入後再試一次。');
 define('_MA_TADTHEMES_SWITCH', '切換');
 define('_MA_TADTHEMES_CUSTOM_HTML_PLACEHOLDER', '請輸入任何內容，支援HTML、CSS或JavaScript語法');
 define('_MA_TADTHEMES_THUMB_NONE_DESC', '「無」只是不使用該圖，不會刪除檔案；勾選「刪除」並儲存後，檔案才會被刪除。使用中的圖片不能刪除，請先改選其他圖片或「無」。');
