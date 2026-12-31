@@ -289,19 +289,30 @@
     min-width: 10rem;
 }
 
+/* 名稱在左、操作按鈕靠右同列；欄寬不足時按鈕自動換到下一行 */
+.mod-tad-themes .tt-manager-side .tt-table tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+    padding: 0.375rem 0;
+    border-bottom: 1px solid var(--mod-panel-border);
+}
+
+.mod-tad-themes .tt-manager-side .tt-table tr:last-child {
+    border-bottom: 0;
+}
+
 .mod-tad-themes .tt-manager-side .tt-table td {
     display: block;
-    padding-left: 0;
-    padding-right: 0;
-}
-
-.mod-tad-themes .tt-manager-side .tt-table tr td:first-child {
+    padding: 0;
     border-bottom: 0;
-    padding-bottom: 0.25rem;
 }
 
-.mod-tad-themes .tt-manager-side .tt-config-actions {
-    justify-content: flex-start;
+.mod-tad-themes .tt-manager-side .tt-table td:first-child {
+    flex: 1 1 14rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 /* 風格檔清單搜尋與固定高度捲動區 */
