@@ -10,3 +10,5 @@
         </div>
     </div>
 </div>
+
+<{include file="$xoops_rootpath/modules/tad_themes/templates/sub_form_token.tpl"}>

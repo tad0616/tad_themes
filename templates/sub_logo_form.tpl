@@ -174,7 +174,8 @@
                     if (result.isConfirmed) {
                         var f = $('#del_logo_form');
                         f.find('[name=logo]').val(logo);
-                        f.trigger('submit');
+                        // jQuery 的 trigger('submit') 不會觸發原生 submit 事件，改用 requestSubmit 才能先換發權杖
+                        f[0].requestSubmit();
                     }
                 });
             });
