@@ -24,7 +24,7 @@
         <a class="btn btn-outline-dark btn-sm" href="main.php?op=export_style_json&amp;theme_id=<{$theme_id|default:''|escape:'html'}>"><i class="fa fa-download" aria-hidden="true"></i> <{$smarty.const._MA_TADTHEMES_EXPORT_STYLE_JSON}></a>
     </div>
 
-    <form method="post" action="main.php" id="import_style_form" onsubmit="return confirm('<{$smarty.const._MA_TADTHEMES_IMPORT_TRUST_CONFIRM|escape:'javascript'}>');">
+    <form method="post" action="main.php" id="import_style_form">
         <{$xoops_token}>
         <input type="hidden" name="op" value="import_style">
         <input type="hidden" name="theme_id" value="<{$theme_id|default:''|escape:'html'}>">
@@ -35,18 +35,18 @@
                     <option value="<{$module_name|default:''|escape:'html'}>;<{$style.file_link|default:''|escape:'html'}>;<{$style.update_sn|default:''|escape:'html'}>;<{$style.module_sn|default:''|escape:'html'}>"><{$module_name|default:''|escape:'html'}><{$style.new_last_update|date_format:"%Y-%m-%d"}></option>
                 <{/foreach}>
             </select>
-            <button type="submit" class="btn btn-info"><{$smarty.const._MA_TADTHEMES_IMPORT_STYLE}></button>
+            <button type="submit" class="btn btn-info" data-confirm="<{$smarty.const._MA_TADTHEMES_IMPORT_TRUST_CONFIRM|escape:'html'}>"><{$smarty.const._MA_TADTHEMES_IMPORT_STYLE}></button>
         </div>
     </form>
 
-    <form method="post" action="main.php" id="import_config_form" enctype="multipart/form-data" onsubmit="return confirm('<{$smarty.const._MA_TADTHEMES_IMPORT_TRUST_CONFIRM|escape:'javascript'}>');">
+    <form method="post" action="main.php" id="import_config_form" enctype="multipart/form-data">
         <{$xoops_token}>
         <input type="hidden" name="op" value="import_config">
         <input type="hidden" name="theme_id" value="<{$theme_id|default:''|escape:'html'}>">
         <input type="hidden" name="theme_name" value="<{$theme_name|default:''|escape:'html'}>">
         <div class="input-group">
             <input type="file" class="form-control" name="config_zip" aria-label="<{$smarty.const._MA_TADTHEMES_IMPORT|escape:'html'}>">
-            <button type="submit" class="btn btn-success"><{$smarty.const._MA_TADTHEMES_IMPORT}></button>
+            <button type="submit" class="btn btn-success" data-confirm="<{$smarty.const._MA_TADTHEMES_IMPORT_TRUST_CONFIRM|escape:'html'}>"><{$smarty.const._MA_TADTHEMES_IMPORT}></button>
         </div>
     </form>
 </div>
@@ -86,25 +86,25 @@
                         <td>
                             <div class="tt-config-actions">
                                 <{if $item.format != 'empty'}>
-                                    <form method="post" action="main.php" onsubmit="return confirm('<{if $item.format == 'json'}><{$smarty.const._MA_TADTHEMES_APPLY_JSON_CONFIRM|escape:'javascript'}><{else}><{$smarty.const._MA_TADTHEMES_APPLY_TRUST_CONFIRM|escape:'javascript'}><{/if}>');">
+                                    <form method="post" action="main.php">
                                         <{$xoops_token}>
                                         <input type="hidden" name="op" value="apply_config">
                                         <input type="hidden" name="theme_config_name" value="<{$item.name|default:''|escape:'html'}>">
                                         <input type="hidden" name="theme_id" value="<{$theme_id|default:''|escape:'html'}>">
                                         <input type="hidden" name="theme_name" value="<{$theme_name|default:''|escape:'html'}>">
-                                        <button type="submit" class="btn btn-sm btn-info"><{$smarty.const._MA_TADTHEMES_APPLY}></button>
+                                        <button type="submit" class="btn btn-sm btn-info" data-confirm="<{if $item.format == 'json'}><{$smarty.const._MA_TADTHEMES_APPLY_JSON_CONFIRM|escape:'html'}><{else}><{$smarty.const._MA_TADTHEMES_APPLY_TRUST_CONFIRM|escape:'html'}><{/if}>"><{$smarty.const._MA_TADTHEMES_APPLY}></button>
                                     </form>
                                 <{else}>
                                     <button type="button" class="btn btn-sm btn-secondary" disabled><{$smarty.const._MA_TADTHEMES_APPLY}></button>
                                 <{/if}>
                                 <{if $item.format == 'php'}>
-                                    <form method="post" action="main.php" onsubmit="return confirm('<{$smarty.const._MA_TADTHEMES_CONVERT_CONFIRM|escape:'javascript'}>');">
+                                    <form method="post" action="main.php">
                                         <{$xoops_token}>
                                         <input type="hidden" name="op" value="convert_style_json">
                                         <input type="hidden" name="theme_config_name" value="<{$item.name|default:''|escape:'html'}>">
                                         <input type="hidden" name="theme_id" value="<{$theme_id|default:''|escape:'html'}>">
                                         <input type="hidden" name="theme_name" value="<{$theme_name|default:''|escape:'html'}>">
-                                        <button type="submit" class="btn btn-sm btn-outline-primary"><{$smarty.const._MA_TADTHEMES_CONVERT_TO_JSON}></button>
+                                        <button type="submit" class="btn btn-sm btn-outline-primary" data-confirm="<{$smarty.const._MA_TADTHEMES_CONVERT_CONFIRM|escape:'html'}>"><{$smarty.const._MA_TADTHEMES_CONVERT_TO_JSON}></button>
                                     </form>
                                 <{/if}>
                                 <form method="post" action="main.php">
@@ -199,6 +199,32 @@ document.addEventListener('click', function (event) {
     Swal.fire(<{$delete_confirm_options}>).then(function (result) {
         if (result.isConfirmed) {
             form.submit();
+        }
+    });
+});
+
+// 需確認的送出按鈕（data-confirm）改用頁面內確認視窗，不用瀏覽器原生 confirm()，
+// 自動化瀏覽器會自動取消原生確認框，導致匯入、套用無法送出
+document.addEventListener('click', function (event) {
+    var button = event.target.closest('button[type="submit"][data-confirm]');
+    if (!button) {
+        return;
+    }
+
+    event.preventDefault();
+    Swal.fire({
+        icon: 'warning',
+        titleText: button.textContent.trim(),
+        text: button.getAttribute('data-confirm'),
+        showCancelButton: true,
+        confirmButtonText: button.textContent.trim(),
+        confirmButtonColor: '#1e40af',
+        cancelButtonText: '<{$smarty.const._TAD_CANCEL|escape:'javascript'}>',
+        cancelButtonColor: '#4b5563'
+    }).then(function (result) {
+        if (result.isConfirmed) {
+            // requestSubmit 會保留按鈕本身的 name、value 與 formaction
+            button.form.requestSubmit(button);
         }
     });
 });

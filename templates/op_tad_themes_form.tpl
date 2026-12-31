@@ -164,7 +164,7 @@
                     <h1 class="tt-page-title">
                         <{$theme_name|default:''}><{$smarty.const._MA_TAD_THEMES_FORM}>
                     </h1>
-                    <button type="submit" name="op" value="delete_tad_themes" formaction="main.php?mode=default" class="btn btn-danger" onclick="return confirm('<{$smarty.const._MA_TADTHEMES_TO_DEFAULT|escape:'javascript'}>?');">
+                    <button type="submit" name="op" value="delete_tad_themes" formaction="main.php?mode=default" class="btn btn-danger" data-confirm="<{$smarty.const._MA_TADTHEMES_TO_DEFAULT|escape:'html'}>?">
                         <i class="fa fa-undo" aria-hidden="true"></i> <{$smarty.const._MA_TADTHEMES_TO_DEFAULT}>
                     </button>
                 </div>
