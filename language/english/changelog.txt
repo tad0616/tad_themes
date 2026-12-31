@@ -3,6 +3,7 @@ Tad Themes 9.1.2 (Released 2026-12-31)
 1. Fixed the theme management page failing to open when a legacy theme settings file is corrupted
 2. Fixed a syntax error in exported legacy theme settings caused by missing tab settings
 3. Adjusted the style list layout by moving the action buttons to the right on the same row, so more styles are visible at once
+4. Fixed the form-expired message that appeared when downloading again or saving after downloading a style
 
 Tad Themes 9.1.1 (Released 2026-12-28)
 ====================================

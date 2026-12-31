@@ -194,7 +194,8 @@ switch ($op) {
 
     //下載資料 (僅接受 POST 並檢查 XOOPS token)
     case 'download_zip':
-        if ("POST" !== $_SERVER['REQUEST_METHOD'] || !isset($GLOBALS['xoopsSecurity']) || !$GLOBALS['xoopsSecurity']->check()) {
+        // 下載後頁面不會重新載入，權杖只驗證不作廢，否則同頁其他表單會全部失效
+        if ("POST" !== $_SERVER['REQUEST_METHOD'] || !isset($GLOBALS['xoopsSecurity']) || !$GLOBALS['xoopsSecurity']->check(false)) {
             redirect_header($_SERVER['PHP_SELF'], 3, _MA_TADTHEMES_TOKEN_EXPIRED);
             exit;
         }
