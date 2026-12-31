@@ -6,6 +6,8 @@ Tad Themes 9.1.2 (Released 2026-12-31)
 4. Fixed the form-expired message that appeared when downloading again or saving after downloading a style
 5. Fixed the menu editing window closing without any notice when saving failed, and prevented duplicate submissions
 6. Replaced the native browser confirmation for importing, applying and converting styles and restoring defaults with an in-page dialog, so automated browsers (AI) can operate it
+7. Switched the slider block to the TadSlide accessible carousel, removing the dependency on legacy ResponsiveSlides (requires TadTools 4.1.6 or later)
+8. Fixed settings often not being saved with a form-expired message after the theme settings page had been open for a while; if the login has expired, the input is kept and a notice is shown
 
 Tad Themes 9.1.1 (Released 2026-12-28)
 ====================================

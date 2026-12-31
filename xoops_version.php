@@ -5,8 +5,8 @@ global $xoopsConfig;
 
 //---模組基本資訊---//
 $modversion['name']        = _MI_TADTHEMES_NAME;
-// version: 9.1.3
-$modversion['version']     = (($_SESSION['xoops_version'] ?? 0) >= 20511) ? '9.1.3-Stable' : '9.13';
+// version: 9.1.2
+$modversion['version']     = (($_SESSION['xoops_version'] ?? 0) >= 20511) ? '9.1.2-Stable' : '9.12';
 $modversion['description'] = _MI_TADTHEMES_DESC;
 $modversion['author']      = 'tad (tad0616@gmail.com)';
 $modversion['credits']     = 'hirokofan (hirokofan@mail.cyc.edu.tw)';
@@ -18,7 +18,7 @@ $modversion['image']       = file_exists(__DIR__ . "/images/logo_{$logo_language
 $modversion['dirname']     = basename(__DIR__);
 
 //---模組狀態資訊---//
-$modversion['release_date']        = '2026/12/31'; // release: 2026-12-31 v9.1.2 update
+$modversion['release_date']        = '2026/12/31'; // release: 2026-12-31 v9.1.2 (TadSlide)
 $modversion['module_website_url']  = 'https://www.tad0616.net/';
 $modversion['module_github_repository'] = 'tad0616/' . basename(__DIR__);
 $modversion['module_website_name'] = _MI_TAD_WEB;

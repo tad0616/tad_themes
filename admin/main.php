@@ -45,6 +45,11 @@ $xoops_theme_select = Request::getString('xoops_theme_select');
 
 switch ($op) {
     /*---判斷動作請貼在下方--- */
+    //換發表單權杖（由 templates/js/form_token.js 在送出表單前呼叫）
+    case 'renew_token':
+        renew_token();
+        exit;
+
     //預設佈景
     case 'default_theme':
         if ("POST" !== $_SERVER['REQUEST_METHOD'] || !isset($GLOBALS['xoopsSecurity']) || !$GLOBALS['xoopsSecurity']->check()) {
@@ -263,6 +268,24 @@ $xoTheme->addScript('modules/tad_themes/class/bootstrap-select/js/i18n/defaults-
 require_once __DIR__ . '/footer.php';
 
 /*-----------function區-------------- */
+
+// 換發新的表單權杖，以 JSON 回傳（先清掉後台版面的輸出緩衝，避免混入 HTML）
+function renew_token()
+{
+    global $xoopsLogger;
+    $xoopsLogger->activated = false;
+
+    $token = $GLOBALS['xoopsSecurity']->createToken();
+    // 先寫入 session 再輸出，避免瀏覽器拿到權杖立刻送出時 session 還沒存好
+    session_write_close();
+
+    while (ob_get_level()) {
+        ob_end_clean();
+    }
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+    echo json_encode(['token' => $token]);
+}
 
 //tad_themes編輯表單(default 或 apply)
 function tad_themes_form($mode = '')

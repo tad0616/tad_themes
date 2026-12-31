@@ -242,6 +242,8 @@ define('_MA_TADTHEMES_CANT_DELETE', '無法刪除 %s');
 define('_MA_TADTHEMES_CANT_WRITE', '%s 無寫入權限');
 
 define('_MA_TADTHEMES_TOKEN_EXPIRED', '表單已逾時或權杖驗證失敗，填寫內容未儲存。請重新載入頁面後再儲存一次。');
+define('_MA_TADTHEMES_TOKEN_RENEW_FAIL', '無法送出，填寫內容尚未儲存，可能是登入已逾時。請另開分頁重新登入，再回到本頁按一次原本的按鈕，填寫內容會保留。');
+define('_MA_TADTHEMES_TOKEN_RENEW_OK', '知道了');
 define('_MA_TADTHEMES_MENU_TOKEN_RENEWED', '表單已逾時，剛才的內容尚未儲存。填寫內容仍保留，請再按一次儲存。');
 define('_MA_TADTHEMES_MENU_SAVE_FAIL', '儲存失敗，內容尚未儲存。可能是已登出或連線中斷，請先複製填寫的內容，重新登入後再試一次。');
 define('_MA_TADTHEMES_SWITCH', '切換');

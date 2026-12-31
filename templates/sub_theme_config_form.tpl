@@ -198,7 +198,8 @@ document.addEventListener('click', function (event) {
     var form = button.form;
     Swal.fire(<{$delete_confirm_options}>).then(function (result) {
         if (result.isConfirmed) {
-            form.submit();
+            // 用 requestSubmit 才會觸發 submit 事件，送出前換發權杖
+            form.requestSubmit();
         }
     });
 });
@@ -229,6 +230,14 @@ document.addEventListener('click', function (event) {
     });
 });
 </script>
+
+<script>
+window.TadThemesTokenText = {
+    fail: '<{$smarty.const._MA_TADTHEMES_TOKEN_RENEW_FAIL|escape:'javascript'}>',
+    ok: '<{$smarty.const._MA_TADTHEMES_TOKEN_RENEW_OK|escape:'javascript'}>'
+};
+</script>
+<script src="<{$xoops_url|escape:'html'}>/modules/tad_themes/templates/js/form_token.js"></script>
 
 <script>
 window.TadThemesContrastText = {

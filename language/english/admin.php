@@ -240,6 +240,8 @@ define('_MA_TADTHEMES_CANT_DELETE', 'Cannot delete %s');
 define('_MA_TADTHEMES_CANT_WRITE', '%s has no write permission');
 
 define('_MA_TADTHEMES_TOKEN_EXPIRED', 'The form has expired or token verification failed, so nothing was saved. Please reload the page and save again.');
+define('_MA_TADTHEMES_TOKEN_RENEW_FAIL', 'The form could not be submitted and nothing was saved. Your login may have expired. Please log in again in a new tab, then return to this page and press the same button again. What you filled in is kept.');
+define('_MA_TADTHEMES_TOKEN_RENEW_OK', 'OK');
 define('_MA_TADTHEMES_MENU_TOKEN_RENEWED', 'The form has expired and your changes have not been saved yet. Your input is still here; please press Save again.');
 define('_MA_TADTHEMES_MENU_SAVE_FAIL', 'Saving failed and your changes have not been saved. You may have been logged out or disconnected. Please copy your input, log in again and retry.');
 define('_MA_TADTHEMES_SWITCH', 'Switch');
