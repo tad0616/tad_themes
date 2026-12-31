@@ -1,10 +1,10 @@
 <?php
-use XoopsModules\Tadtools\ResponsiveSlides;
+use XoopsModules\Tadtools\TadSlide;
 use XoopsModules\Tadtools\Utility;
 if (file_exists(dirname(__DIR__) . '/preloads/autoloader.php')) {
     require_once dirname(__DIR__) . '/preloads/autoloader.php';
 }
-if (!class_exists('XoopsModules\Tadtools\ResponsiveSlides')) {
+if (!class_exists('XoopsModules\Tadtools\TadSlide')) {
     require XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php';
 }
 
@@ -58,7 +58,7 @@ function tad_themes_responsive_slider($options)
         }
     }
 
-    $ResponsiveSlides = new ResponsiveSlides(120, false);
+    $TadSlide = new TadSlide(120);
 
     $sql = 'SELECT a.*, b.`slide_width`, b.`slide_height` FROM `' . $xoopsDB->prefix('tad_themes_files_center') . '` AS a LEFT JOIN `' . $xoopsDB->prefix('tad_themes') . "` AS b ON a.`col_sn` = b.`theme_id` WHERE a.`col_name` = 'slide' AND b.`theme_name` = ?";
     $result = Utility::query($sql, 's', [$xoopsConfig['theme_set']]) or Utility::web_error($sql, __FILE__, __LINE__);
@@ -105,16 +105,16 @@ function tad_themes_responsive_slider($options)
                 $slide_height = 250;
             }
         }
-        $ResponsiveSlides->add_content($files_sn, $title, $description, XOOPS_URL . "/uploads/tad_themes/{$xoopsConfig['theme_set']}/slide/{$file_name}", $date, $url, $slide_width, $slide_height, $slide_target);
+        $TadSlide->add_content($files_sn, $title, $description, XOOPS_URL . "/uploads/tad_themes/{$xoopsConfig['theme_set']}/slide/{$file_name}", $date, $url, $slide_width, $slide_height, $slide_target);
     }
 
     if (empty($slide_images)) {
         $title = $xoopsConfig['sitename'];
         $content = isset($xoopsConfig['meta_description']) ? $xoopsConfig['meta_description'] : '';
 
-        $ResponsiveSlides->add_content(1, $title, $content, XOOPS_URL . "/themes/{$xoopsConfig['theme_set']}/images/slide/default.png", '', XOOPS_URL);
-        $ResponsiveSlides->add_content(2, $title, $content, XOOPS_URL . "/themes/{$xoopsConfig['theme_set']}/images/slide/default2.png", '', XOOPS_URL);
-        $ResponsiveSlides->add_content(3, $title, $content, XOOPS_URL . "/themes/{$xoopsConfig['theme_set']}/images/slide/default3.png", '', XOOPS_URL);
+        $TadSlide->add_content(1, $title, $content, XOOPS_URL . "/themes/{$xoopsConfig['theme_set']}/images/slide/default.png", '', XOOPS_URL);
+        $TadSlide->add_content(2, $title, $content, XOOPS_URL . "/themes/{$xoopsConfig['theme_set']}/images/slide/default2.png", '', XOOPS_URL);
+        $TadSlide->add_content(3, $title, $content, XOOPS_URL . "/themes/{$xoopsConfig['theme_set']}/images/slide/default3.png", '', XOOPS_URL);
     }
 
     $sql = 'SELECT a.`value` FROM `' . $xoopsDB->prefix('tad_themes_config2') . '` AS a LEFT JOIN `' . $xoopsDB->prefix('tad_themes') . '` AS b ON a.`theme_id`=b.`theme_id` WHERE a.`name`=? AND b.`theme_name`=?';
@@ -127,7 +127,7 @@ function tad_themes_responsive_slider($options)
 
     $slide_nav = $xoopsDB->fetchRow($result)[0] ?? null;
 
-    $block .= $ResponsiveSlides->render('tad_themes_ResponsiveSlides', null, $slide_timeout, $slide_nav);
+    $block .= $TadSlide->render('tad_themes_slide', 0, null !== $slide_timeout ? (int) $slide_timeout : 5000, $slide_nav);
 
     return $block;
 }
