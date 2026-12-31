@@ -97,6 +97,19 @@ class Tools
         return '';
     }
 
+    // 區塊標題背景圖在資料庫只存檔名，前台與後台表單都以檔名組路徑／比對選用；
+    // 舊資料或匯入流程可能存入完整 URL，讀寫時一律正規化為檔名
+    public static function bt_bg_img_filename($value = '')
+    {
+        $value = trim((string) $value);
+        if ('' === $value || 'transparent' === $value) {
+            return '';
+        }
+        $value = explode('?', $value, 2)[0];
+
+        return basename(str_replace('\\', '/', $value));
+    }
+
     // 清除 PHP 設定檔的 OPcache 快取
     // 套用／匯出會覆寫 uploads 下的 config.php、config2_*.php，下一個請求立即 require 時，
     // OPcache 可能仍回傳舊編譯結果（revalidate_freq 期間不檢查檔案時間），導致讀到舊風格的值
@@ -500,9 +513,9 @@ class Tools
             $config_enable = $loaded['config_enable'];
             foreach (self::$block_position_title as $position => $title) {
                 if (isset($config_enable['bt_bg_img'][$position])) {
-                    $bt_bg_img_arr[$position] = !empty($config_enable['bt_bg_img'][$position]['default']) ? XOOPS_URL . "/uploads/tad_themes/{$theme_name}/bt_bg/{$config_enable['bt_bg_img'][$position]['default']}" : '';
+                    $bt_bg_img_arr[$position] = self::bt_bg_img_filename($config_enable['bt_bg_img'][$position]['default'] ?? '');
                 } else {
-                    $bt_bg_img_arr[$position] = !empty($config_enable['bt_bg_img']['default']) ? XOOPS_URL . "/uploads/tad_themes/{$theme_name}/bt_bg/{$config_enable['bt_bg_img']['default']}" : '';
+                    $bt_bg_img_arr[$position] = self::bt_bg_img_filename($config_enable['bt_bg_img']['default'] ?? '');
                 }
 
                 $block_config_arr[$position] = $config_enable['block_config'][$position]['default'] ?? $config_enable['block_config']['default'] ?? 'right';
@@ -564,6 +577,7 @@ class Tools
             $bt_radius       = (int) $bt_radius;
             $bt_text         = self::validate_color($bt_text);
             $bt_bg_color     = self::validate_color($bt_bg_color);
+            $bt_bg_img       = self::bt_bg_img_filename($bt_bg_img);
             $block_config    = in_array($block_config, ['left', 'right'], true) ? $block_config : 'right';
 
             $sql = 'REPLACE INTO `' . $xoopsDB->prefix('tad_themes_blocks') . '` (`theme_id`, `block_position`, `block_config`, `bt_text`, `bt_text_padding`, `bt_text_size`, `bt_bg_color`, `bt_bg_img`, `bt_bg_repeat`, `bt_radius`, `block_style`, `block_title_style`, `block_content_style`) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
@@ -576,7 +590,7 @@ class Tools
             WHERE `theme_id` = ?
             AND `block_position` = ?';
                 Utility::query($sql, 'sis',
-                    [XOOPS_URL . "/uploads/tad_themes/{$theme_name}/bt_bg/{$bt_bg_img}", $theme_id, $position])
+                    [self::bt_bg_img_filename($bt_bg_img), $theme_id, $position])
                 or Utility::web_error($sql, __FILE__, __LINE__);
 
             }

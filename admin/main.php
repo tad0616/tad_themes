@@ -1654,8 +1654,11 @@ function get_blocks_values($theme_id = '', $block_position = '')
         $mydb[$block_position] = $all;
     }
 
-    $bt_bg_files = Tools::theme_files('bt_bg', $theme_name);
-    $def_bt_bg   = $bt_bg_files->item('bt_bg', 0)->legacyForSmarty();
+    $bt_bg_files  = Tools::theme_files('bt_bg', $theme_name);
+    $def_bt_bg    = $bt_bg_files->item('bt_bg', 0)->legacyForSmarty();
+    // 套用風格檔匯入的圖登記在 bt_bg／theme_id，不在各位置的 bt_bg_{position} 池，
+    // 選用清單須合併三個池，否則套用的圖不在清單內、儲存時選用會被清掉
+    $theme_bt_bg = $bt_bg_files->item('bt_bg', $theme_id)->legacyForSmarty();
 
     $i      = 0;
     $values = [];
@@ -1667,12 +1670,21 @@ function get_blocks_values($theme_id = '', $block_position = '')
             $values[$i][$col] = $mydb[$position][$col] ?? $config_enable[$col][$position]['default'] ?? $config_enable[$col]['default'] ?? '';
         }
         $values[$i]['title'] = $title;
+        // 舊資料可能存完整 URL，表單 radio 以檔名比對選用，先正規化
+        $values[$i]['bt_bg_img'] = Tools::bt_bg_img_filename($values[$i]['bt_bg_img'] ?? '');
 
-        $position_files          = $bt_bg_files->item("bt_bg_{$position}", $theme_id);
-        $values[$i]['all_bt_bg'] = $position_files->legacyForSmarty();
-        if (empty($values[$i]['all_bt_bg'])) {
-            $values[$i]['all_bt_bg'] = $def_bt_bg;
+        $position_files = $bt_bg_files->item("bt_bg_{$position}", $theme_id);
+        $all_bt_bg      = [];
+        $seen_bt_bg     = [];
+        foreach (array_merge((array) $position_files->legacyForSmarty(), (array) $theme_bt_bg, (array) $def_bt_bg) as $bt_bg_file) {
+            $file_name = (string) ($bt_bg_file['file_name'] ?? '');
+            if ('' === $file_name || isset($seen_bt_bg[$file_name])) {
+                continue;
+            }
+            $seen_bt_bg[$file_name] = true;
+            $all_bt_bg[]            = $bt_bg_file;
         }
+        $values[$i]['all_bt_bg'] = $all_bt_bg;
         $values[$i]['upform_bt_bg'] = $position_files->form("bt_bg_{$position}", edit: 'none');
         $i++;
     }
@@ -3188,7 +3200,7 @@ function copy_data($from_theme, $from_theme_id, $to_theme, $to_theme_id, $col_na
             $params = [];
             foreach ($block_cols as $col) {
                 $sets[]   = "`{$col}` = ?";
-                $params[] = (string) ($data[$col] ?? '');
+                $params[] = 'bt_bg_img' === $col ? Tools::bt_bg_img_filename($data[$col] ?? '') : (string) ($data[$col] ?? '');
             }
             $params[] = $to_theme_id;
             $params[] = (string) $data['block_position'];
